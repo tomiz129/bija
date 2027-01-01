@@ -47,4 +47,6 @@ Selected integer loops lower to Rust loops with i64 locals. Some single-argument
 
 Test named arguments and defaults, explicit conversions, alias expansion, exhaustive patterns, error propagation and deferred cleanup on every exit path. Check array and list indices once per update. Independent fields can be borrowed together. Overlap with a mutable path fails, methods cover the receiver and uncertain return origins protect the entire source. Mutable indexed arguments are unsupported.
 
+A condition in `if`, a `when` arm or a conditional `for` may use a mutable borrow. Combining it with `and` or `or` anywhere in the same condition is a compile-time error (`E_CONDITION`).
+
 Use indirection to break recursive layouts. Apply visibility and generic constraints at module boundaries. Compare diagnostics and output across execution modes. The bootstrap has separate coverage. Hardware operations are restricted to System code and the [ARM64 subset](ARM64.md).

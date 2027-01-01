@@ -148,6 +148,41 @@ v_words.push(std::move(own_word));
 }
 return std::move(own_words);
 }
+template<class P> static auto named_interpolation(P p) { static_assert(P::template valid<"","word","i">()); return f_interpolation(p.template first<"word">(), p.template take<"i">()); } static auto f_interpolation(const String& v_word, Mutable<Int> p_i) -> String { CallDepth bija_depth; auto& v_i = p_i.ref;
+String own_name = (String("")); auto& v_name = own_name;
+while (((v_i < char_count(v_word)) && (f_ch(v_word,v_i) != (String("}"))))) {
+auto own_part = f_ch(v_word,v_i); auto& v_part = read_binding(own_part);
+v_name = (String("") + text(v_name) + String("") + text(v_part) + String(""));
+v_i += Int{1};
+}
+return std::move(own_name);
+}
+template<class P> static auto named_invalid_condition(P p) { static_assert(P::template valid<"","t">()); return f_invalid_condition(p.template first<"t">()); } static auto f_invalid_condition(const Vec<String>& v_t) -> bool { CallDepth bija_depth;
+auto own_mutation = v_t.contains((String("!"))); auto& v_mutation = own_mutation;
+auto own_logical = (v_t.contains((String("and"))) || v_t.contains((String("or")))); auto& v_logical = own_logical;
+for (const auto v_word : snapshot(v_t)) {
+if ((f_ch(v_word,Int{0}) != (String("\"")))) {
+continue;
+}
+auto own_i = Int{1}; auto& v_i = own_i;
+while ((v_i < (char_count(v_word) - Int{1}))) {
+auto own_c = f_ch(v_word,v_i); auto& v_c = read_binding(own_c);
+v_i += Int{1};
+if ((v_c == (String("\\")))) {
+v_i += Int{1};
+}
+if (((v_c == (String("$"))) && (f_ch(v_word,v_i) == (String("{"))))) {
+v_i += Int{1};
+auto own_name = f_interpolation(v_word,change(v_i)); auto& v_name = read_binding(own_name);
+auto own_parts = f_lex(v_name,Int{0}); auto& v_parts = read_binding(own_parts);
+v_mutation = (v_mutation || v_parts.contains((String("!"))));
+v_logical = ((v_logical || v_parts.contains((String("and")))) || v_parts.contains((String("or"))));
+v_i += Int{1};
+}
+}
+}
+return (v_mutation && v_logical);
+}
 template<class P> static auto named_literal(P p) { static_assert(P::template valid<"","word">()); return f_literal(p.template first<"word">()); } static auto f_literal(const String& v_word) -> String { CallDepth bija_depth;
 String own_code = (String("(String(\"")); auto& v_code = own_code;
 auto own_i = Int{1}; auto& v_i = own_i;
@@ -165,12 +200,7 @@ continue;
 }
 if (((v_c == (String("$"))) && (f_ch(v_word,v_i) == (String("{"))))) {
 v_i += Int{1};
-String own_name = (String("")); auto& v_name = own_name;
-while (((v_i < char_count(v_word)) && (f_ch(v_word,v_i) != (String("}"))))) {
-auto own_part = f_ch(v_word,v_i); auto& v_part = read_binding(own_part);
-v_name = (String("") + text(v_name) + String("") + text(v_part) + String(""));
-v_i += Int{1};
-}
+auto own_name = f_interpolation(v_word,change(v_i)); auto& v_name = read_binding(own_name);
 if ((f_ch(v_word,v_i) != (String("}")))) {
 return (String("INVALID_INTERPOLATION"));
 }
@@ -1299,9 +1329,6 @@ if ((v_bad != Int{0})) {
 return v_bad;
 }
 }
-if (((v_t.at(v_i) == (String("!"))) && ((v_t.at(Int{0}) == (String("if"))) || (v_t.at(Int{0}) == (String("for")))))) {
-return v_line;
-}
 v_i += Int{1};
 }
 if ((((v_n > Int{7}) && (v_t.at(Int{0}) == (String("let")))) && (v_t.at(Int{2}) == (String("="))))) {
@@ -1578,6 +1605,12 @@ auto own_depth = (bija_length(v_blocks) - Int{1}); auto& v_depth = read_binding(
 String own_kind = text(v_blocks.at(v_depth)); auto& v_kind = read_binding(own_kind);
 String own_head = text(v_t.at(Int{0})); auto& v_head = read_binding(own_head);
 auto own_header = (v_t.at((v_n - Int{1})) == (String(":"))); auto& v_header = read_binding(own_header);
+auto own_loop_test = (((v_head == (String("for"))) && (v_n > Int{2})) && (v_t.at(Int{2}) != (String("in")))); auto& v_loop_test = read_binding(own_loop_test);
+auto own_arm_test = ((v_kind == (String("when"))) || ((v_kind == (String("branch"))) && (v_indent == (v_depth - Int{1})))); auto& v_arm_test = read_binding(own_arm_test);
+if (((v_header && (((v_head == (String("if"))) || v_loop_test) || v_arm_test)) && f_invalid_condition(v_t))) {
+f_print((String("#error E_CONDITION ") + text(v_begin) + String(" ") + text((v_offset + Int{1})) + String(" 同じ条件式で可変借用と and・or は併用できません。変更の結果を let で受けてから判定してください")));
+return Ok{Int{0}};
+}
 if ((((v_n >= Int{2}) && ((((v_head == (String("let"))) || (v_head == (String("var")))) || (v_head == (String("const")))) || (v_head == (String("fn"))))) && (v_t.at(Int{1}) != (String("("))))) {
 String own_name = text(v_t.at(Int{1})); auto& v_name = read_binding(own_name);
 if ((v_reserved.contains(v_name) || bija_not(f_identifier(v_name)))) {

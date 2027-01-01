@@ -120,7 +120,7 @@ fn main():
 
 An owner determines how long a value lives. Put the marker after the complete type in a declaration and after the value at a use site. In `Slice{Int}&` the marker applies to the whole slice. In `users!.append(user#)`, the caller permits changes to `users` and transfers ownership of `user`. Ordinary reads need no marker. A suffix `!` grants exclusive access and `#` transfers ownership. A consuming parameter is immutable unless declared with var. The owner after a move is responsible for cleanup.
 
-Integers, Bool and Char are copied. Owned strings and structs require an explicit move when transferred from a named location. A newly constructed temporary can move directly. Save a mutating call’s result in a local before testing it in a condition. Logical negation is `not`. See [method calls](../examples/methods.bija) and [ownership tests](../tests/ownership.rs).
+Integers, Bool and Char are copied. Owned strings and structs require an explicit move when transferred from a named location. A newly constructed temporary can move directly. Logical negation is `not`. See [method calls](../examples/methods.bija) and [ownership tests](../tests/ownership.rs).
 
 ```bija
 struct Counter:
@@ -144,6 +144,28 @@ fn main():
 
 ```output
 3
+```
+
+### Mutable borrows in conditions
+
+A condition in `if`, a `when` arm or a conditional `for` may use a mutable borrow. Combining it with `and` or `or` anywhere in the same condition is a compile-time error (`E_CONDITION`). Each `when` arm is checked separately. The rule covers both operands, parentheses, call arguments and pipelines, even if a constant would skip the call. `not` is allowed.
+
+Short-circuit evaluation can skip a change. To always attempt the insertion, bind its result before testing other conditions. To insert only when `enabled` is true, put the call inside `if enabled:`.
+
+```bija
+var ids Set{Int} = []
+if ids!.add(40):
+	print(40)
+.
+let added = ids!.add(41)
+if added and ids.contains(40):
+	print(41)
+.
+```
+
+```output
+40
+41
 ```
 
 <a id="lifetime"></a>

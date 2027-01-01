@@ -340,7 +340,6 @@ impl Session {
             import_instances: Default::default(),
             loans: vec![],
             borrows: Default::default(),
-            condition: false,
             generic: false,
             inference: factory.map(|f| (f, usize::MAX)),
             env: &self.program.env,

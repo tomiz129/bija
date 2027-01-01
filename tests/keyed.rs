@@ -55,7 +55,7 @@ fn keyed_failures_and_rollback() {
         ("let a Map{Int, Int} = [1]", "E_TYPE"),
         ("var a Set{Int} = []\nprint(a[0])", "E_INDEX"),
         (
-            "var a Set{Int} = []\nif a!.add(1):\n\tprint(1)\n.",
+            "var a Set{Int} = []\nif true and a!.add(1):\n\tprint(1)\n.",
             "E_CONDITION",
         ),
         (
@@ -104,4 +104,52 @@ print(sum)"#;
             "E_BORROW"
         );
     }
+}
+
+#[test]
+fn mutating_conditions_update_the_owner_once_per_test() {
+    assert_eq!(
+        output(
+            r#"var ids Set{Int} = []
+if ids!.add(40):
+	print(1)
+.
+when:
+	false and ids.contains(40):
+		print(0)
+	not ids!.add(40):
+		print(2)
+.
+for ids!.remove(40):
+	print(3)
+.
+print(ids.length())
+"#
+        ),
+        "1\n2\n3\n0\n"
+    );
+}
+
+#[test]
+fn short_circuit_operators_anywhere_in_a_mutating_condition_are_rejected() {
+    let prefix = "fn bump(n Int!, ok Bool = true) Bool:\n\tn += 1\n\treturn ok\n.\nfn main():\n\tvar n = 0\n";
+    for expr in [
+        "false and bump(n!)",
+        "true or (bump(n!))",
+        "not bump(n!) and true",
+        "bump(n!, true or false)",
+        "(n! |> bump) or false",
+        r#""${bump(n!)}" == "true" or false"#,
+    ] {
+        let src = format!("{prefix}\tif {expr}:\n\t\tprint(n)\n\t.\n.");
+        assert_eq!(
+            compile_source(&src).err().unwrap().code,
+            "E_CONDITION",
+            "{expr}"
+        );
+    }
+    assert_eq!(
+        output(&format!("{prefix}\tif n! |> bump:\n\t\tprint(n)\n\t.\n.")),
+        "1\n"
+    );
 }

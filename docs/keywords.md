@@ -31,4 +31,6 @@ Use this design index with the [language specification](specification.md). Libra
 
 Put the marker after the complete type in a declaration and after the value at a use site. In `Slice{Int}&` the marker applies to the whole slice. In `users!.append(user#)`, the caller permits changes to `users` and transfers ownership of `user`. Ordinary reads need no marker. The question mark remains unassigned. Bitwise AND uses `a & b`, inequality uses `a != b` and negation uses `not`.
 
+A condition in `if`, a `when` arm or a conditional `for` may use a mutable borrow. Combining it with `and` or `or` anywhere in the same condition is a compile-time error (`E_CONDITION`).
+
 Use parentheses to disambiguate mixed logic and negative bases. A backtick delimits raw text. A dollar sign begins interpolation only in the braced form. Consult the [original symbol inventory](予約語と記号.md) for unassigned punctuation and tentative uses.

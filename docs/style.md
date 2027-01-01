@@ -85,7 +85,7 @@ let total Int = large
 
 ## Ownership
 
-Put the marker after the complete type in a declaration and after the value at a use site. In `Slice{Int}&` the marker applies to the whole slice. In `users!.append(user#)`, the caller permits changes to `users` and transfers ownership of `user`. Ordinary reads need no marker. Mark modification and transfer of named owners where the reader can see the effect. Give a Boolean mutation result a name before branching to avoid confusing the change marker with negation.
+Put the marker after the complete type in a declaration and after the value at a use site. In `Slice{Int}&` the marker applies to the whole slice. In `users!.append(user#)`, the caller permits changes to `users` and transfers ownership of `user`. Ordinary reads need no marker. Mark modification and transfer of named owners where the reader can see the effect. Use `if ids!.add(40):` directly. Bind the result first if you need to combine it with `and` or `or` in the condition.
 
 ```text
 fn is_active(user User) Bool:

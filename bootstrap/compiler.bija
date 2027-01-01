@@ -160,6 +160,44 @@ fn lex(s String, start Int) List{String}:
 	return words#
 .
 
+fn interpolation(word String, i Int!) String:
+	var name String = ""
+	for i < word.char_count() and ch(word, i) != "}":
+		let part = ch(word, i)
+		name = "${name}${part}"
+		i += 1
+	.
+	return name#
+.
+
+// Literal text is inert, but interpolated expressions belong to the condition.
+fn invalid_condition(t List{String}) Bool:
+	var mutation = t.contains("!")
+	var logical = t.contains("and") or t.contains("or")
+	for word in t:
+		if ch(word, 0) != "\"":
+			continue
+		.
+		var i = 1
+		for i < word.char_count() - 1:
+			let c = ch(word, i)
+			i += 1
+			if c == "\\":
+				i += 1
+			.
+			if c == "$" and ch(word, i) == "{":
+				i += 1
+				let name = interpolation(word, i!)
+				let parts = lex(name, 0)
+				mutation = mutation or parts.contains("!")
+				logical = logical or parts.contains("and") or parts.contains("or")
+				i += 1
+			.
+		.
+	.
+	return mutation and logical
+.
+
 fn literal(word String) String:
 	var code String = "(String(\""
 	var i = 1
@@ -177,12 +215,7 @@ fn literal(word String) String:
 		.
 		if c == "$" and ch(word, i) == "{":
 			i += 1
-			var name String = ""
-			for i < word.char_count() and ch(word, i) != "}":
-				let part = ch(word, i)
-				name = "${name}${part}"
-				i += 1
-			.
+			let name = interpolation(word, i!)
 			if ch(word, i) != "}":
 				return "INVALID_INTERPOLATION"
 			.
@@ -1347,9 +1380,6 @@ fn invalid_access(lines List{String}, t List{String}, line Int, indent Int, view
 				return bad
 			.
 		.
-		if t[i] == "!" and (t[0] == "if" or t[0] == "for"):
-			return line
-		.
 		i += 1
 	.
 	if n > 7 and t[0] == "let" and t[2] == "=":
@@ -1633,6 +1663,13 @@ fn translate() Result{Int, String}:
 		let kind String = String(blocks[depth])
 		let head String = String(t[0])
 		let header = t[n - 1] == ":"
+		// Check each complete condition, including subsequent when arms.
+		let loop_test = head == "for" and n > 2 and t[2] != "in"
+		let arm_test = kind == "when" or (kind == "branch" and indent == depth - 1)
+		if header and (head == "if" or loop_test or arm_test) and invalid_condition(t):
+			print("#error E_CONDITION ${begin} ${offset + 1} 同じ条件式で可変借用と and・or は併用できません。変更の結果を let で受けてから判定してください")
+			return Ok(0)
+		.
 		if n >= 2 and (head == "let" or head == "var" or head == "const" or head == "fn") and t[1] != "(":
 			let name String = String(t[1])
 			if reserved.contains(name) or not identifier(name):

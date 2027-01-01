@@ -18,6 +18,38 @@ fn bootstrap_frontend_handles_source_and_faults() {
         "{generated}"
     );
     assert!(!translate("fn main():\nprint(1)\n.").contains("#error"));
+    let bump = "fn bump(n Int!) Bool:\n\tn += 1\n\treturn n < 3\n.\nfn main():\n\tvar n = 0\n";
+    for (header, reject) in [
+        ("if bump(n!)", false),
+        ("for bump(n!)", false),
+        ("if n != 1 and true", false),
+        ("if false and bump(n!)", true),
+        (r#"if "!" == "and" or false"#, false),
+        (r#"if "${bump(n!)}" == "true" or false"#, true),
+        ("for bump(n!) or true", true),
+        ("when:\n\t\tbump(n!) and true", true),
+        (
+            "when:\n\t\tfalse:\n\t\t\tprint(n)\n\t\tbump(n!) or false",
+            true,
+        ),
+        (
+            "when:\n\t\tfalse and true:\n\t\t\tprint(n)\n\t\tbump(n!)",
+            false,
+        ),
+    ] {
+        let indent = if header.starts_with("when") { "\t" } else { "" };
+        let generated = translate(&format!(
+            "{bump}\t{header}:\n\t\t{indent}print(n)\n\t.\n.\n"
+        ));
+        if reject {
+            assert!(
+                generated.contains("#error E_CONDITION"),
+                "{header}: {generated}"
+            );
+        } else {
+            assert!(!generated.contains("#error"), "{header}: {generated}");
+        }
+    }
     for literal in ["-9223372036854775808", "-09223372036854775808"] {
         let generated = translate(&format!("print({literal})\n"));
         assert!(
