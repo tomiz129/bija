@@ -48,8 +48,8 @@ def build(dest, intro):
         home = home.replace("<!--start-->", '<a class="cta" href="#design">設計思想を読む ↓</a>')
     else:
         home = home.replace("<!--nav-->", '<a href="tutorial/README.ja.html">ツアー</a>')
-        home = home.replace("<!--start-->", '<a class="cta" href="tutorial/01.ja.html">ツアーを始める →</a>')
-        chapters = [("01", "Hello, World!"), ("06", "関数"), ("09", "when"),
+        home = home.replace("<!--start-->", '<a class="cta" href="tutorial/00.ja.html">ツアーを始める →</a>')
+        chapters = [("00", "Bija の特徴"), ("01", "Hello, World!"), ("06", "関数"), ("09", "when"),
                     ("17", "スライス"), ("24", "所有権の移動"), ("32", "ジェネリクスと型制約")]
         links = "".join(f'<a class="line" href="tutorial/{n}.ja.html"><span>{n}　{title}</span>→</a>'
                         for n, title in chapters)

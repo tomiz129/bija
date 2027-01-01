@@ -50,7 +50,7 @@ fn build_edition(suffix: &str, lang: &str, label: &str) -> super::Outcome {
         "<nav><a href=\"README{suffix}.html\"><img src=\"logo.png\" alt=\"Bija\" width=\"150\" height=\"50\">{label}</a>",
     );
     let mut pages = vec!["README".to_owned()];
-    for n in 1..=super::LESSONS {
+    for n in 0..=super::LESSONS {
         pages.push(format!("{n:02}"));
     }
     pages.push("reference".to_owned());

@@ -8,7 +8,7 @@ Run from the repository root with Rust and Python 3. Choose an empty output dire
 python3 tools/site/build.py target/pages
 ```
 
-Open `target/pages/index.html` for the introduction, 36 tour pages and reference. For the introduction alone run
+Open `target/pages/index.html` for the introduction, 37 tour pages and reference. For the introduction alone run
 
 ```sh
 python3 tools/site/build.py --intro-only target/pages-intro

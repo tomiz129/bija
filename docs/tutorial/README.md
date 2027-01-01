@@ -2,9 +2,9 @@
 
 **English** · [日本語](README.ja.md)
 
-Each page explains one feature with a short program and its result.
+Bija is a statically typed language designed to make two things easy to see as you read code. Where does a block end? Which values can a call change?
 
-[Start the tour →](01.md)
+[00　Bija at a glance →](00.md)
 
 ## Values and functions
 

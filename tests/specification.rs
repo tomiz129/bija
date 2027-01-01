@@ -48,7 +48,7 @@ fn examples(text: &str) -> Vec<&str> {
 
 #[test]
 fn tour_editions_share_examples_and_results() {
-    for n in 1..=36 {
+    for n in 0..=36 {
         let en = fs::read_to_string(format!("docs/tutorial/{n:02}.md")).unwrap();
         let ja = fs::read_to_string(format!("docs/tutorial/{n:02}.ja.md")).unwrap();
         assert_eq!(examples(&en), examples(&ja), "tour page {n}");

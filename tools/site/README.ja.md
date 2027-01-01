@@ -8,7 +8,7 @@
 python3 tools/site/build.py target/pages
 ```
 
-生成した `target/pages/index.html` を開くと、紹介ページ、全36ページ、目次、索引を読めます。紹介ページだけを作るには次のように実行します。
+生成した `target/pages/index.html` を開くと、紹介ページ、全37ページ、目次、索引を読めます。紹介ページだけを作るには次のように実行します。
 
 ```sh
 python3 tools/site/build.py --intro-only target/pages-intro

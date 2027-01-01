@@ -198,7 +198,7 @@ cargo test --release --locked --test examples_build -- --ignored --nocapture
 
 [Bijaで書いたコンパイラ](bootstrap/compiler.bija)は、Clang を使い、Rust がない環境でも `mkdir -p target` と `sh tools/selfhost.sh target/bija-native` で再構築できます。再構築後は `sh tools/selfhost.sh run examples/total.bija -- 1,2 3` で合計を計算できます。対応する文法はBijaの一部です。[再構築の手順と制限](docs/言語仕様.md#selfhost)を確認できます。
 
-`cargo run --quiet --example tutorial -- --html` でシンタックスハイライト付きのツアーを生成できます。ブラウザーで `target/tutorial/01.ja.html` を開いてください。[エディターで色分けと整形を使う](tools/vscode/README.ja.md)
+`cargo run --quiet --example tutorial -- --html` でシンタックスハイライト付きのツアーを生成できます。ブラウザーで `target/tutorial/00.ja.html` を開いてください。[エディターで色分けと整形を使う](tools/vscode/README.ja.md)
 
 ## 学習と資料
 

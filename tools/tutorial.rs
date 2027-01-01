@@ -142,7 +142,7 @@ fn main() -> Outcome {
     }
     let n = first
         .and_then(|a| a.to_str()?.parse::<usize>().ok())
-        .filter(|n| (1..=LESSONS).contains(n))
+        .filter(|n| (0..=LESSONS).contains(n))
         .ok_or("cargo run --example tutorial -- ページ番号 [比較するファイル.bija]")?;
     let answer = args.next();
     if args.next().is_some() {
@@ -158,7 +158,7 @@ fn main() -> Outcome {
 
 #[test]
 fn all_lessons() {
-    for n in 1..=LESSONS {
+    for n in 0..=LESSONS {
         lesson(n, None).unwrap_or_else(|e| panic!("{e}"));
     }
 }
