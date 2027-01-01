@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="rustdoc">
+    <title>復習と索引</title>
+
+    
+    
+<style>*{box-sizing:border-box}
+body{margin:0;background:#fcfbf7;color:#1a3039;font:16px/1.95 system-ui,sans-serif}
+nav{position:fixed;inset:0 auto 0 0;overflow:auto;width:294px;padding:22px 15px;background:#edf2ef;border-right:1px solid #d7e1dd}
+nav a{display:block;border-radius:5px;padding:7px 10px;font-size:13px;line-height:1.65;text-decoration:none;color:#3f585c}
+nav a:first-child{font-weight:650;margin-bottom:12px;color:#155b54;border-bottom:1px solid #c9dcd5}
+nav a:first-child img{display:block;margin:0 0 6px -6px}
+nav a:first-child[aria-current]{background:#deebe5}
+nav a:hover{background:#dbe7e4}
+nav [aria-current]{color:white;background:#155b54}
+main{margin-left:294px;padding:40px max(5vw,calc((100vw - 1110px)/2)) 96px;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.45;letter-spacing:.02em}
+h1{font-size:clamp(24px,3vw,34px)}
+h2{font-size:22px;margin-top:2.2em;border-bottom:1px solid #d7e1dd;padding-bottom:.5em}
+a{color:#006a63;text-underline-offset:4px}
+.doc-anchor{display:none}
+code,pre{font-family:Menlo,Consolas,monospace;tab-size:4}
+code{font-size:.91em;background:#e9eeeb;padding:2px 5px;border-radius:4px}
+pre{margin:1.1em 0;padding:18px 22px;overflow:auto;background:#edf2ef;border-radius:9px;line-height:1.7}
+pre code{background:none;padding:0}
+.language-bija{background:#142932;color:#edf6f8}
+.language-bija:before{content:'BIJA';display:block;color:#9bbac6;font:600 11px/1 system-ui;letter-spacing:2px;margin-bottom:14px;user-select:none}
+.language-error{background:#fff0e9;color:#9c3509}
+.keyword{color:#ffa3bb}.function{color:#91d7ff}.type{color:#bcb5ff}.string{color:#a9e6bc}.constant{color:#ffce88}.mark{color:#ffdd6c;font-weight:bold}.comment{color:#a2b9c3}
+table{width:100%;border-collapse:collapse;font-size:.93em}td,th{padding:9px 12px;border-bottom:1px solid #d7e1dd;text-align:left}th{background:#edf2ef}
+details{border-left:3px solid #247a70;padding:8px 14px;margin:1em 0;min-width:0}
+summary{cursor:pointer;font-weight:600}
+hr{border:0;border-top:1px solid #d7e1dd;margin-top:3em}
+@media(max-width:900px){nav{position:static;width:100%;white-space:nowrap;padding:8px}nav a{display:inline-block}nav a:first-child{margin:0;border:0}nav a:first-child img{display:inline-block;vertical-align:middle;width:99px;height:33px;margin:0 10px 0 0}main{margin:0;padding:14px 5vw 60px}pre{padding:14px}}
+@media print{nav{display:none}main{margin:0;padding:0}pre{white-space:pre-wrap;break-inside:avoid;print-color-adjust:exact}}
+*,*::before,*::after{font-variant-ligatures:none!important}
+</style></head>
+<body><nav><a href="README.ja.html"><img src="../logo.png" alt="Bija" width="150" height="50">入門ガイド</a><a href="01.ja.html">01　Hello, World!</a><a href="02.ja.html">02　レシートに値を印字する</a><a href="03.ja.html">03　境界で送料を切り替える</a><a href="04.ja.html">04　何度でも繰り返す</a><a href="05.ja.html">05　制作①　送料込みの見積もり</a><a href="06.ja.html">06　日本語の「1文字」を測る</a><a href="07.ja.html">07　配列とリストで明細を持つ</a><a href="08.ja.html">08　キーで探し、集合で比べる</a><a href="09.ja.html">09　商品と操作をひとまとまりにする</a><a href="10.ja.html">10　読み取る、書き換える、引き取る</a><a href="11.ja.html">11　借りた値はいつまで使えるか</a><a href="12.ja.html">12　配送方法と失敗を型で表す</a><a href="13.ja.html">13　桁あふれを設計する</a><a href="14.ja.html">14　型を変えて同じ処理を使う</a><a href="15.ja.html">15　二つのファイルに分ける</a><a href="16.ja.html">16　引数と標準入力で受け取る</a><a href="17.ja.html">17　制作②　CSVの売上集計ツール</a><a href="18.ja.html">18　関数から出るときの後始末</a><a href="19.ja.html">19　再帰で木をたどる</a><a href="20.ja.html">20　制作③　UARTに1文字送る</a><a href="21.ja.html">21　修了制作　日次売上レポート</a><a aria-current="page" href="reference.ja.html">復習と索引</a></nav><main><a href="../index.html">← Bija ホーム</a><p><small>試作版の入門ガイドです。コードと実行結果はこのまま読めます。手元での実行や演習の採点には、<a href="https://github.com/unhurriedhelix129/bija">開発リポジトリ</a>が必要です。</small></p>
+    <!--[if lte IE 8]>
+    <div class="warning">
+        This old browser is unsupported and will most likely display funky
+        things.
+    </div>
+    <![endif]-->
+
+    
+    <h1 class="title">復習と索引</h1>
+    <p><a href="reference.html">English（正本）</a> · <strong>日本語</strong></p>
+<p><a href="README.ja.html">目次</a>　·　<a href="21.ja.html">修了制作に戻る</a>　·　言語仕様</p>
+<h2 id="エラーが出たら"><a class="doc-anchor" href="#%E3%82%A8%E3%83%A9%E3%83%BC%E3%81%8C%E5%87%BA%E3%81%9F%E3%82%89">§</a>エラーが出たら</h2>
+<p>最初の診断を一つだけ読みます。<code>ファイル名:行:列</code> を探し、その行と一つ前の行を確認してください。列番号ではタブ1個を1文字と数えます。ブロックを閉じ忘れると、原因の行より後で診断されることがあります。</p>
+<div class="table"><table><thead><tr><th>診断</th><th>最初に見る場所</th><th>小さな修正</th></tr></thead><tbody>
+<tr><td><a href="01.ja.html">E_END</a></td><td>開始行と単独のドット</td><td>閉じ忘れや余分なドットを確認する</td></tr>
+<tr><td><a href="06.ja.html">E_INDENT</a></td><td>複数行文字列の内容</td><td>各行の先頭に終了記号と共通の空白があるか確認する</td></tr>
+<tr><td><a href="02.ja.html">E_NAME / E_TYPE</a></td><td>宣言位置と値の型</td><td>REPL の <code>:vars</code> で調べる。数値と文字列を区別する</td></tr>
+<tr><td><a href="03.ja.html">E_INIT / E_ASSIGN</a></td><td>初期化していない経路や二度書く経路</td><td>最後の <code>default:</code> と途中の <code>return</code> を確認する</td></tr>
+<tr><td><a href="03.ja.html">E_LOGIC</a></td><td><code>and</code> と <code>or</code></td><td>一つの条件として読む部分を括弧で囲む</td></tr>
+<tr><td><a href="05.ja.html">E_MIXED / E_ARITY</a></td><td>引数名と個数</td><td>必須の引数から埋め、名前の有無を統一する</td></tr>
+<tr><td><a href="07.ja.html">E_INDEX / R_INDEX</a></td><td>添字と長さ</td><td>空の可能性があれば <code>get</code>、全部なら <code>for in</code> を使う</td></tr>
+<tr><td><a href="08.ja.html">R_KEY</a></td><td>Map の登録済みキー</td><td>新規追加には <code>add</code>、有無の照会には <code>get</code></td></tr>
+<tr><td><a href="10.ja.html">E_MOVE / E_MOVED</a></td><td>所有する値を渡した行</td><td>相手に所有権が要るか確認する。移動後は受け取った側を使う</td></tr>
+<tr><td><a href="11.ja.html">E_BORROW</a></td><td>同じ値の読み取りと変更</td><td>最後に借用を使う行を探す。コピー可能な値なら先に取り出す</td></tr>
+<tr><td><a href="11.ja.html">E_FROM / E_LIFETIME</a></td><td>返す値の持ち主</td><td>入力を借りるなら由来を確認し、ローカルの結果なら所有値を返す</td></tr>
+<tr><td><a href="12.ja.html">E_PATTERN / E_EXHAUSTIVE</a></td><td><code>match</code> の全候補</td><td>範囲の両端も含めて重複と漏れを調べる</td></tr>
+<tr><td><a href="13.ja.html">E_OVERFLOW / R_OVERFLOW</a></td><td>結果の型、途中式の型</td><td>計算前に広げるか、失敗が予想される加算には <code>checked_add</code></td></tr>
+<tr><td><a href="14.ja.html">E_CONSTRAINT</a></td><td>推論された型引数</td><td>必要な演算をその型で使えるか調べる</td></tr>
+<tr><td><a href="15.ja.html">E_IMPORT</a></td><td>呼び出すファイルの隣</td><td>モジュール名と <code>.bija</code> のファイル名を合わせる</td></tr>
+<tr><td><a href="19.ja.html">R_STACK</a></td><td>再帰の停止条件</td><td>入力が毎回停止条件に近づくか、小さな値で追う</td></tr>
+<tr><td><a href="20.ja.html">E_SYSTEM / E_UNSAFE / R_MMIO</a></td><td>プロファイル、操作種別、アドレス</td><td>対象ボードと読み書きの方向を照合する</td></tr>
+</tbody></table>
+</div><h2 id="やりたいことから引く"><a class="doc-anchor" href="#%E3%82%84%E3%82%8A%E3%81%9F%E3%81%84%E3%81%93%E3%81%A8%E3%81%8B%E3%82%89%E5%BC%95%E3%81%8F">§</a>やりたいことから引く</h2><div class="table"><table><thead><tr><th>目的</th><th>書き方と章</th></tr></thead><tbody>
+<tr><td>実行・整形・対話</td><td><a href="01.ja.html">check / run / fmt / build / repl</a> ・ <a href="11.ja.html">borrows</a> ・ <a href="20.ja.html">audit</a></td></tr>
+<tr><td>名前・数式</td><td><a href="02.ja.html">let / var / const / 算術 / 累乗 / コメント</a> ・ <a href="13.ja.html">固定幅整数 / as / シフト / ビット演算</a></td></tr>
+<tr><td>条件・反復</td><td><a href="03.ja.html">if / when / match / and / or / not</a> ・ <a href="04.ja.html">for / in / range / break / continue</a></td></tr>
+<tr><td>処理の分割</td><td><a href="05.ja.html">fn / return / Unit / 既定値 / 名前付き引数 / パイプライン</a></td></tr>
+<tr><td>文字の取り出し</td><td><a href="06.ja.html">String / Char / 補間 / 生文字列 / 複数行 / length / at</a> ・ <a href="06.ja.html">trim / split</a></td></tr>
+<tr><td>データのまとまり</td><td><a href="07.ja.html">Array / List</a> ・ <a href="08.ja.html">Map / Set / タプル</a> ・ <a href="09.ja.html">struct / self</a></td></tr>
+<tr><td>誰が使えるか</td><td><a href="10.ja.html">無印 / ! / # / 自動コピー</a> ・ <a href="11.ja.html">&amp; / from / Slice / 最終使用</a></td></tr>
+<tr><td>失敗の扱い</td><td><a href="12.ja.html">enum / alias / Option / Result / try</a> ・ <a href="13.ja.html">checked_add / wrapping_add / saturating_add</a></td></tr>
+<tr><td>共通化と公開</td><td><a href="14.ja.html">型引数 / Integer / Copy / Equatable / interface</a> ・ <a href="15.ja.html">import / pub</a></td></tr>
+<tr><td>外から読む</td><td><a href="16.ja.html">args / read_line / parse_int</a> ・ <a href="17.ja.html">read_csv_row</a></td></tr>
+<tr><td>資源と機器</td><td><a href="18.ja.html">defer / drop</a> ・ <a href="19.ja.html">再帰 / Box / box / unbox / AllocError</a> ・ <a href="20.ja.html">System / unsafe / mmio / call</a></td></tr>
+</tbody></table>
+</div><h2 id="学び終わったら"><a class="doc-anchor" href="#%E5%AD%A6%E3%81%B3%E7%B5%82%E3%82%8F%E3%81%A3%E3%81%9F%E3%82%89">§</a>学び終わったら</h2>
+<p>次の質問にコードを見ずに答えてください。詰まったところだけ戻れば十分です。</p>
+<details>
+<summary>1. 0件でも正しく動くように、配列全体をどう走査する？</summary>
+<p><code>for item in items:</code> なら空のときは本体が一度も動きません。添字が不要なら終点を計算する理由もありません。<a href="04.ja.html">第4章</a></p>
+</details>
+<details>
+<summary>2. 商品名を受け取った後に別の処理でも使いたい。呼び出し側で何を確かめる？</summary>
+<p>読み取るだけなら無印、変更を許すなら <code>!</code> で貸します。<code>#</code> で所有する文字列を渡すと以前の名前は使えません。借用が戻る場合は、その最後の使用まで元の値の変更に注意します。<a href="10.ja.html">第10章</a>・<a href="11.ja.html">第11章</a></p>
+</details>
+<details>
+<summary>3. CSVの金額が0、入力終了、読み取り失敗はどこで区別する？</summary>
+<p><code>Ok(Some(fields))</code> から金額を変換した結果が0なら有効なデータです。<code>Ok(None)</code> で集計を終え、<code>Err</code> は読み取り失敗として伝えます。金額の変換にも独立した失敗があります。<a href="17.ja.html">第17章</a></p>
+</details>
+<details>
+<summary>4. System でホストの実行に成功すれば、ARM64でも動く？</summary>
+<p>出力先固有の検査と機器の動作が残ります。ホストのUARTは常に送信可能ですが、仮想ボードでは待機が必要になり得ます。<a href="20.ja.html">第20章</a></p>
+</details>
+<h2 id="次の一歩"><a class="doc-anchor" href="#%E6%AC%A1%E3%81%AE%E4%B8%80%E6%AD%A9">§</a>次の一歩</h2>
+<p><a href="21.ja.html">修了制作</a>に「金額が負なら返品件数も増やす」という仕様を追加してみてください。<code>1,120</code>、<code>1,-10</code>、<code>2,0</code> を各1行で渡したとき、明細3件、商品2種、返品1件、合計110円なら成功です。既存の出力を変えた後は、元の解答確認ツールとの表示差にも注意してください。</p>
+
+    
+</main></body>
+</html>

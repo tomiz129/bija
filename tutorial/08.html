@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="rustdoc">
+    <title>08  Look up keys and compare sets</title>
+
+    
+    
+<style>*{box-sizing:border-box}
+body{margin:0;background:#fcfbf7;color:#1a3039;font:16px/1.95 system-ui,sans-serif}
+nav{position:fixed;inset:0 auto 0 0;overflow:auto;width:294px;padding:22px 15px;background:#edf2ef;border-right:1px solid #d7e1dd}
+nav a{display:block;border-radius:5px;padding:7px 10px;font-size:13px;line-height:1.65;text-decoration:none;color:#3f585c}
+nav a:first-child{font-weight:650;margin-bottom:12px;color:#155b54;border-bottom:1px solid #c9dcd5}
+nav a:first-child img{display:block;margin:0 0 6px -6px}
+nav a:first-child[aria-current]{background:#deebe5}
+nav a:hover{background:#dbe7e4}
+nav [aria-current]{color:white;background:#155b54}
+main{margin-left:294px;padding:40px max(5vw,calc((100vw - 1110px)/2)) 96px;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.45;letter-spacing:.02em}
+h1{font-size:clamp(24px,3vw,34px)}
+h2{font-size:22px;margin-top:2.2em;border-bottom:1px solid #d7e1dd;padding-bottom:.5em}
+a{color:#006a63;text-underline-offset:4px}
+.doc-anchor{display:none}
+code,pre{font-family:Menlo,Consolas,monospace;tab-size:4}
+code{font-size:.91em;background:#e9eeeb;padding:2px 5px;border-radius:4px}
+pre{margin:1.1em 0;padding:18px 22px;overflow:auto;background:#edf2ef;border-radius:9px;line-height:1.7}
+pre code{background:none;padding:0}
+.language-bija{background:#142932;color:#edf6f8}
+.language-bija:before{content:'BIJA';display:block;color:#9bbac6;font:600 11px/1 system-ui;letter-spacing:2px;margin-bottom:14px;user-select:none}
+.language-error{background:#fff0e9;color:#9c3509}
+.keyword{color:#ffa3bb}.function{color:#91d7ff}.type{color:#bcb5ff}.string{color:#a9e6bc}.constant{color:#ffce88}.mark{color:#ffdd6c;font-weight:bold}.comment{color:#a2b9c3}
+table{width:100%;border-collapse:collapse;font-size:.93em}td,th{padding:9px 12px;border-bottom:1px solid #d7e1dd;text-align:left}th{background:#edf2ef}
+details{border-left:3px solid #247a70;padding:8px 14px;margin:1em 0;min-width:0}
+summary{cursor:pointer;font-weight:600}
+hr{border:0;border-top:1px solid #d7e1dd;margin-top:3em}
+@media(max-width:900px){nav{position:static;width:100%;white-space:nowrap;padding:8px}nav a{display:inline-block}nav a:first-child{margin:0;border:0}nav a:first-child img{display:inline-block;vertical-align:middle;width:99px;height:33px;margin:0 10px 0 0}main{margin:0;padding:14px 5vw 60px}pre{padding:14px}}
+@media print{nav{display:none}main{margin:0;padding:0}pre{white-space:pre-wrap;break-inside:avoid;print-color-adjust:exact}}
+*,*::before,*::after{font-variant-ligatures:none!important}
+</style></head>
+<body><nav><a href="README.html"><img src="../logo.png" alt="Bija" width="150" height="50">Guide</a><a href="01.html">01  Hello, World!</a><a href="02.html">02  Print a receipt</a><a href="03.html">03  Choose the shipping fee</a><a href="04.html">04  Repeat a calculation</a><a href="05.html">05  Project — Quote a price including shipping</a><a href="06.html">06  Count characters in Unicode text</a><a href="07.html">07  Store line items in arrays and lists</a><a aria-current="page" href="08.html">08  Look up keys and compare sets</a><a href="09.html">09  Give data its own operations</a><a href="10.html">10  Read, modify or take ownership</a><a href="11.html">11  How long does a borrow last?</a><a href="12.html">12  Model delivery and failure</a><a href="13.html">13  Plan for overflow</a><a href="14.html">14  Reuse code across types</a><a href="15.html">15  Split a program into modules</a><a href="16.html">16  Read arguments and standard input</a><a href="17.html">17  Project — Total a CSV file</a><a href="18.html">18  Clean up on exit</a><a href="19.html">19  Traverse recursive data</a><a href="20.html">20  Project — Send one character over UART</a><a href="21.html">21  Final project — Daily sales report</a><a href="reference.html">Review and diagnostic index</a></nav><main><a href="../index.html">← Bija</a><p>Running exercises requires the <a href="https://github.com/unhurriedhelix129/bija">development repository</a>.</p>
+    <!--[if lte IE 8]>
+    <div class="warning">
+        This old browser is unsupported and will most likely display funky
+        things.
+    </div>
+    <![endif]-->
+
+    
+    <h1 class="title">08  Look up keys and compare sets</h1>
+    <p><strong>English</strong> · <a href="08.ja.html">日本語</a></p>
+<p><a href="README.html">Contents</a> · <a href="07.html">Previous</a> · <a href="09.html">Next</a></p>
+<p>In a Map, adding a key and updating it are distinct operations. Watch what add reports for a duplicate. Use get if the key may be missing.</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">var</span> prices <span class="type">Map</span>{<span class="type">Int</span>, <span class="type">Int</span>} = [<span class="constant">10</span> = <span class="constant">120</span>]
+<span class="keyword">let</span> added = <span class="mark">!</span>prices.<span class="function">add</span>(<span class="constant">10</span>, <span class="constant">200</span>)
+<span class="function">print</span>(added)
+<span class="function">print</span>(prices[<span class="constant">10</span>])
+prices[<span class="constant">10</span>] = <span class="constant">150</span>
+<span class="keyword">match</span> prices.<span class="function">get</span>(<span class="constant">10</span>):
+	<span class="constant">Some</span>(price):
+		<span class="function">print</span>(price)
+	<span class="constant">None</span>:
+		<span class="function">print</span>(<span class="string">"未登録"</span>)
+.</code></pre></div>
+<p>Expected output</p>
+<div class="example-wrap"><pre class="language-output"><code>false
+120
+150</code></pre></div>
+<p>Set difference finds orders that have yet to ship. Intersection finds common elements and union counts each distinct item once.</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">let</span> ordered <span class="type">Set</span>{<span class="type">Int</span>} = [<span class="constant">1</span>, <span class="constant">2</span>, <span class="constant">3</span>]
+<span class="keyword">let</span> sent <span class="type">Set</span>{<span class="type">Int</span>} = [<span class="constant">3</span>, <span class="constant">1</span>]
+<span class="keyword">let</span> waiting = ordered.<span class="function">difference</span>(sent)
+<span class="keyword">for</span> id <span class="keyword">in</span> waiting:
+	<span class="function">print</span>(id)
+.</code></pre></div>
+<p>Expected output</p>
+<div class="example-wrap"><pre class="language-output"><code>2</code></pre></div>
+<p>Return a quotient and a remainder together in a tuple and unpack them in order.</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">divide</span>(a <span class="type">Int</span>, b <span class="type">Int</span>) (<span class="type">Int</span>, <span class="type">Int</span>):
+	<span class="keyword">return</span> (a / b, a % b)
+.
+
+<span class="keyword">fn</span> <span class="function">main</span>():
+	<span class="keyword">let</span> (quotient, remainder) = <span class="function">divide</span>(<span class="constant">10</span>, <span class="constant">3</span>)
+	<span class="function">print</span>(quotient)
+	<span class="function">print</span>(remainder)
+.</code></pre></div>
+<p>Expected output</p>
+<div class="example-wrap"><pre class="language-output"><code>3
+1</code></pre></div><h2 id="exercise"><a class="doc-anchor" href="#exercise">§</a>Exercise</h2>
+<p>Create sets for visitors [1, 2, 3] yesterday and [2, 3, 4, 5] today. Print the count who came both days, then distinct visitors across both days.</p>
+<p>Save your solution as <code>answer.bija</code> and run the checker from the repository root.</p>
+<div class="example-wrap"><pre class="language-sh"><code>cargo run --quiet --example tutorial -- 08 answer.bija</code></pre></div><details>
+<summary>Show the solution and test cases</summary>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">let</span> old <span class="type">Set</span>{<span class="type">Int</span>} = [<span class="constant">1</span>, <span class="constant">2</span>, <span class="constant">3</span>]
+<span class="keyword">let</span> today <span class="type">Set</span>{<span class="type">Int</span>} = [<span class="constant">2</span>, <span class="constant">3</span>, <span class="constant">4</span>, <span class="constant">5</span>]
+<span class="keyword">let</span> both = old.<span class="function">intersection</span>(today)
+<span class="keyword">let</span> all = old.<span class="function">union</span>(today)
+<span class="function">print</span>(both.<span class="function">length</span>())
+<span class="function">print</span>(all.<span class="function">length</span>())</code></pre></div>
+<p>Expected output</p>
+<div class="example-wrap"><pre class="language-output"><code>2
+5</code></pre></div></details>
+<p><a href="README.html">Contents</a> · <a href="07.html">Previous</a> · <a href="09.html">Next</a></p>
+
+    
+</main></body>
+</html>

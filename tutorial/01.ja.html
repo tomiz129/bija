@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="rustdoc">
+    <title>01　Hello, World!</title>
+
+    
+    
+<style>*{box-sizing:border-box}
+body{margin:0;background:#fcfbf7;color:#1a3039;font:16px/1.95 system-ui,sans-serif}
+nav{position:fixed;inset:0 auto 0 0;overflow:auto;width:294px;padding:22px 15px;background:#edf2ef;border-right:1px solid #d7e1dd}
+nav a{display:block;border-radius:5px;padding:7px 10px;font-size:13px;line-height:1.65;text-decoration:none;color:#3f585c}
+nav a:first-child{font-weight:650;margin-bottom:12px;color:#155b54;border-bottom:1px solid #c9dcd5}
+nav a:first-child img{display:block;margin:0 0 6px -6px}
+nav a:first-child[aria-current]{background:#deebe5}
+nav a:hover{background:#dbe7e4}
+nav [aria-current]{color:white;background:#155b54}
+main{margin-left:294px;padding:40px max(5vw,calc((100vw - 1110px)/2)) 96px;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.45;letter-spacing:.02em}
+h1{font-size:clamp(24px,3vw,34px)}
+h2{font-size:22px;margin-top:2.2em;border-bottom:1px solid #d7e1dd;padding-bottom:.5em}
+a{color:#006a63;text-underline-offset:4px}
+.doc-anchor{display:none}
+code,pre{font-family:Menlo,Consolas,monospace;tab-size:4}
+code{font-size:.91em;background:#e9eeeb;padding:2px 5px;border-radius:4px}
+pre{margin:1.1em 0;padding:18px 22px;overflow:auto;background:#edf2ef;border-radius:9px;line-height:1.7}
+pre code{background:none;padding:0}
+.language-bija{background:#142932;color:#edf6f8}
+.language-bija:before{content:'BIJA';display:block;color:#9bbac6;font:600 11px/1 system-ui;letter-spacing:2px;margin-bottom:14px;user-select:none}
+.language-error{background:#fff0e9;color:#9c3509}
+.keyword{color:#ffa3bb}.function{color:#91d7ff}.type{color:#bcb5ff}.string{color:#a9e6bc}.constant{color:#ffce88}.mark{color:#ffdd6c;font-weight:bold}.comment{color:#a2b9c3}
+table{width:100%;border-collapse:collapse;font-size:.93em}td,th{padding:9px 12px;border-bottom:1px solid #d7e1dd;text-align:left}th{background:#edf2ef}
+details{border-left:3px solid #247a70;padding:8px 14px;margin:1em 0;min-width:0}
+summary{cursor:pointer;font-weight:600}
+hr{border:0;border-top:1px solid #d7e1dd;margin-top:3em}
+@media(max-width:900px){nav{position:static;width:100%;white-space:nowrap;padding:8px}nav a{display:inline-block}nav a:first-child{margin:0;border:0}nav a:first-child img{display:inline-block;vertical-align:middle;width:99px;height:33px;margin:0 10px 0 0}main{margin:0;padding:14px 5vw 60px}pre{padding:14px}}
+@media print{nav{display:none}main{margin:0;padding:0}pre{white-space:pre-wrap;break-inside:avoid;print-color-adjust:exact}}
+*,*::before,*::after{font-variant-ligatures:none!important}
+</style></head>
+<body><nav><a href="README.ja.html"><img src="../logo.png" alt="Bija" width="150" height="50">入門ガイド</a><a aria-current="page" href="01.ja.html">01　Hello, World!</a><a href="02.ja.html">02　レシートに値を印字する</a><a href="03.ja.html">03　境界で送料を切り替える</a><a href="04.ja.html">04　何度でも繰り返す</a><a href="05.ja.html">05　制作①　送料込みの見積もり</a><a href="06.ja.html">06　日本語の「1文字」を測る</a><a href="07.ja.html">07　配列とリストで明細を持つ</a><a href="08.ja.html">08　キーで探し、集合で比べる</a><a href="09.ja.html">09　商品と操作をひとまとまりにする</a><a href="10.ja.html">10　読み取る、書き換える、引き取る</a><a href="11.ja.html">11　借りた値はいつまで使えるか</a><a href="12.ja.html">12　配送方法と失敗を型で表す</a><a href="13.ja.html">13　桁あふれを設計する</a><a href="14.ja.html">14　型を変えて同じ処理を使う</a><a href="15.ja.html">15　二つのファイルに分ける</a><a href="16.ja.html">16　引数と標準入力で受け取る</a><a href="17.ja.html">17　制作②　CSVの売上集計ツール</a><a href="18.ja.html">18　関数から出るときの後始末</a><a href="19.ja.html">19　再帰で木をたどる</a><a href="20.ja.html">20　制作③　UARTに1文字送る</a><a href="21.ja.html">21　修了制作　日次売上レポート</a><a href="reference.ja.html">復習と索引</a></nav><main><a href="../index.html">← Bija ホーム</a><p><small>試作版の入門ガイドです。コードと実行結果はこのまま読めます。手元での実行や演習の採点には、<a href="https://github.com/unhurriedhelix129/bija">開発リポジトリ</a>が必要です。</small></p>
+    <!--[if lte IE 8]>
+    <div class="warning">
+        This old browser is unsupported and will most likely display funky
+        things.
+    </div>
+    <![endif]-->
+
+    
+    <h1 class="title">01　Hello, World!</h1>
+    <p><a href="01.html">English（正本）</a> · <strong>日本語</strong></p>
+<p><a href="README.ja.html">目次</a>　·　<a href="02.ja.html">02 レシートに値を印字する</a> →</p>
+<p><strong>この章の目標</strong>　ファイルを作り、検査・実行・ビルドの違いを確かめる。</p>
+<p>このチュートリアルでは Bija のプログラムを <code>.bija</code> ファイルに書き、<code>bija</code> コマンドで動かします。</p>
+<p>新しいファイル <code>hello.bija</code> を開き、次の1行を UTF-8 で保存します。</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="function">print</span>(<span class="string">"Hello, World!"</span>)</code></pre></div>
+<p>実行結果</p>
+<div class="example-wrap"><pre class="language-output"><code>Hello, World!</code></pre></div>
+<p><code>print</code> は括弧の中の値を表示して改行します。二重引用符は文字列の境界です。表示される文字には含まれません。</p>
+<h2 id="最初の実行"><a class="doc-anchor" href="#%E6%9C%80%E5%88%9D%E3%81%AE%E5%AE%9F%E8%A1%8C">§</a>最初の実行</h2>
+<p>Rust 1.88 以上の安定版と Cargo が必要です。リポジトリ直下に <code>hello.bija</code> を置き、その場所で実行します。初回は依存パッケージの取得に時間がかかります。</p>
+<div class="example-wrap"><pre class="language-sh"><code>rustc --version
+cargo build --release --locked
+export PATH=&quot;$PWD/target/release:$PATH&quot;
+bija check hello.bija
+bija run hello.bija</code></pre></div>
+<p><code>cargo build</code> は Bija コンパイラを作ります。<code>export</code> は今の端末からそのコンパイラを呼べるようにする設定です（macOS・Linux）。新しい端末を開いたら、リポジトリ直下で <code>export</code> の行をもう一度実行してください。</p>
+<p><code>check</code> は書き方や型を検査します。何も出ずに成功したら次へ。<code>run</code> は検査後に実行します。以降の章でも、コード欄一つをファイル全体として実行できます。標準入力や別ファイルが必要なときは本文に手順を示します。</p>
+<h2 id="入り口に名前を付ける"><a class="doc-anchor" href="#%E5%85%A5%E3%82%8A%E5%8F%A3%E3%81%AB%E5%90%8D%E5%89%8D%E3%82%92%E4%BB%98%E3%81%91%E3%82%8B">§</a>入り口に名前を付ける</h2>
+<p>次の例でファイル全体を置き換えます。表示は同じです。</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">main</span>():
+	<span class="function">print</span>(<span class="string">"Hello, World!"</span>)
+.</code></pre></div>
+<p>実行結果</p>
+<div class="example-wrap"><pre class="language-output"><code>Hello, World!</code></pre></div>
+<p><code>fn</code> が関数の宣言、<code>main</code> が実行開始点です。<code>()</code> は受け取る値がないことを示します。<code>:</code> で本文を始め、単独行の <code>.</code> で閉じます。字下げは自由です。規約では1段にタブ1個、表示幅は4文字を推奨します。</p>
+<div class="example-wrap"><pre class="language-sh"><code>bija fmt --check hello.bija
+bija build hello.bija -o target/hello-tutorial
+./target/hello-tutorial</code></pre></div>
+<p><code>fmt --check</code> は実際にファイルを書き換えず、整形が必要かどうかを調べます。最後の行は macOS / Linux 用です。Windows では出力先を <code>target/hello-tutorial.exe</code> にします。<code>build</code> は既存ファイルを上書きしません。再試行には新しい名前を選びます。</p>
+<h2 id="1行だけ試す"><a class="doc-anchor" href="#1%E8%A1%8C%E3%81%A0%E3%81%91%E8%A9%A6%E3%81%99">§</a>1行だけ試す</h2>
+<p><code>bija repl</code> を起動し、<code>3 ** 5</code> と入力すると <code>243</code>。式の結果は自動表示されます。↑で直前の入力を直し、<code>:vars</code> で変数、<code>:help</code> で操作を確認し、<code>:quit</code> で終了します。対話端末では入力が色分けされ、<code>:</code> の次に自動で字下げされます。画面の <code>&gt;&gt;&gt;</code> や <code>...</code> は入力しません。</p>
+<h2 id="字下げはフォーマッターに任せる"><a class="doc-anchor" href="#%E5%AD%97%E4%B8%8B%E3%81%92%E3%81%AF%E3%83%95%E3%82%A9%E3%83%BC%E3%83%9E%E3%83%83%E3%82%BF%E3%83%BC%E3%81%AB%E4%BB%BB%E3%81%9B%E3%82%8B">§</a>字下げはフォーマッターに任せる</h2>
+<p>次の例を <code>hello.bija</code> に保存してみましょう。<code>print</code> が行頭でも、ドットの手前なので <code>main</code> の中です。</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">main</span>():
+<span class="function">print</span>(<span class="string">"Hello"</span>)
+.</code></pre></div>
+<p>実行結果</p>
+<div class="example-wrap"><pre class="language-output"><code>Hello</code></pre></div><div class="example-wrap"><pre class="language-sh"><code>bija fmt hello.bija</code></pre></div>
+<p>端末には次のように整形して表示されます。元ファイルは変更されません。スペースやタブを混ぜても同じ結果になります。</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">main</span>():
+	<span class="function">print</span>(<span class="string">"Hello"</span>)
+.</code></pre></div>
+<p>実行結果</p>
+<div class="example-wrap"><pre class="language-output"><code>Hello</code></pre></div><h2 id="最初のエラーを自分で直す"><a class="doc-anchor" href="#%E6%9C%80%E5%88%9D%E3%81%AE%E3%82%A8%E3%83%A9%E3%83%BC%E3%82%92%E8%87%AA%E5%88%86%E3%81%A7%E7%9B%B4%E3%81%99">§</a>最初のエラーを自分で直す</h2>
+<p>最後のドットだけを消して <code>check</code> を実行してください。</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">main</span>():
+	<span class="function">print</span>(<span class="string">"Hello"</span>)</code></pre></div>
+<p>予想される診断</p>
+<div class="example-wrap"><pre class="language-error"><code>E_END</code></pre></div>
+<p>診断のファイル名の後ろの数字は行と列です。ブロックの閉じ忘れはファイル末尾で見つかることがあります。開始行の案内をたどり、単独行の <code>.</code> を補ってください。</p>
+<h2 id="腕試し"><a class="doc-anchor" href="#%E8%85%95%E8%A9%A6%E3%81%97">§</a>腕試し</h2>
+<p><code>main</code> の中で、1行目に <code>Hello</code>、2行目に <code>Bija</code> と表示してください。</p>
+<p>自分の解答を <code>answer.bija</code> に保存して確認します。</p>
+<div class="example-wrap"><pre class="language-sh"><code>cargo run --quiet --example tutorial -- 01 answer.bija</code></pre></div><details>
+<summary>ヒントと解答例を開く</summary>
+<p><code>print</code> を2回使います。本文の2行は同じ深さです。</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">main</span>():
+	<span class="function">print</span>(<span class="string">"Hello"</span>)
+	<span class="function">print</span>(<span class="string">"Bija"</span>)
+.</code></pre></div>
+<p>実行結果</p>
+<div class="example-wrap"><pre class="language-output"><code>Hello
+Bija</code></pre></div></details>
+<hr />
+<p><a href="README.ja.html">目次</a>　·　<a href="02.ja.html">02 レシートに値を印字する</a> →</p>
+
+    
+</main></body>
+</html>

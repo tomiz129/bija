@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="rustdoc">
+    <title>Learn Bija</title>
+
+    
+    
+<style>*{box-sizing:border-box}
+body{margin:0;background:#fcfbf7;color:#1a3039;font:16px/1.95 system-ui,sans-serif}
+nav{position:fixed;inset:0 auto 0 0;overflow:auto;width:294px;padding:22px 15px;background:#edf2ef;border-right:1px solid #d7e1dd}
+nav a{display:block;border-radius:5px;padding:7px 10px;font-size:13px;line-height:1.65;text-decoration:none;color:#3f585c}
+nav a:first-child{font-weight:650;margin-bottom:12px;color:#155b54;border-bottom:1px solid #c9dcd5}
+nav a:first-child img{display:block;margin:0 0 6px -6px}
+nav a:first-child[aria-current]{background:#deebe5}
+nav a:hover{background:#dbe7e4}
+nav [aria-current]{color:white;background:#155b54}
+main{margin-left:294px;padding:40px max(5vw,calc((100vw - 1110px)/2)) 96px;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.45;letter-spacing:.02em}
+h1{font-size:clamp(24px,3vw,34px)}
+h2{font-size:22px;margin-top:2.2em;border-bottom:1px solid #d7e1dd;padding-bottom:.5em}
+a{color:#006a63;text-underline-offset:4px}
+.doc-anchor{display:none}
+code,pre{font-family:Menlo,Consolas,monospace;tab-size:4}
+code{font-size:.91em;background:#e9eeeb;padding:2px 5px;border-radius:4px}
+pre{margin:1.1em 0;padding:18px 22px;overflow:auto;background:#edf2ef;border-radius:9px;line-height:1.7}
+pre code{background:none;padding:0}
+.language-bija{background:#142932;color:#edf6f8}
+.language-bija:before{content:'BIJA';display:block;color:#9bbac6;font:600 11px/1 system-ui;letter-spacing:2px;margin-bottom:14px;user-select:none}
+.language-error{background:#fff0e9;color:#9c3509}
+.keyword{color:#ffa3bb}.function{color:#91d7ff}.type{color:#bcb5ff}.string{color:#a9e6bc}.constant{color:#ffce88}.mark{color:#ffdd6c;font-weight:bold}.comment{color:#a2b9c3}
+table{width:100%;border-collapse:collapse;font-size:.93em}td,th{padding:9px 12px;border-bottom:1px solid #d7e1dd;text-align:left}th{background:#edf2ef}
+details{border-left:3px solid #247a70;padding:8px 14px;margin:1em 0;min-width:0}
+summary{cursor:pointer;font-weight:600}
+hr{border:0;border-top:1px solid #d7e1dd;margin-top:3em}
+@media(max-width:900px){nav{position:static;width:100%;white-space:nowrap;padding:8px}nav a{display:inline-block}nav a:first-child{margin:0;border:0}nav a:first-child img{display:inline-block;vertical-align:middle;width:99px;height:33px;margin:0 10px 0 0}main{margin:0;padding:14px 5vw 60px}pre{padding:14px}}
+@media print{nav{display:none}main{margin:0;padding:0}pre{white-space:pre-wrap;break-inside:avoid;print-color-adjust:exact}}
+*,*::before,*::after{font-variant-ligatures:none!important}
+</style></head>
+<body><nav><a aria-current="page" href="README.html"><img src="../logo.png" alt="Bija" width="150" height="50">Guide</a><a href="01.html">01  Hello, World!</a><a href="02.html">02  Print a receipt</a><a href="03.html">03  Choose the shipping fee</a><a href="04.html">04  Repeat a calculation</a><a href="05.html">05  Project — Quote a price including shipping</a><a href="06.html">06  Count characters in Unicode text</a><a href="07.html">07  Store line items in arrays and lists</a><a href="08.html">08  Look up keys and compare sets</a><a href="09.html">09  Give data its own operations</a><a href="10.html">10  Read, modify or take ownership</a><a href="11.html">11  How long does a borrow last?</a><a href="12.html">12  Model delivery and failure</a><a href="13.html">13  Plan for overflow</a><a href="14.html">14  Reuse code across types</a><a href="15.html">15  Split a program into modules</a><a href="16.html">16  Read arguments and standard input</a><a href="17.html">17  Project — Total a CSV file</a><a href="18.html">18  Clean up on exit</a><a href="19.html">19  Traverse recursive data</a><a href="20.html">20  Project — Send one character over UART</a><a href="21.html">21  Final project — Daily sales report</a><a href="reference.html">Review and diagnostic index</a></nav><main><a href="../index.html">← Bija</a><p>Running exercises requires the <a href="https://github.com/unhurriedhelix129/bija">development repository</a>.</p>
+    <!--[if lte IE 8]>
+    <div class="warning">
+        This old browser is unsupported and will most likely display funky
+        things.
+    </div>
+    <![endif]-->
+
+    
+    <h1 class="title">Learn Bija</h1>
+    <p><strong>English</strong> · <a href="README.ja.html">日本語</a></p>
+
+<p><a href="01.html">Start with Hello, World!</a> · <a href="reference.html">Diagnostics</a> · Specification</p>
+<p>Start with one line, build a receipt calculator and process CSV records. Finish with a daily report. Follow the setup in lesson 1. Each chapter includes executable examples, expected results and an exercise. Japanese text in quoted strings, test inputs and output is shared with the Japanese edition.</p>
+<h2 id="read-offline"><a class="doc-anchor" href="#read-offline">§</a>Read offline</h2><div class="example-wrap"><pre class="language-sh"><code>cargo run --quiet --example tutorial -- --html</code></pre></div>
+<p>Open <code>target/tutorial/README.html</code>. Use the language link on each page to switch editions. See editor setup for syntax highlighting and formatting.</p>
+<h2 id="practice"><a class="doc-anchor" href="#practice">§</a>Practice</h2>
+<p>Save examples in separate files. Predict the output, run the code and change one input. Use the last command below to compare your own solution with the expected output. Only run code you trust. The checker compares results and does not enforce the implementation technique.</p>
+<div class="example-wrap"><pre class="language-sh"><code>bija run hello.bija
+cargo run --quiet --example tutorial -- 01
+cargo run --quiet --example tutorial -- 01 answer.bija</code></pre></div><h2 id="first-steps"><a class="doc-anchor" href="#first-steps">§</a>First steps</h2>
+<ul>
+<li><a href="01.html">01  Hello, World!</a></li>
+<li><a href="02.html">02  Print a receipt</a></li>
+<li><a href="03.html">03  Choose the shipping fee</a></li>
+<li><a href="04.html">04  Repeat a calculation</a></li>
+<li><a href="05.html">05  Project — Quote a price including shipping</a></li>
+</ul>
+<h2 id="organizing-data"><a class="doc-anchor" href="#organizing-data">§</a>Organizing data</h2>
+<ul>
+<li><a href="06.html">06  Count characters in Unicode text</a></li>
+<li><a href="07.html">07  Store line items in arrays and lists</a></li>
+<li><a href="08.html">08  Look up keys and compare sets</a></li>
+<li><a href="09.html">09  Give data its own operations</a></li>
+</ul>
+<h2 id="ownership-and-errors"><a class="doc-anchor" href="#ownership-and-errors">§</a>Ownership and errors</h2>
+<ul>
+<li><a href="10.html">10  Read, modify or take ownership</a></li>
+<li><a href="11.html">11  How long does a borrow last?</a></li>
+<li><a href="12.html">12  Model delivery and failure</a></li>
+<li><a href="13.html">13  Plan for overflow</a></li>
+</ul>
+<h2 id="building-tools"><a class="doc-anchor" href="#building-tools">§</a>Building tools</h2>
+<ul>
+<li><a href="14.html">14  Reuse code across types</a></li>
+<li><a href="15.html">15  Split a program into modules</a></li>
+<li><a href="16.html">16  Read arguments and standard input</a></li>
+<li><a href="17.html">17  Project — Total a CSV file</a></li>
+</ul>
+<h2 id="systems-and-resources"><a class="doc-anchor" href="#systems-and-resources">§</a>Systems and resources</h2>
+<ul>
+<li><a href="18.html">18  Clean up on exit</a></li>
+<li><a href="19.html">19  Traverse recursive data</a></li>
+<li><a href="20.html">20  Project — Send one character over UART</a></li>
+</ul>
+<h2 id="final-project"><a class="doc-anchor" href="#final-project">§</a>Final project</h2>
+<ul>
+<li><a href="21.html">21  Final project — Daily sales report</a></li>
+</ul>
+<h2 id="maintaining-the-guide"><a class="doc-anchor" href="#maintaining-the-guide">§</a>Maintaining the guide</h2>
+<p>Run <code>cargo test --example tutorial</code>. Chapters use fenced Bija source followed by optional input and output or a diagnostic. Each exercise contains a single solution. Keep both editions’ test fixtures identical. This guide covers the Rust implementation. See bootstrap limitations.</p>
+<p>The structure draws on the <a href="https://doc.rust-lang.org/book/ch00-00-introduction.html">Rust Book</a>, <a href="https://go.dev/learn/">Go tutorials</a> and <a href="https://ziglang.org/learn/samples/">Zig samples</a>.</p>
+
+    
+</main></body>
+</html>

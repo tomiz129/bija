@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="rustdoc">
+    <title>10　読み取る、書き換える、引き取る</title>
+
+    
+    
+<style>*{box-sizing:border-box}
+body{margin:0;background:#fcfbf7;color:#1a3039;font:16px/1.95 system-ui,sans-serif}
+nav{position:fixed;inset:0 auto 0 0;overflow:auto;width:294px;padding:22px 15px;background:#edf2ef;border-right:1px solid #d7e1dd}
+nav a{display:block;border-radius:5px;padding:7px 10px;font-size:13px;line-height:1.65;text-decoration:none;color:#3f585c}
+nav a:first-child{font-weight:650;margin-bottom:12px;color:#155b54;border-bottom:1px solid #c9dcd5}
+nav a:first-child img{display:block;margin:0 0 6px -6px}
+nav a:first-child[aria-current]{background:#deebe5}
+nav a:hover{background:#dbe7e4}
+nav [aria-current]{color:white;background:#155b54}
+main{margin-left:294px;padding:40px max(5vw,calc((100vw - 1110px)/2)) 96px;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.45;letter-spacing:.02em}
+h1{font-size:clamp(24px,3vw,34px)}
+h2{font-size:22px;margin-top:2.2em;border-bottom:1px solid #d7e1dd;padding-bottom:.5em}
+a{color:#006a63;text-underline-offset:4px}
+.doc-anchor{display:none}
+code,pre{font-family:Menlo,Consolas,monospace;tab-size:4}
+code{font-size:.91em;background:#e9eeeb;padding:2px 5px;border-radius:4px}
+pre{margin:1.1em 0;padding:18px 22px;overflow:auto;background:#edf2ef;border-radius:9px;line-height:1.7}
+pre code{background:none;padding:0}
+.language-bija{background:#142932;color:#edf6f8}
+.language-bija:before{content:'BIJA';display:block;color:#9bbac6;font:600 11px/1 system-ui;letter-spacing:2px;margin-bottom:14px;user-select:none}
+.language-error{background:#fff0e9;color:#9c3509}
+.keyword{color:#ffa3bb}.function{color:#91d7ff}.type{color:#bcb5ff}.string{color:#a9e6bc}.constant{color:#ffce88}.mark{color:#ffdd6c;font-weight:bold}.comment{color:#a2b9c3}
+table{width:100%;border-collapse:collapse;font-size:.93em}td,th{padding:9px 12px;border-bottom:1px solid #d7e1dd;text-align:left}th{background:#edf2ef}
+details{border-left:3px solid #247a70;padding:8px 14px;margin:1em 0;min-width:0}
+summary{cursor:pointer;font-weight:600}
+hr{border:0;border-top:1px solid #d7e1dd;margin-top:3em}
+@media(max-width:900px){nav{position:static;width:100%;white-space:nowrap;padding:8px}nav a{display:inline-block}nav a:first-child{margin:0;border:0}nav a:first-child img{display:inline-block;vertical-align:middle;width:99px;height:33px;margin:0 10px 0 0}main{margin:0;padding:14px 5vw 60px}pre{padding:14px}}
+@media print{nav{display:none}main{margin:0;padding:0}pre{white-space:pre-wrap;break-inside:avoid;print-color-adjust:exact}}
+*,*::before,*::after{font-variant-ligatures:none!important}
+</style></head>
+<body><nav><a href="README.ja.html"><img src="../logo.png" alt="Bija" width="150" height="50">入門ガイド</a><a href="01.ja.html">01　Hello, World!</a><a href="02.ja.html">02　レシートに値を印字する</a><a href="03.ja.html">03　境界で送料を切り替える</a><a href="04.ja.html">04　何度でも繰り返す</a><a href="05.ja.html">05　制作①　送料込みの見積もり</a><a href="06.ja.html">06　日本語の「1文字」を測る</a><a href="07.ja.html">07　配列とリストで明細を持つ</a><a href="08.ja.html">08　キーで探し、集合で比べる</a><a href="09.ja.html">09　商品と操作をひとまとまりにする</a><a aria-current="page" href="10.ja.html">10　読み取る、書き換える、引き取る</a><a href="11.ja.html">11　借りた値はいつまで使えるか</a><a href="12.ja.html">12　配送方法と失敗を型で表す</a><a href="13.ja.html">13　桁あふれを設計する</a><a href="14.ja.html">14　型を変えて同じ処理を使う</a><a href="15.ja.html">15　二つのファイルに分ける</a><a href="16.ja.html">16　引数と標準入力で受け取る</a><a href="17.ja.html">17　制作②　CSVの売上集計ツール</a><a href="18.ja.html">18　関数から出るときの後始末</a><a href="19.ja.html">19　再帰で木をたどる</a><a href="20.ja.html">20　制作③　UARTに1文字送る</a><a href="21.ja.html">21　修了制作　日次売上レポート</a><a href="reference.ja.html">復習と索引</a></nav><main><a href="../index.html">← Bija ホーム</a><p><small>試作版の入門ガイドです。コードと実行結果はこのまま読めます。手元での実行や演習の採点には、<a href="https://github.com/unhurriedhelix129/bija">開発リポジトリ</a>が必要です。</small></p>
+    <!--[if lte IE 8]>
+    <div class="warning">
+        This old browser is unsupported and will most likely display funky
+        things.
+    </div>
+    <![endif]-->
+
+    
+    <h1 class="title">10　読み取る、書き換える、引き取る</h1>
+    <p><a href="10.html">English（正本）</a> · <strong>日本語</strong></p>
+<p>← <a href="09.ja.html">09 商品と操作をひとまとまりにする</a>　·　<a href="README.ja.html">目次</a>　·　<a href="11.ja.html">11 借りた値はいつまで使えるか</a> →</p>
+<p><strong>この章の目標</strong>　呼び出し後も元の名前を使えるか、記号から予測する。</p>
+<p>注文票を見せるだけなら、手元に残ります。訂正を依頼すると、戻ってきた票の内容が変わります。回収してもらうと手元からなくなります。値を使う権利の違いをコードで見てみましょう。</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">struct</span> <span class="type">Ticket</span>:
+	number <span class="type">Int</span>
+.
+<span class="keyword">fn</span> <span class="function">show</span>(t <span class="type">Ticket</span>):
+	<span class="function">print</span>(t.number)
+.
+<span class="keyword">fn</span> <span class="function">correct</span>(t <span class="mark">!</span><span class="type">Ticket</span>):
+	t.number += <span class="constant">1</span>
+.
+<span class="keyword">fn</span> <span class="function">collect</span>(t <span class="mark">#</span><span class="type">Ticket</span>):
+	<span class="function">print</span>(t.number)
+.
+<span class="keyword">fn</span> <span class="function">main</span>():
+	<span class="keyword">var</span> ticket = <span class="type">Ticket</span>(number = <span class="constant">7</span>)
+	<span class="function">show</span>(ticket)
+	<span class="function">correct</span>(<span class="mark">!</span>ticket)
+	<span class="function">collect</span>(<span class="mark">#</span>ticket)
+.</code></pre></div>
+<p>実行結果</p>
+<div class="example-wrap"><pre class="language-output"><code>7
+8</code></pre></div><div class="table"><table><thead><tr><th>仮引数</th><th>呼び出し</th><th>呼び出した後</th></tr></thead><tbody>
+<tr><td><code>t Ticket</code></td><td><code>show(ticket)</code></td><td>読み取り借用。引き続き使える</td></tr>
+<tr><td><code>t !Ticket</code></td><td><code>correct(!ticket)</code></td><td>可変借用。更新された値を使える</td></tr>
+<tr><td><code>t #Ticket</code></td><td><code>collect(#ticket)</code></td><td>所有権を移動。元の名前では読めない</td></tr>
+</tbody></table>
+</div>
+<p>所有しても既定では変更不可です。引き取って編集する関数なら <code>var t #Ticket</code> と宣言します。パイプラインでも <code>!ticket |&gt; correct</code>、<code>#ticket |&gt; collect</code> と影響を示します。</p>
+<h2 id="代入でも引き取り先は一つ"><a class="doc-anchor" href="#%E4%BB%A3%E5%85%A5%E3%81%A7%E3%82%82%E5%BC%95%E3%81%8D%E5%8F%96%E3%82%8A%E5%85%88%E3%81%AF%E4%B8%80%E3%81%A4">§</a>代入でも引き取り先は一つ</h2><div class="example-wrap"><pre class="language-bija"><code><span class="keyword">struct</span> <span class="type">Ticket</span>:
+	number <span class="type">Int</span>
+.
+<span class="keyword">fn</span> <span class="function">main</span>():
+	<span class="keyword">let</span> ticket = <span class="type">Ticket</span>(number = <span class="constant">7</span>)
+	<span class="keyword">let</span> copy = <span class="mark">#</span>ticket
+	<span class="function">print</span>(ticket.number)
+.</code></pre></div>
+<p>予想される診断</p>
+<div class="example-wrap"><pre class="language-error"><code>E_MOVED</code></pre></div>
+<p><code>copy</code> という名前を付けても複製にはなりません。<code>print(copy.number)</code> なら読めます。名前のある所有値を戻すときは <code>return #ticket</code>、構造体に収めるときは <code>Envelope(ticket = #ticket)</code> と書きます。作ったばかりの一時値とコピーできる整数・真偽値・文字には <code>#</code> は不要です。</p>
+<h2 id="訂正と参照の範囲"><a class="doc-anchor" href="#%E8%A8%82%E6%AD%A3%E3%81%A8%E5%8F%82%E7%85%A7%E3%81%AE%E7%AF%84%E5%9B%B2">§</a>訂正と参照の範囲</h2><div class="example-wrap"><pre class="language-bija"><code><span class="keyword">struct</span> <span class="type">Bill</span>:
+	total <span class="type">Int</span>
+	fee <span class="type">Int</span>
+.
+<span class="keyword">fn</span> <span class="function">add</span>(target <span class="mark">!</span><span class="type">Int</span>, amount <span class="type">Int</span>):
+	target += amount
+.
+<span class="keyword">fn</span> <span class="function">main</span>():
+	<span class="keyword">var</span> bill = <span class="type">Bill</span>(total = <span class="constant">500</span>, fee = <span class="constant">30</span>)
+	<span class="function">add</span>(<span class="mark">!</span>bill.total, bill.fee)
+	<span class="function">print</span>(bill.total)
+.</code></pre></div>
+<p>実行結果</p>
+<div class="example-wrap"><pre class="language-output"><code>530</code></pre></div>
+<p>別のフィールドなので同時に渡せます。<code>add(!bill.total, bill.total)</code> のように同じ場所を重ねると <code>E_BORROW</code> です。親と子も重なります。メソッドでは受け手全体が対象です。</p>
+<h2 id="文字列の持ち主を見分ける"><a class="doc-anchor" href="#%E6%96%87%E5%AD%97%E5%88%97%E3%81%AE%E6%8C%81%E3%81%A1%E4%B8%BB%E3%82%92%E8%A6%8B%E5%88%86%E3%81%91%E3%82%8B">§</a>文字列の持ち主を見分ける</h2><div class="example-wrap"><pre class="language-bija"><code><span class="keyword">let</span> source = <span class="string">"北口"</span>
+<span class="keyword">let</span> view = source
+<span class="keyword">let</span> owned = <span class="type">String</span>(view)
+<span class="keyword">let</span> destination = <span class="mark">#</span>owned
+<span class="function">print</span>(view)
+<span class="function">print</span>(destination)</code></pre></div>
+<p>実行結果</p>
+<div class="example-wrap"><pre class="language-output"><code>北口
+北口</code></pre></div>
+<p>型を指定しない文字列リテラルは <code>&amp;String</code> として読めます。<code>String(view)</code> で所有する文字列を作りました。<code>#owned</code> の後でも、移動と関係のない <code>view</code> は有効です。REPL で <code>:vars</code> を使うと型と移動後の状態を確認できます。</p>
+<h2 id="腕試し"><a class="doc-anchor" href="#%E8%85%95%E8%A9%A6%E3%81%97">§</a>腕試し</h2>
+<p>番号7の票を関数 <code>reissue</code> に渡し、10を加えた票を所有値として受け取り直してください。新しい票の番号を表示します。</p>
+<p>自分の解答を <code>answer.bija</code> に保存して確認します。</p>
+<div class="example-wrap"><pre class="language-sh"><code>cargo run --quiet --example tutorial -- 10 answer.bija</code></pre></div><details>
+<summary>ヒントと解答例を開く</summary>
+<p>移動は呼び出しと戻り値の両方に登場します。</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">struct</span> <span class="type">Ticket</span>:
+	number <span class="type">Int</span>
+.
+<span class="keyword">fn</span> <span class="function">reissue</span>(<span class="keyword">var</span> t <span class="mark">#</span><span class="type">Ticket</span>) <span class="type">Ticket</span>:
+	t.number += <span class="constant">10</span>
+	<span class="keyword">return</span> <span class="mark">#</span>t
+.
+<span class="keyword">fn</span> <span class="function">main</span>():
+	<span class="keyword">let</span> old = <span class="type">Ticket</span>(number = <span class="constant">7</span>)
+	<span class="keyword">let</span> fresh = <span class="function">reissue</span>(<span class="mark">#</span>old)
+	<span class="function">print</span>(fresh.number)
+.</code></pre></div>
+<p>実行結果</p>
+<div class="example-wrap"><pre class="language-output"><code>17</code></pre></div></details>
+<hr />
+<p>← <a href="09.ja.html">09 商品と操作をひとまとまりにする</a>　·　<a href="README.ja.html">目次</a>　·　<a href="11.ja.html">11 借りた値はいつまで使えるか</a> →</p>
+
+    
+</main></body>
+</html>

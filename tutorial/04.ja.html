@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="rustdoc">
+    <title>04　何度でも繰り返す</title>
+
+    
+    
+<style>*{box-sizing:border-box}
+body{margin:0;background:#fcfbf7;color:#1a3039;font:16px/1.95 system-ui,sans-serif}
+nav{position:fixed;inset:0 auto 0 0;overflow:auto;width:294px;padding:22px 15px;background:#edf2ef;border-right:1px solid #d7e1dd}
+nav a{display:block;border-radius:5px;padding:7px 10px;font-size:13px;line-height:1.65;text-decoration:none;color:#3f585c}
+nav a:first-child{font-weight:650;margin-bottom:12px;color:#155b54;border-bottom:1px solid #c9dcd5}
+nav a:first-child img{display:block;margin:0 0 6px -6px}
+nav a:first-child[aria-current]{background:#deebe5}
+nav a:hover{background:#dbe7e4}
+nav [aria-current]{color:white;background:#155b54}
+main{margin-left:294px;padding:40px max(5vw,calc((100vw - 1110px)/2)) 96px;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.45;letter-spacing:.02em}
+h1{font-size:clamp(24px,3vw,34px)}
+h2{font-size:22px;margin-top:2.2em;border-bottom:1px solid #d7e1dd;padding-bottom:.5em}
+a{color:#006a63;text-underline-offset:4px}
+.doc-anchor{display:none}
+code,pre{font-family:Menlo,Consolas,monospace;tab-size:4}
+code{font-size:.91em;background:#e9eeeb;padding:2px 5px;border-radius:4px}
+pre{margin:1.1em 0;padding:18px 22px;overflow:auto;background:#edf2ef;border-radius:9px;line-height:1.7}
+pre code{background:none;padding:0}
+.language-bija{background:#142932;color:#edf6f8}
+.language-bija:before{content:'BIJA';display:block;color:#9bbac6;font:600 11px/1 system-ui;letter-spacing:2px;margin-bottom:14px;user-select:none}
+.language-error{background:#fff0e9;color:#9c3509}
+.keyword{color:#ffa3bb}.function{color:#91d7ff}.type{color:#bcb5ff}.string{color:#a9e6bc}.constant{color:#ffce88}.mark{color:#ffdd6c;font-weight:bold}.comment{color:#a2b9c3}
+table{width:100%;border-collapse:collapse;font-size:.93em}td,th{padding:9px 12px;border-bottom:1px solid #d7e1dd;text-align:left}th{background:#edf2ef}
+details{border-left:3px solid #247a70;padding:8px 14px;margin:1em 0;min-width:0}
+summary{cursor:pointer;font-weight:600}
+hr{border:0;border-top:1px solid #d7e1dd;margin-top:3em}
+@media(max-width:900px){nav{position:static;width:100%;white-space:nowrap;padding:8px}nav a{display:inline-block}nav a:first-child{margin:0;border:0}nav a:first-child img{display:inline-block;vertical-align:middle;width:99px;height:33px;margin:0 10px 0 0}main{margin:0;padding:14px 5vw 60px}pre{padding:14px}}
+@media print{nav{display:none}main{margin:0;padding:0}pre{white-space:pre-wrap;break-inside:avoid;print-color-adjust:exact}}
+*,*::before,*::after{font-variant-ligatures:none!important}
+</style></head>
+<body><nav><a href="README.ja.html"><img src="../logo.png" alt="Bija" width="150" height="50">入門ガイド</a><a href="01.ja.html">01　Hello, World!</a><a href="02.ja.html">02　レシートに値を印字する</a><a href="03.ja.html">03　境界で送料を切り替える</a><a aria-current="page" href="04.ja.html">04　何度でも繰り返す</a><a href="05.ja.html">05　制作①　送料込みの見積もり</a><a href="06.ja.html">06　日本語の「1文字」を測る</a><a href="07.ja.html">07　配列とリストで明細を持つ</a><a href="08.ja.html">08　キーで探し、集合で比べる</a><a href="09.ja.html">09　商品と操作をひとまとまりにする</a><a href="10.ja.html">10　読み取る、書き換える、引き取る</a><a href="11.ja.html">11　借りた値はいつまで使えるか</a><a href="12.ja.html">12　配送方法と失敗を型で表す</a><a href="13.ja.html">13　桁あふれを設計する</a><a href="14.ja.html">14　型を変えて同じ処理を使う</a><a href="15.ja.html">15　二つのファイルに分ける</a><a href="16.ja.html">16　引数と標準入力で受け取る</a><a href="17.ja.html">17　制作②　CSVの売上集計ツール</a><a href="18.ja.html">18　関数から出るときの後始末</a><a href="19.ja.html">19　再帰で木をたどる</a><a href="20.ja.html">20　制作③　UARTに1文字送る</a><a href="21.ja.html">21　修了制作　日次売上レポート</a><a href="reference.ja.html">復習と索引</a></nav><main><a href="../index.html">← Bija ホーム</a><p><small>試作版の入門ガイドです。コードと実行結果はこのまま読めます。手元での実行や演習の採点には、<a href="https://github.com/unhurriedhelix129/bija">開発リポジトリ</a>が必要です。</small></p>
+    <!--[if lte IE 8]>
+    <div class="warning">
+        This old browser is unsupported and will most likely display funky
+        things.
+    </div>
+    <![endif]-->
+
+    
+    <h1 class="title">04　何度でも繰り返す</h1>
+    <p><a href="04.html">English（正本）</a> · <strong>日本語</strong></p>
+<p>← <a href="03.ja.html">03 境界で送料を切り替える</a>　·　<a href="README.ja.html">目次</a>　·　<a href="05.ja.html">05 制作①　送料込みの見積もり</a> →</p>
+<p><strong>この章の目標</strong>　for の4つの形で、回数・終わり方・読み飛ばしを制御する。</p>
+<p>送料を試す金額が増えました。繰り返しても変わらない部分は一度だけ書きます。</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">for</span> amount <span class="keyword">in</span> [<span class="constant">0</span>, <span class="constant">2999</span>, <span class="constant">3000</span>, <span class="constant">5000</span>]:
+	<span class="keyword">if</span> amount == <span class="constant">0</span>:
+		<span class="keyword">continue</span>
+	.
+	<span class="keyword">when</span>:
+		amount &gt;= <span class="constant">3000</span>:
+			<span class="function">print</span>(<span class="string">"</span><span class="mark">${amount}</span><span class="string"> 送料無料"</span>)
+		<span class="keyword">default</span>:
+			<span class="function">print</span>(<span class="string">"</span><span class="mark">${amount}</span><span class="string"> 送料400"</span>)
+	.
+.</code></pre></div>
+<p>実行結果</p>
+<div class="example-wrap"><pre class="language-output"><code>2999 送料400
+3000 送料無料
+5000 送料無料</code></pre></div>
+<p>角括弧で値を並べた配列を順に読みます。<code>continue</code> は今回の残りを読み飛ばします。<code>amount</code> はループの中だけで読める名前です。</p>
+<h2 id="降順の落とし穴"><a class="doc-anchor" href="#%E9%99%8D%E9%A0%86%E3%81%AE%E8%90%BD%E3%81%A8%E3%81%97%E7%A9%B4">§</a>降順の落とし穴</h2><div class="example-wrap"><pre class="language-bija"><code><span class="keyword">for</span> n <span class="keyword">in</span> <span class="constant">3</span><span class="mark">..</span><span class="constant">1</span>:
+	<span class="function">print</span>(n)
+.
+<span class="keyword">let</span> start = <span class="constant">5</span>
+<span class="keyword">for</span> n <span class="keyword">in</span> <span class="function">range</span>(start, <span class="constant">1</span>, -<span class="constant">2</span>):
+	<span class="function">print</span>(n)
+.</code></pre></div>
+<p>実行結果</p>
+<div class="example-wrap"><pre class="language-output"><code>3
+2
+1
+5
+3
+1</code></pre></div>
+<p>整数リテラルを結ぶ <code>..</code> は方向を自動で決めます。変数や刻みには <code>range</code> を使います。既定の刻みは +1 なので <code>range(5, 1)</code> は0回です。刻み0はエラーです。端点に到達すればその回も実行します。</p>
+<h2 id="終了条件を置く場所"><a class="doc-anchor" href="#%E7%B5%82%E4%BA%86%E6%9D%A1%E4%BB%B6%E3%82%92%E7%BD%AE%E3%81%8F%E5%A0%B4%E6%89%80">§</a>終了条件を置く場所</h2><div class="example-wrap"><pre class="language-bija"><code><span class="keyword">var</span> stock = <span class="constant">3</span>
+<span class="keyword">for</span> stock &gt; <span class="constant">1</span>:
+	stock -= <span class="constant">1</span>
+.
+<span class="keyword">for</span>:
+	<span class="keyword">if</span> stock == <span class="constant">0</span>:
+		<span class="keyword">break</span>
+	.
+	<span class="function">print</span>(stock)
+	stock -= <span class="constant">1</span>
+.</code></pre></div>
+<p>実行結果</p>
+<div class="example-wrap"><pre class="language-output"><code>1</code></pre></div>
+<p>条件付きは毎回、本体を実行する前に条件を検査します。条件のない <code>for:</code> は本体で停止を決めます。<code>break</code> は一番内側のループを抜けます。更新を忘れると同じ条件が続くので、手で最初の2回を追ってください。</p>
+<h2 id="腕試し"><a class="doc-anchor" href="#%E8%85%95%E8%A9%A6%E3%81%97">§</a>腕試し</h2>
+<p>1から10までの偶数だけを足してください。途中で合計を表示せず、最後に1回だけ出力します。</p>
+<p>自分の解答を <code>answer.bija</code> に保存して確認します。</p>
+<div class="example-wrap"><pre class="language-sh"><code>cargo run --quiet --example tutorial -- 04 answer.bija</code></pre></div><details>
+<summary>ヒントと解答例を開く</summary>
+<p>最初を2、刻みを2にすれば条件分岐を省けます。</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">var</span> total = <span class="constant">0</span>
+<span class="keyword">for</span> n <span class="keyword">in</span> <span class="function">range</span>(<span class="constant">2</span>, <span class="constant">10</span>, <span class="constant">2</span>):
+	total += n
+.
+<span class="function">print</span>(total)</code></pre></div>
+<p>実行結果</p>
+<div class="example-wrap"><pre class="language-output"><code>30</code></pre></div></details>
+<hr />
+<p>← <a href="03.ja.html">03 境界で送料を切り替える</a>　·　<a href="README.ja.html">目次</a>　·　<a href="05.ja.html">05 制作①　送料込みの見積もり</a> →</p>
+
+    
+</main></body>
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="rustdoc">
+    <title>12　配送方法と失敗を型で表す</title>
+
+    
+    
+<style>*{box-sizing:border-box}
+body{margin:0;background:#fcfbf7;color:#1a3039;font:16px/1.95 system-ui,sans-serif}
+nav{position:fixed;inset:0 auto 0 0;overflow:auto;width:294px;padding:22px 15px;background:#edf2ef;border-right:1px solid #d7e1dd}
+nav a{display:block;border-radius:5px;padding:7px 10px;font-size:13px;line-height:1.65;text-decoration:none;color:#3f585c}
+nav a:first-child{font-weight:650;margin-bottom:12px;color:#155b54;border-bottom:1px solid #c9dcd5}
+nav a:first-child img{display:block;margin:0 0 6px -6px}
+nav a:first-child[aria-current]{background:#deebe5}
+nav a:hover{background:#dbe7e4}
+nav [aria-current]{color:white;background:#155b54}
+main{margin-left:294px;padding:40px max(5vw,calc((100vw - 1110px)/2)) 96px;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.45;letter-spacing:.02em}
+h1{font-size:clamp(24px,3vw,34px)}
+h2{font-size:22px;margin-top:2.2em;border-bottom:1px solid #d7e1dd;padding-bottom:.5em}
+a{color:#006a63;text-underline-offset:4px}
+.doc-anchor{display:none}
+code,pre{font-family:Menlo,Consolas,monospace;tab-size:4}
+code{font-size:.91em;background:#e9eeeb;padding:2px 5px;border-radius:4px}
+pre{margin:1.1em 0;padding:18px 22px;overflow:auto;background:#edf2ef;border-radius:9px;line-height:1.7}
+pre code{background:none;padding:0}
+.language-bija{background:#142932;color:#edf6f8}
+.language-bija:before{content:'BIJA';display:block;color:#9bbac6;font:600 11px/1 system-ui;letter-spacing:2px;margin-bottom:14px;user-select:none}
+.language-error{background:#fff0e9;color:#9c3509}
+.keyword{color:#ffa3bb}.function{color:#91d7ff}.type{color:#bcb5ff}.string{color:#a9e6bc}.constant{color:#ffce88}.mark{color:#ffdd6c;font-weight:bold}.comment{color:#a2b9c3}
+table{width:100%;border-collapse:collapse;font-size:.93em}td,th{padding:9px 12px;border-bottom:1px solid #d7e1dd;text-align:left}th{background:#edf2ef}
+details{border-left:3px solid #247a70;padding:8px 14px;margin:1em 0;min-width:0}
+summary{cursor:pointer;font-weight:600}
+hr{border:0;border-top:1px solid #d7e1dd;margin-top:3em}
+@media(max-width:900px){nav{position:static;width:100%;white-space:nowrap;padding:8px}nav a{display:inline-block}nav a:first-child{margin:0;border:0}nav a:first-child img{display:inline-block;vertical-align:middle;width:99px;height:33px;margin:0 10px 0 0}main{margin:0;padding:14px 5vw 60px}pre{padding:14px}}
+@media print{nav{display:none}main{margin:0;padding:0}pre{white-space:pre-wrap;break-inside:avoid;print-color-adjust:exact}}
+*,*::before,*::after{font-variant-ligatures:none!important}
+</style></head>
+<body><nav><a href="README.ja.html"><img src="../logo.png" alt="Bija" width="150" height="50">入門ガイド</a><a href="01.ja.html">01　Hello, World!</a><a href="02.ja.html">02　レシートに値を印字する</a><a href="03.ja.html">03　境界で送料を切り替える</a><a href="04.ja.html">04　何度でも繰り返す</a><a href="05.ja.html">05　制作①　送料込みの見積もり</a><a href="06.ja.html">06　日本語の「1文字」を測る</a><a href="07.ja.html">07　配列とリストで明細を持つ</a><a href="08.ja.html">08　キーで探し、集合で比べる</a><a href="09.ja.html">09　商品と操作をひとまとまりにする</a><a href="10.ja.html">10　読み取る、書き換える、引き取る</a><a href="11.ja.html">11　借りた値はいつまで使えるか</a><a aria-current="page" href="12.ja.html">12　配送方法と失敗を型で表す</a><a href="13.ja.html">13　桁あふれを設計する</a><a href="14.ja.html">14　型を変えて同じ処理を使う</a><a href="15.ja.html">15　二つのファイルに分ける</a><a href="16.ja.html">16　引数と標準入力で受け取る</a><a href="17.ja.html">17　制作②　CSVの売上集計ツール</a><a href="18.ja.html">18　関数から出るときの後始末</a><a href="19.ja.html">19　再帰で木をたどる</a><a href="20.ja.html">20　制作③　UARTに1文字送る</a><a href="21.ja.html">21　修了制作　日次売上レポート</a><a href="reference.ja.html">復習と索引</a></nav><main><a href="../index.html">← Bija ホーム</a><p><small>試作版の入門ガイドです。コードと実行結果はこのまま読めます。手元での実行や演習の採点には、<a href="https://github.com/unhurriedhelix129/bija">開発リポジトリ</a>が必要です。</small></p>
+    <!--[if lte IE 8]>
+    <div class="warning">
+        This old browser is unsupported and will most likely display funky
+        things.
+    </div>
+    <![endif]-->
+
+    
+    <h1 class="title">12　配送方法と失敗を型で表す</h1>
+    <p><a href="12.html">English（正本）</a> · <strong>日本語</strong></p>
+<p>← <a href="11.ja.html">11 借りた値はいつまで使えるか</a>　·　<a href="README.ja.html">目次</a>　·　<a href="13.ja.html">13 桁あふれを設計する</a> →</p>
+<p><strong>この章の目標</strong>　enum、Option、Result を選び、try で失敗を伝える。</p>
+<p>店頭受け取りに送料欄を持たせると「店頭受け取りで送料450円」という矛盾も書けます。必要な候補にだけデータを持たせます。</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">enum</span> <span class="type">Delivery</span>:
+	<span class="type">Pickup</span>
+	<span class="type">Shipping</span>(fee <span class="type">Int</span>)
+.
+
+<span class="keyword">fn</span> <span class="function">cost</span>(method <span class="type">Delivery</span>) <span class="type">Int</span>:
+	<span class="keyword">match</span> method:
+		<span class="type">Delivery</span>.<span class="type">Pickup</span>:
+			<span class="keyword">return</span> <span class="constant">0</span>
+		<span class="type">Delivery</span>.<span class="type">Shipping</span>(fee):
+			<span class="keyword">return</span> fee
+	.
+.
+
+<span class="keyword">fn</span> <span class="function">main</span>():
+	<span class="function">print</span>(<span class="function">cost</span>(<span class="type">Delivery</span>.<span class="type">Pickup</span>))
+	<span class="function">print</span>(<span class="function">cost</span>(<span class="type">Delivery</span>.<span class="type">Shipping</span>(fee = <span class="constant">450</span>)))
+.</code></pre></div>
+<p>実行結果</p>
+<div class="example-wrap"><pre class="language-output"><code>0
+450</code></pre></div>
+<p><code>enum</code> は候補を列挙する型です。<code>Shipping(fee)</code> の <code>fee</code> はその枝でだけ使えます。候補を増やしたら、対応が漏れた <code>match</code> をコンパイラが教えてくれます。名前のある値を読むなら <code>match method:</code>、中身を引き取るなら <code>match #method:</code> です。</p>
+<h2 id="空欄と入力ミスは違う"><a class="doc-anchor" href="#%E7%A9%BA%E6%AC%84%E3%81%A8%E5%85%A5%E5%8A%9B%E3%83%9F%E3%82%B9%E3%81%AF%E9%81%95%E3%81%86">§</a>空欄と入力ミスは違う</h2>
+<p>「入力なし」「金額あり」「壊れた入力」の3通りを表す必要があります。内側で値の有無を、外側で処理の成否を表します。</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">alias</span> <span class="type">Amount</span> = <span class="type">Option</span>{<span class="type">Int</span>}
+<span class="keyword">alias</span> <span class="type">Entry</span> = <span class="type">Result</span>{<span class="type">Amount</span>, <span class="type">String</span>}
+
+<span class="keyword">fn</span> <span class="function">parse</span>(text <span class="type">String</span>) <span class="type">Entry</span>:
+	<span class="keyword">if</span> text == <span class="string">""</span>:
+		<span class="keyword">return</span> <span class="constant">Ok</span>(<span class="constant">None</span>)
+	.
+	<span class="keyword">let</span> value = <span class="keyword">try</span> <span class="function">parse_int</span>(text)
+	<span class="keyword">return</span> <span class="constant">Ok</span>(<span class="constant">Some</span>(value))
+.
+
+<span class="keyword">fn</span> <span class="function">main</span>():
+	<span class="keyword">for</span> text <span class="keyword">in</span> [<span class="string">""</span>, <span class="string">"0"</span>, <span class="string">"x"</span>]:
+		<span class="keyword">match</span> <span class="function">parse</span>(text):
+			<span class="constant">Ok</span>(amount):
+				<span class="keyword">match</span> amount:
+					<span class="constant">Some</span>(n):
+						<span class="function">print</span>(n)
+					<span class="constant">None</span>:
+						<span class="function">print</span>(<span class="string">"未入力"</span>)
+				.
+			<span class="constant">Err</span>(reason):
+				<span class="function">print</span>(reason)
+		.
+	.
+.</code></pre></div>
+<p>実行結果</p>
+<div class="example-wrap"><pre class="language-output"><code>未入力
+0
+10進整数が必要です</code></pre></div>
+<p><code>alias</code> で型に別名を付け、意味を一段ずつ読みます。定義に借用記号を直接含めません。<code>try</code> は <code>Ok</code> の中身を取り出し、<code>Err</code> なら同じエラー型のまま関数から返します。名前付きの所有値には <code>try #result</code> と書きます。画面に何を出すかは呼び出し側で決めます。</p>
+<h2 id="処理し忘れを見つける"><a class="doc-anchor" href="#%E5%87%A6%E7%90%86%E3%81%97%E5%BF%98%E3%82%8C%E3%82%92%E8%A6%8B%E3%81%A4%E3%81%91%E3%82%8B">§</a>処理し忘れを見つける</h2><div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">describe</span>(flag <span class="type">Bool</span>):
+	<span class="keyword">match</span> flag:
+		<span class="constant">true</span>:
+			<span class="function">print</span>(<span class="string">"有効"</span>)
+	.
+.
+<span class="keyword">fn</span> <span class="function">main</span>():
+	<span class="function">describe</span>(<span class="constant">false</span>)
+.</code></pre></div>
+<p>予想される診断</p>
+<div class="example-wrap"><pre class="language-error"><code>E_EXHAUSTIVE</code></pre></div>
+<p><code>false:</code> の枝を足してみてください。複数の候補をまとめるときは <code>200, 201:</code> のように並べられます。重複する範囲を使うと <code>E_PATTERN</code> です。</p>
+<h2 id="腕試し"><a class="doc-anchor" href="#%E8%85%95%E8%A9%A6%E3%81%97">§</a>腕試し</h2>
+<p>送料を受け取る関数で負の値を <code>Err("負の送料")</code> として拒み、0なら受理してください。−1、0の順に試します。</p>
+<p>自分の解答を <code>answer.bija</code> に保存して確認します。</p>
+<div class="example-wrap"><pre class="language-sh"><code>cargo run --quiet --example tutorial -- 12 answer.bija</code></pre></div><details>
+<summary>ヒントと解答例を開く</summary>
+<p>0は正当な送料です。値が存在しないときに使う <code>None</code> とは区別します。</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">shipping</span>(fee <span class="type">Int</span>) <span class="type">Result</span>{<span class="type">Int</span>, <span class="type">String</span>}:
+	<span class="keyword">if</span> fee &lt; <span class="constant">0</span>:
+		<span class="keyword">return</span> <span class="constant">Err</span>(<span class="string">"負の送料"</span>)
+	.
+	<span class="keyword">return</span> <span class="constant">Ok</span>(fee)
+.
+<span class="keyword">fn</span> <span class="function">main</span>():
+	<span class="keyword">for</span> n <span class="keyword">in</span> -<span class="constant">1</span><span class="mark">..</span><span class="constant">0</span>:
+		<span class="keyword">match</span> <span class="function">shipping</span>(n):
+			<span class="constant">Ok</span>(fee):
+				<span class="function">print</span>(fee)
+			<span class="constant">Err</span>(reason):
+				<span class="function">print</span>(reason)
+		.
+	.
+.</code></pre></div>
+<p>実行結果</p>
+<div class="example-wrap"><pre class="language-output"><code>負の送料
+0</code></pre></div></details>
+<hr />
+<p>← <a href="11.ja.html">11 借りた値はいつまで使えるか</a>　·　<a href="README.ja.html">目次</a>　·　<a href="13.ja.html">13 桁あふれを設計する</a> →</p>
+
+    
+</main></body>
+</html>

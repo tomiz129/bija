@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="rustdoc">
+    <title>15　二つのファイルに分ける</title>
+
+    
+    
+<style>*{box-sizing:border-box}
+body{margin:0;background:#fcfbf7;color:#1a3039;font:16px/1.95 system-ui,sans-serif}
+nav{position:fixed;inset:0 auto 0 0;overflow:auto;width:294px;padding:22px 15px;background:#edf2ef;border-right:1px solid #d7e1dd}
+nav a{display:block;border-radius:5px;padding:7px 10px;font-size:13px;line-height:1.65;text-decoration:none;color:#3f585c}
+nav a:first-child{font-weight:650;margin-bottom:12px;color:#155b54;border-bottom:1px solid #c9dcd5}
+nav a:first-child img{display:block;margin:0 0 6px -6px}
+nav a:first-child[aria-current]{background:#deebe5}
+nav a:hover{background:#dbe7e4}
+nav [aria-current]{color:white;background:#155b54}
+main{margin-left:294px;padding:40px max(5vw,calc((100vw - 1110px)/2)) 96px;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.45;letter-spacing:.02em}
+h1{font-size:clamp(24px,3vw,34px)}
+h2{font-size:22px;margin-top:2.2em;border-bottom:1px solid #d7e1dd;padding-bottom:.5em}
+a{color:#006a63;text-underline-offset:4px}
+.doc-anchor{display:none}
+code,pre{font-family:Menlo,Consolas,monospace;tab-size:4}
+code{font-size:.91em;background:#e9eeeb;padding:2px 5px;border-radius:4px}
+pre{margin:1.1em 0;padding:18px 22px;overflow:auto;background:#edf2ef;border-radius:9px;line-height:1.7}
+pre code{background:none;padding:0}
+.language-bija{background:#142932;color:#edf6f8}
+.language-bija:before{content:'BIJA';display:block;color:#9bbac6;font:600 11px/1 system-ui;letter-spacing:2px;margin-bottom:14px;user-select:none}
+.language-error{background:#fff0e9;color:#9c3509}
+.keyword{color:#ffa3bb}.function{color:#91d7ff}.type{color:#bcb5ff}.string{color:#a9e6bc}.constant{color:#ffce88}.mark{color:#ffdd6c;font-weight:bold}.comment{color:#a2b9c3}
+table{width:100%;border-collapse:collapse;font-size:.93em}td,th{padding:9px 12px;border-bottom:1px solid #d7e1dd;text-align:left}th{background:#edf2ef}
+details{border-left:3px solid #247a70;padding:8px 14px;margin:1em 0;min-width:0}
+summary{cursor:pointer;font-weight:600}
+hr{border:0;border-top:1px solid #d7e1dd;margin-top:3em}
+@media(max-width:900px){nav{position:static;width:100%;white-space:nowrap;padding:8px}nav a{display:inline-block}nav a:first-child{margin:0;border:0}nav a:first-child img{display:inline-block;vertical-align:middle;width:99px;height:33px;margin:0 10px 0 0}main{margin:0;padding:14px 5vw 60px}pre{padding:14px}}
+@media print{nav{display:none}main{margin:0;padding:0}pre{white-space:pre-wrap;break-inside:avoid;print-color-adjust:exact}}
+*,*::before,*::after{font-variant-ligatures:none!important}
+</style></head>
+<body><nav><a href="README.ja.html"><img src="../logo.png" alt="Bija" width="150" height="50">入門ガイド</a><a href="01.ja.html">01　Hello, World!</a><a href="02.ja.html">02　レシートに値を印字する</a><a href="03.ja.html">03　境界で送料を切り替える</a><a href="04.ja.html">04　何度でも繰り返す</a><a href="05.ja.html">05　制作①　送料込みの見積もり</a><a href="06.ja.html">06　日本語の「1文字」を測る</a><a href="07.ja.html">07　配列とリストで明細を持つ</a><a href="08.ja.html">08　キーで探し、集合で比べる</a><a href="09.ja.html">09　商品と操作をひとまとまりにする</a><a href="10.ja.html">10　読み取る、書き換える、引き取る</a><a href="11.ja.html">11　借りた値はいつまで使えるか</a><a href="12.ja.html">12　配送方法と失敗を型で表す</a><a href="13.ja.html">13　桁あふれを設計する</a><a href="14.ja.html">14　型を変えて同じ処理を使う</a><a aria-current="page" href="15.ja.html">15　二つのファイルに分ける</a><a href="16.ja.html">16　引数と標準入力で受け取る</a><a href="17.ja.html">17　制作②　CSVの売上集計ツール</a><a href="18.ja.html">18　関数から出るときの後始末</a><a href="19.ja.html">19　再帰で木をたどる</a><a href="20.ja.html">20　制作③　UARTに1文字送る</a><a href="21.ja.html">21　修了制作　日次売上レポート</a><a href="reference.ja.html">復習と索引</a></nav><main><a href="../index.html">← Bija ホーム</a><p><small>試作版の入門ガイドです。コードと実行結果はこのまま読めます。手元での実行や演習の採点には、<a href="https://github.com/unhurriedhelix129/bija">開発リポジトリ</a>が必要です。</small></p>
+    <!--[if lte IE 8]>
+    <div class="warning">
+        This old browser is unsupported and will most likely display funky
+        things.
+    </div>
+    <![endif]-->
+
+    
+    <h1 class="title">15　二つのファイルに分ける</h1>
+    <p><a href="15.html">English（正本）</a> · <strong>日本語</strong></p>
+<p>← <a href="14.ja.html">14 型を変えて同じ処理を使う</a>　·　<a href="README.ja.html">目次</a>　·　<a href="16.ja.html">16 引数と標準入力で受け取る</a> →</p>
+<p><strong>この章の目標</strong>　公開する操作を選び、モジュールの境界で型を使う。</p>
+<p>出荷用の箱に貼る正方形のラベルを考えます。面積を求める手順を別ファイルに移し、使う側から見える名前を確かめます。ここは用意済みのフォルダーで試せます。</p>
+<div class="example-wrap"><pre class="language-sh"><code>bija run examples/modules/main.bija</code></pre></div><h2 id="提供する側geometrybija"><a class="doc-anchor" href="#%E6%8F%90%E4%BE%9B%E3%81%99%E3%82%8B%E5%81%B4geometrybija">§</a>提供する側　geometry.bija</h2><div class="example-wrap"><pre class="language-bija"><code><span class="keyword">pub</span> <span class="keyword">fn</span> <span class="function">larger</span>{<span class="type">T</span> <span class="type">Integer</span>}(a <span class="type">T</span>, b <span class="type">T</span>) <span class="type">T</span>:
+	<span class="keyword">if</span> a &gt; b:
+		<span class="keyword">return</span> a
+	.
+	<span class="keyword">return</span> b
+.
+
+<span class="keyword">pub</span> <span class="keyword">enum</span> <span class="type">Area</span>:
+	<span class="type">Zero</span>
+	<span class="type">Value</span>(size <span class="type">Int</span>)
+.
+
+<span class="keyword">pub</span> <span class="keyword">struct</span> <span class="type">Square</span>:
+	<span class="keyword">pub</span> side <span class="type">Int</span>
+	<span class="keyword">pub</span> <span class="keyword">fn</span> <span class="function">area</span>(self) <span class="type">Area</span>:
+		<span class="keyword">if</span> self.side == <span class="constant">0</span>:
+			<span class="keyword">return</span> <span class="type">Area</span>.<span class="type">Zero</span>
+		.
+		<span class="keyword">return</span> <span class="type">Area</span>.<span class="type">Value</span>(<span class="function">square_area</span>(self.side))
+	.
+.
+
+<span class="keyword">fn</span> <span class="function">square</span>(n <span class="type">Int</span>) <span class="type">Int</span>:
+	<span class="keyword">return</span> n * n
+.
+
+<span class="keyword">pub</span> <span class="keyword">fn</span> <span class="function">square_area</span>(side <span class="type">Int</span>) <span class="type">Int</span>:
+	<span class="keyword">return</span> <span class="function">square</span>(side)
+.</code></pre></div>
+<p><code>pub</code> が付いた名前を外部に公開します。型の公開とフィールド・メソッドの公開は別々です。<code>square</code> はファイルの内側だけで使えます。<code>pub enum</code> は候補も公開します。</p>
+<h2 id="使う側mainbija"><a class="doc-anchor" href="#%E4%BD%BF%E3%81%86%E5%81%B4mainbija">§</a>使う側　main.bija</h2><div class="example-wrap"><pre class="language-bija"><code><span class="keyword">import</span> geometry
+
+<span class="keyword">fn</span> <span class="function">main</span>():
+	<span class="keyword">let</span> side = geometry.<span class="function">larger</span>(<span class="constant">3</span>, <span class="constant">5</span>)
+	<span class="keyword">let</span> shape geometry.<span class="type">Square</span> = geometry.<span class="type">Square</span>(side = side)
+	<span class="keyword">match</span> shape.<span class="function">area</span>():
+		geometry.<span class="type">Area</span>.<span class="type">Zero</span>:
+			<span class="function">print</span>(<span class="constant">0</span>)
+		geometry.<span class="type">Area</span>.<span class="type">Value</span>(size):
+			<span class="function">print</span>(size)
+	.
+.</code></pre></div>
+<p>実行結果</p>
+<div class="example-wrap"><pre class="language-output"><code>25</code></pre></div>
+<p><code>import geometry</code> は同じディレクトリの <code>geometry.bija</code> を探します。3と5から選んだ一辺は5、<code>area()</code> が返すのは <code>Value(25)</code> です。<code>shape.area()</code> の処理を変えても候補を維持すれば、呼び出し側の照合はそのまま使えます。</p>
+<p>試すときは両ファイルを新しいディレクトリにコピーしてください。<code>geometry.square(5)</code> は非公開です。<code>geometry.square_area(5)</code> と比較してください。モジュール同士の循環参照は許可されません。</p>
+<h2 id="腕試し"><a class="doc-anchor" href="#%E8%85%95%E8%A9%A6%E3%81%97">§</a>腕試し</h2>
+<p><code>geometry.bija</code> をコピーしたフォルダーに解答用のファイルを作り、公開関数 <code>square_area</code> を使い、辺2、3、4の面積を順に表示してください。自分の解答を実行するときも <code>geometry.bija</code> を隣に置きます。</p>
+<p>自分の解答を <code>answer.bija</code> に保存して確認します。</p>
+<div class="example-wrap"><pre class="language-sh"><code>cargo run --quiet --example tutorial -- 15 answer.bija</code></pre></div><details>
+<summary>ヒントと解答例を開く</summary>
+<p>列挙型を経由せず、公開された関数の戻り値を直接使えます。</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">import</span> geometry
+<span class="keyword">fn</span> <span class="function">main</span>():
+	<span class="keyword">for</span> side <span class="keyword">in</span> <span class="constant">2</span><span class="mark">..</span><span class="constant">4</span>:
+		<span class="function">print</span>(geometry.<span class="function">square_area</span>(side))
+	.
+.</code></pre></div>
+<p>実行結果</p>
+<div class="example-wrap"><pre class="language-output"><code>4
+9
+16</code></pre></div></details>
+<hr />
+<p>← <a href="14.ja.html">14 型を変えて同じ処理を使う</a>　·　<a href="README.ja.html">目次</a>　·　<a href="16.ja.html">16 引数と標準入力で受け取る</a> →</p>
+
+    
+</main></body>
+</html>

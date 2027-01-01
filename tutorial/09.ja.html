@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="rustdoc">
+    <title>09　商品と操作をひとまとまりにする</title>
+
+    
+    
+<style>*{box-sizing:border-box}
+body{margin:0;background:#fcfbf7;color:#1a3039;font:16px/1.95 system-ui,sans-serif}
+nav{position:fixed;inset:0 auto 0 0;overflow:auto;width:294px;padding:22px 15px;background:#edf2ef;border-right:1px solid #d7e1dd}
+nav a{display:block;border-radius:5px;padding:7px 10px;font-size:13px;line-height:1.65;text-decoration:none;color:#3f585c}
+nav a:first-child{font-weight:650;margin-bottom:12px;color:#155b54;border-bottom:1px solid #c9dcd5}
+nav a:first-child img{display:block;margin:0 0 6px -6px}
+nav a:first-child[aria-current]{background:#deebe5}
+nav a:hover{background:#dbe7e4}
+nav [aria-current]{color:white;background:#155b54}
+main{margin-left:294px;padding:40px max(5vw,calc((100vw - 1110px)/2)) 96px;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.45;letter-spacing:.02em}
+h1{font-size:clamp(24px,3vw,34px)}
+h2{font-size:22px;margin-top:2.2em;border-bottom:1px solid #d7e1dd;padding-bottom:.5em}
+a{color:#006a63;text-underline-offset:4px}
+.doc-anchor{display:none}
+code,pre{font-family:Menlo,Consolas,monospace;tab-size:4}
+code{font-size:.91em;background:#e9eeeb;padding:2px 5px;border-radius:4px}
+pre{margin:1.1em 0;padding:18px 22px;overflow:auto;background:#edf2ef;border-radius:9px;line-height:1.7}
+pre code{background:none;padding:0}
+.language-bija{background:#142932;color:#edf6f8}
+.language-bija:before{content:'BIJA';display:block;color:#9bbac6;font:600 11px/1 system-ui;letter-spacing:2px;margin-bottom:14px;user-select:none}
+.language-error{background:#fff0e9;color:#9c3509}
+.keyword{color:#ffa3bb}.function{color:#91d7ff}.type{color:#bcb5ff}.string{color:#a9e6bc}.constant{color:#ffce88}.mark{color:#ffdd6c;font-weight:bold}.comment{color:#a2b9c3}
+table{width:100%;border-collapse:collapse;font-size:.93em}td,th{padding:9px 12px;border-bottom:1px solid #d7e1dd;text-align:left}th{background:#edf2ef}
+details{border-left:3px solid #247a70;padding:8px 14px;margin:1em 0;min-width:0}
+summary{cursor:pointer;font-weight:600}
+hr{border:0;border-top:1px solid #d7e1dd;margin-top:3em}
+@media(max-width:900px){nav{position:static;width:100%;white-space:nowrap;padding:8px}nav a{display:inline-block}nav a:first-child{margin:0;border:0}nav a:first-child img{display:inline-block;vertical-align:middle;width:99px;height:33px;margin:0 10px 0 0}main{margin:0;padding:14px 5vw 60px}pre{padding:14px}}
+@media print{nav{display:none}main{margin:0;padding:0}pre{white-space:pre-wrap;break-inside:avoid;print-color-adjust:exact}}
+*,*::before,*::after{font-variant-ligatures:none!important}
+</style></head>
+<body><nav><a href="README.ja.html"><img src="../logo.png" alt="Bija" width="150" height="50">入門ガイド</a><a href="01.ja.html">01　Hello, World!</a><a href="02.ja.html">02　レシートに値を印字する</a><a href="03.ja.html">03　境界で送料を切り替える</a><a href="04.ja.html">04　何度でも繰り返す</a><a href="05.ja.html">05　制作①　送料込みの見積もり</a><a href="06.ja.html">06　日本語の「1文字」を測る</a><a href="07.ja.html">07　配列とリストで明細を持つ</a><a href="08.ja.html">08　キーで探し、集合で比べる</a><a aria-current="page" href="09.ja.html">09　商品と操作をひとまとまりにする</a><a href="10.ja.html">10　読み取る、書き換える、引き取る</a><a href="11.ja.html">11　借りた値はいつまで使えるか</a><a href="12.ja.html">12　配送方法と失敗を型で表す</a><a href="13.ja.html">13　桁あふれを設計する</a><a href="14.ja.html">14　型を変えて同じ処理を使う</a><a href="15.ja.html">15　二つのファイルに分ける</a><a href="16.ja.html">16　引数と標準入力で受け取る</a><a href="17.ja.html">17　制作②　CSVの売上集計ツール</a><a href="18.ja.html">18　関数から出るときの後始末</a><a href="19.ja.html">19　再帰で木をたどる</a><a href="20.ja.html">20　制作③　UARTに1文字送る</a><a href="21.ja.html">21　修了制作　日次売上レポート</a><a href="reference.ja.html">復習と索引</a></nav><main><a href="../index.html">← Bija ホーム</a><p><small>試作版の入門ガイドです。コードと実行結果はこのまま読めます。手元での実行や演習の採点には、<a href="https://github.com/unhurriedhelix129/bija">開発リポジトリ</a>が必要です。</small></p>
+    <!--[if lte IE 8]>
+    <div class="warning">
+        This old browser is unsupported and will most likely display funky
+        things.
+    </div>
+    <![endif]-->
+
+    
+    <h1 class="title">09　商品と操作をひとまとまりにする</h1>
+    <p><a href="09.html">English（正本）</a> · <strong>日本語</strong></p>
+<p>← <a href="08.ja.html">08 キーで探し、集合で比べる</a>　·　<a href="README.ja.html">目次</a>　·　<a href="10.ja.html">10 読み取る、書き換える、引き取る</a> →</p>
+<p><strong>この章の目標</strong>　構造体にフィールドとメソッドを定義し、受け手への影響を読む。</p>
+<p>120円が単価なのか合計なのか、引数だけだと迷います。名前の付いたデータにまとめ、計算方法も定義します。</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">struct</span> <span class="type">Line</span>:
+	price <span class="type">Int</span>
+	count <span class="type">Int</span> = <span class="constant">1</span>
+	<span class="keyword">fn</span> <span class="function">total</span>(self) <span class="type">Int</span>:
+		<span class="keyword">return</span> self.price * self.count
+	.
+	<span class="keyword">fn</span> <span class="function">add</span>(<span class="mark">!</span>self, n <span class="type">Int</span>):
+		self.count += n
+	.
+	<span class="keyword">fn</span> <span class="function">checkout</span>(<span class="mark">#</span>self) <span class="type">Int</span>:
+		<span class="keyword">return</span> self.<span class="function">total</span>()
+	.
+.
+<span class="keyword">fn</span> <span class="function">main</span>():
+	<span class="keyword">var</span> item = <span class="type">Line</span>(price = <span class="constant">120</span>)
+	<span class="function">print</span>(item.<span class="function">total</span>())
+	<span class="mark">!</span>item.<span class="function">add</span>(<span class="constant">2</span>)
+	<span class="function">print</span>(<span class="mark">#</span>item.<span class="function">checkout</span>())
+.</code></pre></div>
+<p>実行結果</p>
+<div class="example-wrap"><pre class="language-output"><code>120
+360</code></pre></div>
+<p><code>self</code> は操作対象です。<code>item.price</code> はフィールド、<code>item.total()</code> は計算です。<code>!item.add(2)</code> は対象を変更でき、<code>#item.checkout()</code> は対象を引き取ります。最後に <code>print(item.price)</code> を加えると、もう使えない値だと分かります。</p>
+<h2 id="一覧の中を更新する"><a class="doc-anchor" href="#%E4%B8%80%E8%A6%A7%E3%81%AE%E4%B8%AD%E3%82%92%E6%9B%B4%E6%96%B0%E3%81%99%E3%82%8B">§</a>一覧の中を更新する</h2><div class="example-wrap"><pre class="language-bija"><code><span class="keyword">struct</span> <span class="type">Line</span>:
+	price <span class="type">Int</span>
+	count <span class="type">Int</span> = <span class="constant">1</span>
+.
+<span class="keyword">fn</span> <span class="function">main</span>():
+	<span class="keyword">var</span> lines <span class="type">List</span>{<span class="type">Line</span>} = [<span class="type">Line</span>(price = <span class="constant">120</span>), <span class="type">Line</span>(price = <span class="constant">80</span>)]
+	lines[<span class="constant">0</span>].count += <span class="constant">2</span>
+	<span class="keyword">for</span> item <span class="keyword">in</span> lines:
+		<span class="function">print</span>(item.price * item.count)
+	.
+.</code></pre></div>
+<p>実行結果</p>
+<div class="example-wrap"><pre class="language-output"><code>360
+80</code></pre></div>
+<p>構造体の生成ではフィールド名が必須です。複合代入で添字の式は一度しか実行されません。配列でも同じ書き方です。</p>
+<h2 id="腕試し"><a class="doc-anchor" href="#%E8%85%95%E8%A9%A6%E3%81%97">§</a>腕試し</h2>
+<p>在庫 <code>Stock</code> に初期値2の <code>count</code> と、在庫があれば1個減らして <code>true</code> を返す <code>sell</code> を定義し、3回販売します。</p>
+<p>自分の解答を <code>answer.bija</code> に保存して確認します。</p>
+<div class="example-wrap"><pre class="language-sh"><code>cargo run --quiet --example tutorial -- 09 answer.bija</code></pre></div><details>
+<summary>ヒントと解答例を開く</summary>
+<p>変更を伴う判定は、先に結果を名前で受けます。<code>if !stock.sell():</code> と条件に直接書くと、否定と誤読しやすいため拒否されます。</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">struct</span> <span class="type">Stock</span>:
+	count <span class="type">Int</span> = <span class="constant">2</span>
+	<span class="keyword">fn</span> <span class="function">sell</span>(<span class="mark">!</span>self) <span class="type">Bool</span>:
+		<span class="keyword">if</span> self.count == <span class="constant">0</span>:
+			<span class="keyword">return</span> <span class="constant">false</span>
+		.
+		self.count -= <span class="constant">1</span>
+		<span class="keyword">return</span> <span class="constant">true</span>
+	.
+.
+<span class="keyword">fn</span> <span class="function">main</span>():
+	<span class="keyword">var</span> stock = <span class="type">Stock</span>()
+	<span class="keyword">for</span> i <span class="keyword">in</span> <span class="constant">1</span><span class="mark">..</span><span class="constant">3</span>:
+		<span class="keyword">let</span> sold = <span class="mark">!</span>stock.<span class="function">sell</span>()
+		<span class="function">print</span>(sold)
+	.
+.</code></pre></div>
+<p>実行結果</p>
+<div class="example-wrap"><pre class="language-output"><code>true
+true
+false</code></pre></div></details>
+<hr />
+<p>← <a href="08.ja.html">08 キーで探し、集合で比べる</a>　·　<a href="README.ja.html">目次</a>　·　<a href="10.ja.html">10 読み取る、書き換える、引き取る</a> →</p>
+
+    
+</main></body>
+</html>

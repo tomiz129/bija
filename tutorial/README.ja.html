@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="rustdoc">
+    <title>Bijaを手で覚える</title>
+
+    
+    
+<style>*{box-sizing:border-box}
+body{margin:0;background:#fcfbf7;color:#1a3039;font:16px/1.95 system-ui,sans-serif}
+nav{position:fixed;inset:0 auto 0 0;overflow:auto;width:294px;padding:22px 15px;background:#edf2ef;border-right:1px solid #d7e1dd}
+nav a{display:block;border-radius:5px;padding:7px 10px;font-size:13px;line-height:1.65;text-decoration:none;color:#3f585c}
+nav a:first-child{font-weight:650;margin-bottom:12px;color:#155b54;border-bottom:1px solid #c9dcd5}
+nav a:first-child img{display:block;margin:0 0 6px -6px}
+nav a:first-child[aria-current]{background:#deebe5}
+nav a:hover{background:#dbe7e4}
+nav [aria-current]{color:white;background:#155b54}
+main{margin-left:294px;padding:40px max(5vw,calc((100vw - 1110px)/2)) 96px;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.45;letter-spacing:.02em}
+h1{font-size:clamp(24px,3vw,34px)}
+h2{font-size:22px;margin-top:2.2em;border-bottom:1px solid #d7e1dd;padding-bottom:.5em}
+a{color:#006a63;text-underline-offset:4px}
+.doc-anchor{display:none}
+code,pre{font-family:Menlo,Consolas,monospace;tab-size:4}
+code{font-size:.91em;background:#e9eeeb;padding:2px 5px;border-radius:4px}
+pre{margin:1.1em 0;padding:18px 22px;overflow:auto;background:#edf2ef;border-radius:9px;line-height:1.7}
+pre code{background:none;padding:0}
+.language-bija{background:#142932;color:#edf6f8}
+.language-bija:before{content:'BIJA';display:block;color:#9bbac6;font:600 11px/1 system-ui;letter-spacing:2px;margin-bottom:14px;user-select:none}
+.language-error{background:#fff0e9;color:#9c3509}
+.keyword{color:#ffa3bb}.function{color:#91d7ff}.type{color:#bcb5ff}.string{color:#a9e6bc}.constant{color:#ffce88}.mark{color:#ffdd6c;font-weight:bold}.comment{color:#a2b9c3}
+table{width:100%;border-collapse:collapse;font-size:.93em}td,th{padding:9px 12px;border-bottom:1px solid #d7e1dd;text-align:left}th{background:#edf2ef}
+details{border-left:3px solid #247a70;padding:8px 14px;margin:1em 0;min-width:0}
+summary{cursor:pointer;font-weight:600}
+hr{border:0;border-top:1px solid #d7e1dd;margin-top:3em}
+@media(max-width:900px){nav{position:static;width:100%;white-space:nowrap;padding:8px}nav a{display:inline-block}nav a:first-child{margin:0;border:0}nav a:first-child img{display:inline-block;vertical-align:middle;width:99px;height:33px;margin:0 10px 0 0}main{margin:0;padding:14px 5vw 60px}pre{padding:14px}}
+@media print{nav{display:none}main{margin:0;padding:0}pre{white-space:pre-wrap;break-inside:avoid;print-color-adjust:exact}}
+*,*::before,*::after{font-variant-ligatures:none!important}
+</style></head>
+<body><nav><a aria-current="page" href="README.ja.html"><img src="../logo.png" alt="Bija" width="150" height="50">入門ガイド</a><a href="01.ja.html">01　Hello, World!</a><a href="02.ja.html">02　レシートに値を印字する</a><a href="03.ja.html">03　境界で送料を切り替える</a><a href="04.ja.html">04　何度でも繰り返す</a><a href="05.ja.html">05　制作①　送料込みの見積もり</a><a href="06.ja.html">06　日本語の「1文字」を測る</a><a href="07.ja.html">07　配列とリストで明細を持つ</a><a href="08.ja.html">08　キーで探し、集合で比べる</a><a href="09.ja.html">09　商品と操作をひとまとまりにする</a><a href="10.ja.html">10　読み取る、書き換える、引き取る</a><a href="11.ja.html">11　借りた値はいつまで使えるか</a><a href="12.ja.html">12　配送方法と失敗を型で表す</a><a href="13.ja.html">13　桁あふれを設計する</a><a href="14.ja.html">14　型を変えて同じ処理を使う</a><a href="15.ja.html">15　二つのファイルに分ける</a><a href="16.ja.html">16　引数と標準入力で受け取る</a><a href="17.ja.html">17　制作②　CSVの売上集計ツール</a><a href="18.ja.html">18　関数から出るときの後始末</a><a href="19.ja.html">19　再帰で木をたどる</a><a href="20.ja.html">20　制作③　UARTに1文字送る</a><a href="21.ja.html">21　修了制作　日次売上レポート</a><a href="reference.ja.html">復習と索引</a></nav><main><a href="../index.html">← Bija ホーム</a><p><small>試作版の入門ガイドです。コードと実行結果はこのまま読めます。手元での実行や演習の採点には、<a href="https://github.com/unhurriedhelix129/bija">開発リポジトリ</a>が必要です。</small></p>
+    <!--[if lte IE 8]>
+    <div class="warning">
+        This old browser is unsupported and will most likely display funky
+        things.
+    </div>
+    <![endif]-->
+
+    
+    <h1 class="title">Bijaを手で覚える</h1>
+    <p><a href="README.html">English（正本）</a> · <strong>日本語</strong></p>
+
+<p><strong><a href="01.ja.html">第1章　Hello, World! を表示する →</a></strong>　｜　<a href="reference.ja.html">復習と索引</a>　｜　言語仕様</p>
+<p>Bija のコードを <code>bija</code> コマンドで動かしながら学びます。1行の挨拶から始め、店のレジで使う小さな計算を、CSVを読んでエラーも報告するプログラムへ育てます。終盤では、同じ言語を使って仮想ボードのシリアル端子から1文字送ります。</p>
+<p>全21章。プログラミングが初めてなら順番に進めてください。ほかの言語を使っている人は、<a href="01.ja.html">ブロックの閉じ方</a>、<a href="03.ja.html">条件分岐</a>、<a href="10.ja.html">所有権の印</a>、<a href="11.ja.html">借用の寿命</a>を押さえてから、<a href="21.ja.html">修了制作</a>で力を試せます。</p>
+<h2 id="色付きのコードで読む"><a class="doc-anchor" href="#%E8%89%B2%E4%BB%98%E3%81%8D%E3%81%AE%E3%82%B3%E3%83%BC%E3%83%89%E3%81%A7%E8%AA%AD%E3%82%80">§</a>色付きのコードで読む</h2>
+<p>Markdown の表示環境によってはBijaのコードが単色になります。リポジトリ直下で次のコマンドを実行し、生成された HTML版の目次 <code>target/tutorial/README.html</code> をブラウザーで開いてください。HTMLは手元の <code>target/tutorial/</code> に生成され、GitHub には含まれません。</p>
+<div class="example-wrap"><pre class="language-sh"><code>cargo run --quiet --example tutorial -- --html</code></pre></div>
+<p>コードを正しく書き終える前でも、キーワード、関数、型、文字列、補間、コメント、借用・移動の印を見分けられます。色そのものに文法上の意味はありません。エディターでの設定もあります。</p>
+<h2 id="進め方"><a class="doc-anchor" href="#%E9%80%B2%E3%82%81%E6%96%B9">§</a>進め方</h2>
+<ol>
+<li>コードを読み、最後に表示される値を紙に書きます。エラーの例では、どの行で何が起きるか予想します。</li>
+<li>例を一つずつ <code>.bija</code> ファイルに保存して実行します。別の例に移るときは新しいファイルを使っても構いません。字下げが崩れても実行できます。整形すると1段1タブで揃います。</li>
+<li>条件の境界を1だけ動かす、空の配列に変えるなど、一度に一か所だけ変えます。予想と異なったら、最後に一致した地点まで戻ります。</li>
+<li>各章の「腕試し」を解きます。解答例は折りたたんであります。結果が合ったら、<strong>なぜそうなるか</strong>を自分の言葉で説明してから次へ進みます。</li>
+</ol>
+<p>リポジトリ直下で実行します。先に<a href="01.ja.html">第1章</a>で <code>bija</code> を使えるようにしてください。掲載例や解答の採点には、リポジトリ付属の演習ツールを Cargo で起動します。</p>
+<div class="example-wrap"><pre class="language-sh"><code>bija run hello.bija
+cargo run --quiet --example tutorial -- 01
+cargo run --quiet --example tutorial -- 01 answer.bija</code></pre></div>
+<p>最初は自分のプログラムの実行、次は第1章の掲載例の一括確認、最後は自分の解答だけの確認です。章番号を変えれば他の章でも使えます。解答ファイルを上書きしません。<strong>出力を照合する仕組み</strong>なので、答えを直接表示しても通ります。指定の処理を使ったか、別の入力でも正しいかは自分で確かめましょう。解答は手元で実行されます。内容を理解した信頼できるファイルだけを指定してください。</p>
+<h2 id="第Ⅰ部1行から見積もりまで"><a class="doc-anchor" href="#%E7%AC%AC%E2%85%A0%E9%83%A81%E8%A1%8C%E3%81%8B%E3%82%89%E8%A6%8B%E7%A9%8D%E3%82%82%E3%82%8A%E3%81%BE%E3%81%A7">§</a>第Ⅰ部　1行から見積もりまで</h2><div class="table"><table><thead><tr><th>章</th><th>できるようになること</th></tr></thead><tbody>
+<tr><td><a href="01.ja.html">01　Hello, World!</a></td><td>ファイルを作り、検査・実行・ビルドの違いを確かめる。</td></tr>
+<tr><td><a href="02.ja.html">02　レシートに値を印字する</a></td><td>名前・型・変更の可否を選び、式の結果を文章に埋め込む。</td></tr>
+<tr><td><a href="03.ja.html">03　境界で送料を切り替える</a></td><td>if、when、match を使い分け、条件の抜けを発見する。</td></tr>
+<tr><td><a href="04.ja.html">04　何度でも繰り返す</a></td><td>for の4つの形で、回数・終わり方・読み飛ばしを制御する。</td></tr>
+<tr><td><a href="05.ja.html">05　制作①　送料込みの見積もり</a></td><td>関数に判定を集め、既定値とパイプラインで使い回す。</td></tr>
+</tbody></table>
+</div><h2 id="第Ⅱ部データを整理する"><a class="doc-anchor" href="#%E7%AC%AC%E2%85%A1%E9%83%A8%E3%83%87%E3%83%BC%E3%82%BF%E3%82%92%E6%95%B4%E7%90%86%E3%81%99%E3%82%8B">§</a>第Ⅱ部　データを整理する</h2><div class="table"><table><thead><tr><th>章</th><th>できるようになること</th></tr></thead><tbody>
+<tr><td><a href="06.ja.html">06　日本語の「1文字」を測る</a></td><td>文字列の書き方と、書記素・スカラー値・バイトの用途を選ぶ。</td></tr>
+<tr><td><a href="07.ja.html">07　配列とリストで明細を持つ</a></td><td>長さが変わるか、見つからないことが普通にあるかで操作を選ぶ。</td></tr>
+<tr><td><a href="08.ja.html">08　キーで探し、集合で比べる</a></td><td>Map の追加と更新を区別し、Set とタプルで結果を整理する。</td></tr>
+<tr><td><a href="09.ja.html">09　商品と操作をひとまとまりにする</a></td><td>構造体にフィールドとメソッドを定義し、受け手への影響を読む。</td></tr>
+</tbody></table>
+</div><h2 id="第Ⅲ部値の持ち主と失敗を追う"><a class="doc-anchor" href="#%E7%AC%AC%E2%85%A2%E9%83%A8%E5%80%A4%E3%81%AE%E6%8C%81%E3%81%A1%E4%B8%BB%E3%81%A8%E5%A4%B1%E6%95%97%E3%82%92%E8%BF%BD%E3%81%86">§</a>第Ⅲ部　値の持ち主と失敗を追う</h2><div class="table"><table><thead><tr><th>章</th><th>できるようになること</th></tr></thead><tbody>
+<tr><td><a href="10.ja.html">10　読み取る、書き換える、引き取る</a></td><td>呼び出し後も元の名前を使えるか、記号から予測する。</td></tr>
+<tr><td><a href="11.ja.html">11　借りた値はいつまで使えるか</a></td><td>戻り値の借用元、最後の使用、スライスの範囲を追う。</td></tr>
+<tr><td><a href="12.ja.html">12　配送方法と失敗を型で表す</a></td><td>enum、Option、Result を選び、try で失敗を伝える。</td></tr>
+<tr><td><a href="13.ja.html">13　桁あふれを設計する</a></td><td>整数の幅を決め、停止・折り返し・飽和・失敗の通知を選ぶ。</td></tr>
+</tbody></table>
+</div><h2 id="第Ⅳ部部品を組み合わせて道具を作る"><a class="doc-anchor" href="#%E7%AC%AC%E2%85%A3%E9%83%A8%E9%83%A8%E5%93%81%E3%82%92%E7%B5%84%E3%81%BF%E5%90%88%E3%82%8F%E3%81%9B%E3%81%A6%E9%81%93%E5%85%B7%E3%82%92%E4%BD%9C%E3%82%8B">§</a>第Ⅳ部　部品を組み合わせて道具を作る</h2><div class="table"><table><thead><tr><th>章</th><th>できるようになること</th></tr></thead><tbody>
+<tr><td><a href="14.ja.html">14　型を変えて同じ処理を使う</a></td><td>ジェネリクスの型推論、型制約、interface を段階的に使う。</td></tr>
+<tr><td><a href="15.ja.html">15　二つのファイルに分ける</a></td><td>公開する操作を選び、モジュールの境界で型を使う。</td></tr>
+<tr><td><a href="16.ja.html">16　引数と標準入力で受け取る</a></td><td>実行時に値を与え、空行・入力終了・変換失敗を区別する。</td></tr>
+<tr><td><a href="17.ja.html">17　制作②　CSVの売上集計ツール</a></td><td>1件ずつ読み、形式・金額・桁あふれを検査し、成功時だけ合計を出す。</td></tr>
+</tbody></table>
+</div><h2 id="第Ⅴ部後始末とシステム開発"><a class="doc-anchor" href="#%E7%AC%AC%E2%85%A4%E9%83%A8%E5%BE%8C%E5%A7%8B%E6%9C%AB%E3%81%A8%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0%E9%96%8B%E7%99%BA">§</a>第Ⅴ部　後始末とシステム開発</h2><div class="table"><table><thead><tr><th>章</th><th>できるようになること</th></tr></thead><tbody>
+<tr><td><a href="18.ja.html">18　関数から出るときの後始末</a></td><td>defer と drop の実行順を手で追い、移動後の二重処理を避ける。</td></tr>
+<tr><td><a href="19.ja.html">19　再帰で木をたどる</a></td><td>再帰関数の停止条件と、再帰する型の格納方法を区別する。</td></tr>
+<tr><td><a href="20.ja.html">20　制作③　UARTに1文字送る</a></td><td>System の制約と危険操作の許可を理解し、仮想ボード用の出力を作る。</td></tr>
+</tbody></table>
+</div><h2 id="修了制作"><a class="doc-anchor" href="#%E4%BF%AE%E4%BA%86%E5%88%B6%E4%BD%9C">§</a>修了制作</h2><div class="table"><table><thead><tr><th>章</th><th>できるようになること</th></tr></thead><tbody>
+<tr><td><a href="21.ja.html">21　修了制作　日次売上レポート</a></td><td>入力仕様から型を選び、失敗例を先に決め、自分の実装を検証する。</td></tr>
+</tbody></table>
+</div><h2 id="この教材の範囲"><a class="doc-anchor" href="#%E3%81%93%E3%81%AE%E6%95%99%E6%9D%90%E3%81%AE%E7%AF%84%E5%9B%B2">§</a>この教材の範囲</h2>
+<p>現在のRust製処理系が受理する文法・組み込み機能を対象にしています。既定は Application、機器を扱う例には System と明記します。<code>bija</code> と記したコード欄ではプログラムを、<code>sh</code> では端末のコマンドを扱います。入力と出力はソースに貼り付けません。最小処理系で動く範囲とBija製コンパイラの対応範囲には差があります。</p>
+<h3 id="教材を更新する人へ"><a class="doc-anchor" href="#%E6%95%99%E6%9D%90%E3%82%92%E6%9B%B4%E6%96%B0%E3%81%99%E3%82%8B%E4%BA%BA%E3%81%B8">§</a>教材を更新する人へ</h3>
+<p>コードと期待結果を同じページに置き、演習ツールが直接読みます。実装の変更で教材だけ古くなるのを防ぐためです。<code>cargo test --example tutorial</code> で全章を検査できます。<code>bija</code> の後に必要に応じて <code>input</code>、次に <code>output</code> または <code>error</code> を置きます。別入力で同じ処理を確かめるには <code>input</code> と <code>output</code> を続けます。<code>bija file パス</code> はリポジトリ内のファイルと本文の一致も調べます。<code>bija-module パス</code> は読み込まれる側です。<code>bija args 値…</code> は空白区切りの引数、<code>bija system</code> はSystemのVMでの実行を表します。各章の「腕試し」以降には解答を一つだけ置きます。端末コマンドと説明用のCSV欄はこの試験の対象外です。</p>
+<h3 id="構成の参考にした公式教材"><a class="doc-anchor" href="#%E6%A7%8B%E6%88%90%E3%81%AE%E5%8F%82%E8%80%83%E3%81%AB%E3%81%97%E3%81%9F%E5%85%AC%E5%BC%8F%E6%95%99%E6%9D%90">§</a>構成の参考にした公式教材</h3>
+<ul>
+<li>概念の説明を制作課題で結び直す構成を参考にしました。<a href="https://doc.rust-lang.org/book/ch00-00-introduction.html">The Rust Programming Language</a></li>
+<li>短い単位で学び、直後に問題を解く進め方を取り入れました。<a href="https://go.dev/learn/">A Tour of Go</a></li>
+<li>完結したコード、実行方法、出力を見比べられるようにしました。<a href="https://ziglang.org/learn/samples/">Zig Samples</a></li>
+</ul>
+<p><a href="01.ja.html">第1章を始める →</a></p>
+
+    
+</main></body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="rustdoc">
+    <title>16  Read arguments and standard input</title>
+
+    
+    
+<style>*{box-sizing:border-box}
+body{margin:0;background:#fcfbf7;color:#1a3039;font:16px/1.95 system-ui,sans-serif}
+nav{position:fixed;inset:0 auto 0 0;overflow:auto;width:294px;padding:22px 15px;background:#edf2ef;border-right:1px solid #d7e1dd}
+nav a{display:block;border-radius:5px;padding:7px 10px;font-size:13px;line-height:1.65;text-decoration:none;color:#3f585c}
+nav a:first-child{font-weight:650;margin-bottom:12px;color:#155b54;border-bottom:1px solid #c9dcd5}
+nav a:first-child img{display:block;margin:0 0 6px -6px}
+nav a:first-child[aria-current]{background:#deebe5}
+nav a:hover{background:#dbe7e4}
+nav [aria-current]{color:white;background:#155b54}
+main{margin-left:294px;padding:40px max(5vw,calc((100vw - 1110px)/2)) 96px;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.45;letter-spacing:.02em}
+h1{font-size:clamp(24px,3vw,34px)}
+h2{font-size:22px;margin-top:2.2em;border-bottom:1px solid #d7e1dd;padding-bottom:.5em}
+a{color:#006a63;text-underline-offset:4px}
+.doc-anchor{display:none}
+code,pre{font-family:Menlo,Consolas,monospace;tab-size:4}
+code{font-size:.91em;background:#e9eeeb;padding:2px 5px;border-radius:4px}
+pre{margin:1.1em 0;padding:18px 22px;overflow:auto;background:#edf2ef;border-radius:9px;line-height:1.7}
+pre code{background:none;padding:0}
+.language-bija{background:#142932;color:#edf6f8}
+.language-bija:before{content:'BIJA';display:block;color:#9bbac6;font:600 11px/1 system-ui;letter-spacing:2px;margin-bottom:14px;user-select:none}
+.language-error{background:#fff0e9;color:#9c3509}
+.keyword{color:#ffa3bb}.function{color:#91d7ff}.type{color:#bcb5ff}.string{color:#a9e6bc}.constant{color:#ffce88}.mark{color:#ffdd6c;font-weight:bold}.comment{color:#a2b9c3}
+table{width:100%;border-collapse:collapse;font-size:.93em}td,th{padding:9px 12px;border-bottom:1px solid #d7e1dd;text-align:left}th{background:#edf2ef}
+details{border-left:3px solid #247a70;padding:8px 14px;margin:1em 0;min-width:0}
+summary{cursor:pointer;font-weight:600}
+hr{border:0;border-top:1px solid #d7e1dd;margin-top:3em}
+@media(max-width:900px){nav{position:static;width:100%;white-space:nowrap;padding:8px}nav a{display:inline-block}nav a:first-child{margin:0;border:0}nav a:first-child img{display:inline-block;vertical-align:middle;width:99px;height:33px;margin:0 10px 0 0}main{margin:0;padding:14px 5vw 60px}pre{padding:14px}}
+@media print{nav{display:none}main{margin:0;padding:0}pre{white-space:pre-wrap;break-inside:avoid;print-color-adjust:exact}}
+*,*::before,*::after{font-variant-ligatures:none!important}
+</style></head>
+<body><nav><a href="README.html"><img src="../logo.png" alt="Bija" width="150" height="50">Guide</a><a href="01.html">01  Hello, World!</a><a href="02.html">02  Print a receipt</a><a href="03.html">03  Choose the shipping fee</a><a href="04.html">04  Repeat a calculation</a><a href="05.html">05  Project — Quote a price including shipping</a><a href="06.html">06  Count characters in Unicode text</a><a href="07.html">07  Store line items in arrays and lists</a><a href="08.html">08  Look up keys and compare sets</a><a href="09.html">09  Give data its own operations</a><a href="10.html">10  Read, modify or take ownership</a><a href="11.html">11  How long does a borrow last?</a><a href="12.html">12  Model delivery and failure</a><a href="13.html">13  Plan for overflow</a><a href="14.html">14  Reuse code across types</a><a href="15.html">15  Split a program into modules</a><a aria-current="page" href="16.html">16  Read arguments and standard input</a><a href="17.html">17  Project — Total a CSV file</a><a href="18.html">18  Clean up on exit</a><a href="19.html">19  Traverse recursive data</a><a href="20.html">20  Project — Send one character over UART</a><a href="21.html">21  Final project — Daily sales report</a><a href="reference.html">Review and diagnostic index</a></nav><main><a href="../index.html">← Bija</a><p>Running exercises requires the <a href="https://github.com/unhurriedhelix129/bija">development repository</a>.</p>
+    <!--[if lte IE 8]>
+    <div class="warning">
+        This old browser is unsupported and will most likely display funky
+        things.
+    </div>
+    <![endif]-->
+
+    
+    <h1 class="title">16  Read arguments and standard input</h1>
+    <p><strong>English</strong> · <a href="16.ja.html">日本語</a></p>
+<p><a href="README.html">Contents</a> · <a href="15.html">Previous</a> · <a href="17.html">Next</a></p>
+<p>Save the first program as pay.bija. The arguments after the separator are strings. Parse each one explicitly. The program name is excluded.</p>
+<div class="example-wrap"><pre class="language-sh"><code>bija run pay.bija -- 120 30 -10</code></pre></div><div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">main</span>():
+	<span class="keyword">for</span> text <span class="keyword">in</span> <span class="function">args</span>():
+		<span class="keyword">match</span> <span class="function">parse_int</span>(text):
+			<span class="constant">Ok</span>(n):
+				<span class="function">print</span>(n)
+			<span class="constant">Err</span>(reason):
+				<span class="function">print</span>(reason)
+		.
+	.
+.</code></pre></div>
+<p>Expected output</p>
+<div class="example-wrap"><pre class="language-output"><code>120
+30
+-10</code></pre></div>
+<p>Save the next program as lines.bija. A blank line still counts as input. None indicates end of input. Trim whitespace before deciding whether to count a line. Use a file for this exercise because the REPL reserves its own input.</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">count_lines</span>() <span class="type">Result</span>{<span class="type">Int</span>, <span class="type">String</span>}:
+	<span class="keyword">var</span> count = <span class="constant">0</span>
+	<span class="keyword">for</span>:
+		<span class="keyword">let</span> row = <span class="keyword">try</span> <span class="function">read_line</span>()
+		<span class="keyword">match</span> <span class="mark">#</span>row:
+			<span class="constant">Some</span>(text):
+				<span class="keyword">if</span> text.<span class="function">trim</span>() != <span class="string">""</span>:
+					count += <span class="constant">1</span>
+				.
+			<span class="constant">None</span>:
+				<span class="keyword">return</span> <span class="constant">Ok</span>(count)
+		.
+	.
+.
+<span class="keyword">fn</span> <span class="function">main</span>():
+	<span class="keyword">match</span> <span class="function">count_lines</span>():
+		<span class="constant">Ok</span>(count):
+			<span class="function">print</span>(count)
+		<span class="constant">Err</span>(reason):
+			<span class="function">print</span>(reason)
+	.
+.</code></pre></div>
+<p>Standard input</p>
+<div class="example-wrap"><pre class="language-input"><code>雨
+
+晴</code></pre></div>
+<p>Expected output</p>
+<div class="example-wrap"><pre class="language-output"><code>2</code></pre></div>
+<p>Pipe three lines into the program. Only two contain visible text.</p>
+<div class="example-wrap"><pre class="language-sh"><code>printf &#39;雨\n\n晴\n&#39; | bija run lines.bija</code></pre></div><h2 id="exercise"><a class="doc-anchor" href="#exercise">§</a>Exercise</h2>
+<p>Read the arguments 10 x 20. Print only the number of arguments that parse as integers.</p>
+<p>Save your solution as <code>answer.bija</code> and run the checker from the repository root.</p>
+<div class="example-wrap"><pre class="language-sh"><code>cargo run --quiet --example tutorial -- 16 answer.bija</code></pre></div><details>
+<summary>Show the solution and test cases</summary>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">main</span>():
+	<span class="keyword">var</span> count = <span class="constant">0</span>
+	<span class="keyword">for</span> raw <span class="keyword">in</span> <span class="function">args</span>():
+		<span class="keyword">match</span> <span class="function">parse_int</span>(raw):
+			<span class="constant">Ok</span>(n):
+				count += <span class="constant">1</span>
+			<span class="constant">Err</span>(reason):
+				<span class="keyword">continue</span>
+		.
+	.
+	<span class="function">print</span>(count)
+.</code></pre></div>
+<p>Expected output</p>
+<div class="example-wrap"><pre class="language-output"><code>2</code></pre></div></details>
+<p><a href="README.html">Contents</a> · <a href="15.html">Previous</a> · <a href="17.html">Next</a></p>
+
+    
+</main></body>
+</html>
