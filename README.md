@@ -16,6 +16,8 @@ Bija means “seed”. The aim is to let a small script grow into an application
 
 ### 1. Design the language for the people who use it
 
+**The layout of code should reflect its meaning.** Keep related information together and give different effects distinct forms. In the example below, `height = 4` takes more space than `4`, but it tells you which dimension changes without asking you to remember the order of the arguments.
+
 Which line gives a method permission to resize the rectangle?
 
 ```bija

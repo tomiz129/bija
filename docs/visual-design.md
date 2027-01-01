@@ -31,6 +31,21 @@ Give readers identical tasks. Check six things in each version.
 
 Try the same example with nested blocks, long names and errors. Compare formatted source and plain diffs. Prefer one spelling that keeps effects visible in both. Use [style examples](style.md) for the individual constructs.
 
+### How layout conveys meaning
+
+**Group related information and make differences in meaning visible.** To judge readability, ask what a reader needs to keep in mind at once. A few extra characters can save a trip to a declaration.
+
+- Keep a marker next to its target, as in `rect!`, and a label next to its value, as in `height = 4`.
+- Align items that readers compare, such as the conditions in a `when` block.
+- Make consequential operations stand out. A reader scanning `users!.append(user#)` should spot both the collection that can change and the value being transferred.
+- Use blank lines to separate steps such as preparing inputs and computing a result. Preserve intentional grouping when formatting. Whitespace alone must never change block boundaries.
+- Limit how much a reader must track at once. If a nested expression hides an intermediate decision, give its result a name.
+- Test a plain, uncolored diff. Syntax highlighting may reinforce a distinction, but the text must carry it on its own.
+
+For example, compare `rect!.resize(5, 4)` with `rect!.resize(width = 5, height = 4)`. Can readers tell which number sets the height without opening the method? This is a design test. Both calls are valid.
+
+Adapted from [Nagoya University’s handbook on visual communication](https://web.cshe.nagoya-u.ac.jp/publication/handbook/img/design_fundation.pdf), pp. 10–22 and 48.
+
 ## Design examples
 
 ```text
