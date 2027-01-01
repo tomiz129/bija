@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="rustdoc">
+    <title>00　Bija の特徴</title>
+
+    
+    
+<style>*{box-sizing:border-box}
+body{margin:0;background:#fcfbf7;color:#1a3039;font:16px/1.95 system-ui,sans-serif}
+nav{position:fixed;inset:0 auto 0 0;overflow:auto;width:294px;padding:22px 15px;background:#edf2ef;border-right:1px solid #d7e1dd}
+nav a{display:block;border-radius:5px;padding:7px 10px;font-size:13px;line-height:1.65;text-decoration:none;color:#3f585c}
+nav a:first-child{font-weight:650;margin-bottom:12px;color:#155b54;border-bottom:1px solid #c9dcd5}
+nav a:first-child img{display:block;margin:0 0 6px -6px}
+nav a:first-child[aria-current]{background:#deebe5}
+nav a:hover{background:#dbe7e4}
+nav [aria-current]{color:white;background:#155b54}
+/* Reserve the fixed menu first. Center the reading column in the remaining space
+   without increasing its padding when the viewport grows. */
+@media(min-width:901px){body{--sidebar:294px;padding-left:var(--sidebar)}}
+main{max-width:928px;margin-inline:auto;padding:26px clamp(20px,5vw,56px) 96px;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.45;letter-spacing:.02em}
+h1{font-size:clamp(24px,3vw,34px)}
+h2{font-size:22px;margin-top:2.2em;border-bottom:1px solid #d7e1dd;padding-bottom:.5em}
+a{color:#006a63;text-underline-offset:4px}
+.doc-anchor{display:none}
+code,pre{font-family:Menlo,Consolas,monospace;tab-size:4}
+code{font-size:.91em;background:#e9eeeb;padding:2px 5px;border-radius:4px}
+pre{margin:1.1em 0;padding:18px 22px;overflow:auto;background:#edf2ef;border-radius:9px;line-height:1.7}
+pre code{background:none;padding:0}
+.language-bija{background:#142932;color:#edf6f8}
+.language-bija:before{content:'BIJA';display:block;color:#9bbac6;font:600 11px/1 system-ui;letter-spacing:2px;margin-bottom:14px;user-select:none}
+.language-error{background:#fff0e9;color:#9c3509}
+.keyword{color:#ffa3bb}.function{color:#91d7ff}.type{color:#bcb5ff}.string{color:#a9e6bc}.constant{color:#ffce88}.mark{color:#ffdd6c;font-weight:bold}.comment{color:#a2b9c3}
+table{width:100%;border-collapse:collapse;font-size:.93em}td,th{padding:9px 12px;border-bottom:1px solid #d7e1dd;text-align:left}th{background:#edf2ef}
+details{border-left:3px solid #247a70;padding:8px 14px;margin:1em 0;min-width:0}
+summary{cursor:pointer;font-weight:600}
+hr{border:0;border-top:1px solid #d7e1dd;margin-top:3em}
+@media(max-width:900px){nav{position:static;width:100%;white-space:nowrap;padding:8px}nav a{display:inline-block}nav a:first-child{margin:0;border:0}nav a:first-child img{display:inline-block;vertical-align:middle;width:99px;height:33px;margin:0 10px 0 0}main{margin:0;padding:14px 5vw 60px}pre{padding:14px}}
+@media print{nav{display:none}body{padding:0}main{margin:0;padding:0}pre{white-space:pre-wrap;break-inside:avoid;print-color-adjust:exact}}
+*,*::before,*::after{font-variant-ligatures:none!important}
+
+/* Keep each example adjacent to its result so both fit on a laptop screen. */
+main h1{margin:0 0 .25em}
+main h1+p{margin:0 0 1.25em;font-size:.9em}
+main pre{margin:12px 0;padding:14px 20px;line-height:1.55}
+main pre code{padding:0}
+.language-output:before,.language-error:before{display:block;font:600 12px/1.2 system-ui,sans-serif;letter-spacing:.08em;margin-bottom:8px;user-select:none}
+.language-output:before{content:"Output";color:#176457}
+.language-error:before{content:"Diagnostic"}
+:lang(ja).language-output:before{content:"実行結果"}
+:lang(ja).language-error:before{content:"診断"}
+@media(max-width:900px){main{padding-top:16px}main pre{padding:12px}}
+
+/* Reserve the same three targets even when page one has no previous link. */
+@media screen{
+  html{scrollbar-gutter:stable;scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+  main hr{display:none}
+  main hr+p{
+    position:fixed;z-index:2;bottom:0;left:var(--sidebar,0px);right:0;margin:0;
+    padding:12px max(12px,calc((100% - var(--sidebar,0px) - 816px)/2)) calc(12px + env(safe-area-inset-bottom));
+    display:grid;grid-template-columns:minmax(0,1fr) clamp(76px,12vw,112px) minmax(0,1fr);
+    gap:8px;background:#fcfbf7;border-top:1px solid #d7e1dd;font-size:.93em
+  }
+  main hr+p a{
+    grid-row:1;width:100%;max-width:256px;min-width:0;padding:0 10px;
+    line-height:46px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    text-align:center;border-radius:7px;text-decoration:none;font-weight:600
+  }
+  main hr+p a:first-child:nth-last-child(3){grid-column:1;background:#e5f0ec}
+  main hr+p a:nth-last-child(2){grid-column:2}
+  main hr+p a:last-child{grid-column:3;justify-self:end;background:#155b54;color:white}
+  main hr+p a:hover{background:#d4e6df}
+  main hr+p a:last-child:hover{background:#0b413e}
+  main hr+p a:focus-visible{outline:3px solid #e86032;outline-offset:2px}
+}
+@media screen and (max-width:600px){
+  main hr+p{gap:4px;font-size:.85em}
+  main hr+p a{padding:0 4px}
+}
+</style><link rel="icon" href="../favicon.png" type="image/png" sizes="64x64">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml" sizes="any">
+</head>
+<body><nav><a href="README.ja.html"><img src="../logo.png" alt="Bija" width="150" height="50">Bija ツアー</a><a aria-current="page" href="00.ja.html">00　Bija の特徴</a><a href="01.ja.html">01　Hello, World!</a><a href="02.ja.html">02　変数と定数</a><a href="03.ja.html">03　型と型推論</a><a href="04.ja.html">04　算術演算</a><a href="05.ja.html">05　比較と論理演算</a><a href="06.ja.html">06　関数</a><a href="07.ja.html">07　名前付き引数と既定値</a><a href="08.ja.html">08　if</a><a href="09.ja.html">09　when</a><a href="10.ja.html">10　match</a><a href="11.ja.html">11　for と範囲</a><a href="12.ja.html">12　繰り返しの制御</a><a href="13.ja.html">13　文字列と補間</a><a href="14.ja.html">14　文字列の長さ</a><a href="15.ja.html">15　配列</a><a href="16.ja.html">16　リスト</a><a href="17.ja.html">17　スライス</a><a href="18.ja.html">18　タプル</a><a href="19.ja.html">19　マップ</a><a href="20.ja.html">20　集合</a><a href="21.ja.html">21　構造体</a><a href="22.ja.html">22　メソッド</a><a href="23.ja.html">23　読み取りと変更</a><a href="24.ja.html">24　所有権の移動</a><a href="25.ja.html">25　借用の寿命</a><a href="26.ja.html">26　列挙型</a><a href="27.ja.html">27　Option</a><a href="28.ja.html">28　Result</a><a href="29.ja.html">29　try</a><a href="30.ja.html">30　defer</a><a href="31.ja.html">31　型エイリアス</a><a href="32.ja.html">32　ジェネリクスと型制約</a><a href="33.ja.html">33　パイプライン</a><a href="34.ja.html">34　型変換</a><a href="35.ja.html">35　モジュール</a><a href="36.ja.html">36　実行プロファイル</a><a href="reference.ja.html">早見表</a><a href="../index.html">← Bija</a></nav><main>
+    <!--[if lte IE 8]>
+    <div class="warning">
+        This old browser is unsupported and will most likely display funky
+        things.
+    </div>
+    <![endif]-->
+
+    
+    <h1 class="title">00　Bija の特徴</h1>
+    <p><a href="00.html">English</a> · <strong>日本語</strong></p>
+<p>Bija は、コードを読んだときに「どこまでが処理のまとまりか」「どの値が変わり得るか」が分かるように設計した静的型付け言語です。</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">var</span> numbers <span class="type">List</span>{<span class="type">Int</span>} = [<span class="constant">1</span>, <span class="constant">2</span>]
+<span class="mark">!</span>numbers.<span class="function">append</span>(<span class="constant">3</span>)
+<span class="keyword">for</span> n <span class="keyword">in</span> numbers:
+	<span class="function">print</span>(n)
+.</code></pre></div><div class="example-wrap"><pre class="language-output"><code>1
+2
+3</code></pre></div>
+<ul>
+<li><strong>型は推論できます。</strong> リストの型は <code>List{Int}</code> と書きました。要素を取り出す <code>n</code> の型は、コンパイラが <code>Int</code> と判断します。</li>
+<li><strong>変更の可能性が呼び出し側に見えます。</strong> <code>!numbers.append(3)</code> の <code>!</code> は、リストの変更を許す印です。<code>print(n)</code> は値を読むだけなので印がありません。</li>
+<li><strong>ブロックの両端に印があります。</strong> <code>for</code> の行末の <code>:</code> で繰り返しが始まり、単独の <code>.</code> で終わります。</li>
+</ul>
+<hr />
+<p><a href="README.ja.html">目次</a> <a href="01.ja.html">Hello, World! →</a></p>
+
+    
+</main><script>
+const active = document.querySelector('nav [aria-current]');
+if (active) {
+    const menu = active.parentElement;
+    if (menu.scrollWidth > menu.clientWidth) {
+        menu.scrollLeft = active.offsetLeft - (menu.clientWidth - active.offsetWidth) / 2;
+    } else if (menu.scrollHeight > menu.clientHeight) {
+        menu.scrollTop = active.offsetTop - menu.clientHeight / 2;
+    }
+}
+</script></body>
+</html>
