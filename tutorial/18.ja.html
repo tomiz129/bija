@@ -95,12 +95,18 @@ main pre code{padding:0}
     
     <h1 class="title">18　タプル</h1>
     <p><a href="18.html">English</a> · <strong>日本語</strong></p>
-<p>タプルは複数の値を位置でまとめます。左辺に同じ数の名前を並べると、それぞれの値を取り出せます。</p>
-<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">let</span> (a, b) = (<span class="constant">7</span>, <span class="constant">3</span>)
-<span class="function">print</span>(a / b)
-<span class="function">print</span>(a % b)</code></pre></div><div class="example-wrap"><pre class="language-output"><code>2
+<p>商と余りを両方使いたいときは、タプルにまとめると1回の呼び出しで受け取れます。</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">divide</span>(a <span class="type">Int</span>, b <span class="type">Int</span>) (<span class="type">Int</span>, <span class="type">Int</span>):
+	<span class="keyword">return</span> (a / b, a % b)
+.
+
+<span class="keyword">fn</span> <span class="function">main</span>():
+	<span class="keyword">let</span> (quotient, remainder) = <span class="function">divide</span>(<span class="constant">7</span>, <span class="constant">3</span>)
+	<span class="function">print</span>(quotient)
+	<span class="function">print</span>(remainder)
+.</code></pre></div><div class="example-wrap"><pre class="language-output"><code>2
 1</code></pre></div>
-<p>関数から2つの整数を返すときは、戻り値の型に <code>(Int, Int)</code> と書けます。</p>
+<p>戻り値の型 <code>(Int, Int)</code> は二つの整数の組を表します。左辺の名前は <code>return</code> で並べた順に対応します。</p>
 <hr />
 <p><a href="17.ja.html">← スライス</a> <a href="README.ja.html">目次</a> <a href="19.ja.html">マップ →</a></p>
 

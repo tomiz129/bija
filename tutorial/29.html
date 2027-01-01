@@ -95,7 +95,7 @@ main pre code{padding:0}
     
     <h1 class="title">29　try</h1>
     <p><strong>English</strong> · <a href="29.ja.html">日本語</a></p>
-<p><code>try</code> unwraps an <code>Ok</code>. An <code>Err</code> makes the enclosing function return the error immediately.</p>
+<p><code>try</code> unwraps an <code>Ok</code>. An <code>Err</code> makes the enclosing function return the error immediately. Use <code>try</code> to let the caller decide how to handle a failure. Use <code>match</code> where you can recover, for example by asking for another input.</p>
 <div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">next</span>(text <span class="type">String</span>) <span class="type">Result</span>{<span class="type">Int</span>, <span class="type">String</span>}:
 	<span class="keyword">let</span> n = <span class="keyword">try</span> <span class="function">parse_int</span>(text)
 	<span class="keyword">return</span> <span class="constant">Ok</span>(n + <span class="constant">1</span>)

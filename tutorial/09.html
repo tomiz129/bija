@@ -95,7 +95,7 @@ main pre code{padding:0}
     
     <h1 class="title">09　when</h1>
     <p><strong>English</strong> · <a href="09.ja.html">日本語</a></p>
-<p><code>when</code> checks conditions from top to bottom and executes the first matching branch.</p>
+<p><code>when</code> checks conditions from top to bottom and executes the first matching branch. Use it when priority matters. If both <code>n &lt; 0</code> and <code>n &lt; 10</code> could match, put the more specific test first.</p>
 <div class="example-wrap"><pre class="language-bija"><code><span class="keyword">let</span> n = <span class="constant">2</span>
 <span class="keyword">let</span> sign <span class="type">String</span>
 <span class="keyword">when</span>:

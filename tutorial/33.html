@@ -95,7 +95,7 @@ main pre code{padding:0}
     
     <h1 class="title">33　Pipelines</h1>
     <p><strong>English</strong> · <a href="33.ja.html">日本語</a></p>
-<p><code>|&gt;</code> passes the value on its left as the first argument of the next function. Supply any remaining arguments after its name.</p>
+<p><code>|&gt;</code> passes the value on its left as the first argument of the next function. Supply any remaining arguments after its name. Use a pipeline when each step feeds the next. If you need an intermediate value twice, give it a name with <code>let</code>.</p>
 <div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">add</span>(a <span class="type">Int</span>, b <span class="type">Int</span>) <span class="type">Int</span>:
 	<span class="keyword">return</span> a + b
 .

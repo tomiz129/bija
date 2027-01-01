@@ -95,7 +95,7 @@ main pre code{padding:0}
     
     <h1 class="title">20　Sets</h1>
     <p><strong>English</strong> · <a href="20.ja.html">日本語</a></p>
-<p>A <code>Set{T}</code> holds distinct elements. <code>a.difference(b)</code> selects elements present in <code>a</code> and absent from <code>b</code>.</p>
+<p>A <code>Set{T}</code> holds distinct elements. <code>a.difference(b)</code> selects elements present in <code>a</code> and absent from <code>b</code>. If <code>a</code> holds the requested IDs and <code>b</code> holds the ones already processed, the difference tells you which IDs remain.</p>
 <div class="example-wrap"><pre class="language-bija"><code><span class="keyword">let</span> a <span class="type">Set</span>{<span class="type">Int</span>} = [<span class="constant">1</span>, <span class="constant">2</span>, <span class="constant">3</span>]
 <span class="keyword">let</span> b <span class="type">Set</span>{<span class="type">Int</span>} = [<span class="constant">1</span>, <span class="constant">3</span>]
 <span class="keyword">for</span> n <span class="keyword">in</span> a.<span class="function">difference</span>(b):

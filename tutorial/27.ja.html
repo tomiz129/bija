@@ -95,7 +95,7 @@ main pre code{padding:0}
     
     <h1 class="title">27　Option</h1>
     <p><a href="27.html">English</a> · <strong>日本語</strong></p>
-<p><code>Option{T}</code> は値がある <code>Some</code> と、値がない <code>None</code> のどちらかです。<code>get</code> は添字に対応する要素がない場合に <code>None</code> を返します。</p>
+<p><code>Option{T}</code> は値がある <code>Some</code> と、値がない <code>None</code> のどちらかです。<code>get</code> は添字に対応する要素がない場合に <code>None</code> を返します。検索結果の2件目など、要素がなくても正常な場合は <code>get</code> が便利です。</p>
 <div class="example-wrap"><pre class="language-bija"><code><span class="keyword">let</span> a <span class="type">List</span>{<span class="type">Int</span>} = [<span class="constant">7</span>]
 <span class="keyword">match</span> a.<span class="function">get</span>(<span class="constant">1</span>):
 	<span class="constant">Some</span>(n):

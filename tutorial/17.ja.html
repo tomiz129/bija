@@ -95,7 +95,7 @@ main pre code{padding:0}
     
     <h1 class="title">17　スライス</h1>
     <p><a href="17.html">English</a> · <strong>日本語</strong></p>
-<p>スライスは連続する要素を借りて参照します。<code>slice</code> の引数は開始位置と要素数です。</p>
+<p>スライスは連続する要素を借りて参照します。<code>slice</code> の引数は開始位置と要素数です。中央の2要素だけを関数に渡したいとき、別の配列にコピーせずに済みます。</p>
 <div class="example-wrap"><pre class="language-bija"><code><span class="keyword">let</span> a = [<span class="constant">10</span>, <span class="constant">20</span>, <span class="constant">30</span>, <span class="constant">40</span>]
 <span class="keyword">let</span> part = a<span class="mark">&amp;</span>.<span class="function">slice</span>(<span class="constant">1</span>, <span class="constant">2</span>)
 <span class="function">print</span>(part[<span class="constant">0</span>])

@@ -95,7 +95,7 @@ main pre code{padding:0}
     
     <h1 class="title">28　Result</h1>
     <p><strong>English</strong> · <a href="28.ja.html">日本語</a></p>
-<p><code>Result{T, E}</code> holds either a successful value <code>Ok(T)</code> or an error <code>Err(E)</code>.</p>
+<p><code>Result{T, E}</code> holds either a successful value <code>Ok(T)</code> or an error <code>Err(E)</code>. Use <code>Option</code> when the caller only needs to know whether a value exists. Use <code>Result</code> when the caller needs to know why an operation failed.</p>
 <div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">half</span>(n <span class="type">Int</span>) <span class="type">Result</span>{<span class="type">Int</span>, <span class="type">String</span>}:
 	<span class="keyword">if</span> n % <span class="constant">2</span> != <span class="constant">0</span>:
 		<span class="keyword">return</span> <span class="constant">Err</span>(<span class="string">"odd"</span>)

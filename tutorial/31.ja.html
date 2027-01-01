@@ -95,15 +95,18 @@ main pre code{padding:0}
     
     <h1 class="title">31　型エイリアス</h1>
     <p><a href="31.html">English</a> · <strong>日本語</strong></p>
-<p><code>alias</code> は既存の型に別名を付けます。別名を使っても元の型と同じ操作ができます。</p>
-<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">alias</span> <span class="type">Pair</span> = (<span class="type">Int</span>, <span class="type">Int</span>)
+<p>複数の関数で下限と上限を <code>(Int, Int)</code> として扱うとき、<code>alias</code> で <code>Bounds</code> と名付けると、引数の役割が伝わります。</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">alias</span> <span class="type">Bounds</span> = (<span class="type">Int</span>, <span class="type">Int</span>)
+
+<span class="keyword">fn</span> <span class="function">contains</span>(bounds <span class="type">Bounds</span><span class="mark">#</span>, n <span class="type">Int</span>) <span class="type">Bool</span>:
+	<span class="keyword">let</span> (low, high) = bounds<span class="mark">#</span>
+	<span class="keyword">return</span> low &lt;= n <span class="keyword">and</span> n &lt;= high
+.
 
 <span class="keyword">fn</span> <span class="function">main</span>():
-	<span class="keyword">let</span> p <span class="type">Pair</span> = (<span class="constant">2</span>, <span class="constant">3</span>)
-	<span class="keyword">let</span> (x, y) = p<span class="mark">#</span>
-	<span class="function">print</span>(x + y)
-.</code></pre></div><div class="example-wrap"><pre class="language-output"><code>5</code></pre></div>
-<p><code>Pair</code> は <code>(Int, Int)</code> と同じ型なので、タプルとして分解できます。</p>
+	<span class="function">print</span>(<span class="function">contains</span>((<span class="constant">2</span>, <span class="constant">5</span>), <span class="constant">3</span>))
+.</code></pre></div><div class="example-wrap"><pre class="language-output"><code>true</code></pre></div>
+<p><code>Bounds</code> は <code>(Int, Int)</code> と同じ型なので、タプルをそのまま渡せます。座標と範囲の取り違えをコンパイラに検出させたい場合は、別々の <code>struct</code> を定義します。</p>
 <hr />
 <p><a href="30.ja.html">← defer</a> <a href="README.ja.html">目次</a> <a href="32.ja.html">ジェネリクスと型制約 →</a></p>
 

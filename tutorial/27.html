@@ -95,7 +95,7 @@ main pre code{padding:0}
     
     <h1 class="title">27　Option</h1>
     <p><strong>English</strong> · <a href="27.ja.html">日本語</a></p>
-<p><code>Option{T}</code> represents a present value with <code>Some</code> and an absent one with <code>None</code>. <code>get</code> returns <code>None</code> when the index is outside the collection.</p>
+<p><code>Option{T}</code> represents a present value with <code>Some</code> and an absent one with <code>None</code>. <code>get</code> returns <code>None</code> when the index is outside the collection. Use <code>get</code> when an item may legitimately be missing, such as the second result of a search.</p>
 <div class="example-wrap"><pre class="language-bija"><code><span class="keyword">let</span> a <span class="type">List</span>{<span class="type">Int</span>} = [<span class="constant">7</span>]
 <span class="keyword">match</span> a.<span class="function">get</span>(<span class="constant">1</span>):
 	<span class="constant">Some</span>(n):

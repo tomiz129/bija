@@ -95,15 +95,18 @@ main pre code{padding:0}
     
     <h1 class="title">31　Type aliases</h1>
     <p><strong>English</strong> · <a href="31.ja.html">日本語</a></p>
-<p><code>alias</code> gives an existing type another name. The alias supports the same operations as the original type.</p>
-<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">alias</span> <span class="type">Pair</span> = (<span class="type">Int</span>, <span class="type">Int</span>)
+<p>When several functions use <code>(Int, Int)</code> for lower and upper limits, <code>alias</code> gives the pair a name that explains its role.</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">alias</span> <span class="type">Bounds</span> = (<span class="type">Int</span>, <span class="type">Int</span>)
+
+<span class="keyword">fn</span> <span class="function">contains</span>(bounds <span class="type">Bounds</span><span class="mark">#</span>, n <span class="type">Int</span>) <span class="type">Bool</span>:
+	<span class="keyword">let</span> (low, high) = bounds<span class="mark">#</span>
+	<span class="keyword">return</span> low &lt;= n <span class="keyword">and</span> n &lt;= high
+.
 
 <span class="keyword">fn</span> <span class="function">main</span>():
-	<span class="keyword">let</span> p <span class="type">Pair</span> = (<span class="constant">2</span>, <span class="constant">3</span>)
-	<span class="keyword">let</span> (x, y) = p<span class="mark">#</span>
-	<span class="function">print</span>(x + y)
-.</code></pre></div><div class="example-wrap"><pre class="language-output"><code>5</code></pre></div>
-<p><code>Pair</code> is the same type as <code>(Int, Int)</code>, so it can be unpacked like any other tuple.</p>
+	<span class="function">print</span>(<span class="function">contains</span>((<span class="constant">2</span>, <span class="constant">5</span>), <span class="constant">3</span>))
+.</code></pre></div><div class="example-wrap"><pre class="language-output"><code>true</code></pre></div>
+<p><code>Bounds</code> and <code>(Int, Int)</code> are the same type. You can pass a tuple directly. If you need the compiler to distinguish bounds from coordinates, use a <code>struct</code>.</p>
 <hr />
 <p><a href="30.html">← defer</a> <a href="README.html">Contents</a> <a href="32.html">Generics and constraints →</a></p>
 

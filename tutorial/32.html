@@ -95,7 +95,7 @@ main pre code{padding:0}
     
     <h1 class="title">32　Generics and constraints</h1>
     <p><strong>English</strong> · <a href="32.ja.html">日本語</a></p>
-<p>A type parameter <code>T</code> stands for a type. The constraint <code>T Integer</code> limits it to integer types.</p>
+<p>A type parameter <code>T</code> stands for a type. The constraint <code>T Integer</code> limits it to integer types. This lets you share one comparison function across integer widths.</p>
 <div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">larger</span>{<span class="type">T</span> <span class="type">Integer</span>}(a <span class="type">T</span>, b <span class="type">T</span>) <span class="type">T</span>:
 	<span class="keyword">if</span> a &gt; b:
 		<span class="keyword">return</span> a
@@ -105,10 +105,10 @@ main pre code{padding:0}
 
 <span class="keyword">fn</span> <span class="function">main</span>():
 	<span class="function">print</span>(<span class="function">larger</span>(<span class="constant">3</span>, <span class="constant">5</span>))
-	<span class="function">print</span>(<span class="function">larger</span>{<span class="type">Int</span>}(<span class="constant">5</span>, <span class="constant">3</span>))
+	<span class="function">print</span>(<span class="function">larger</span>{<span class="type">U8</span>}(<span class="constant">5</span>, <span class="constant">3</span>))
 .</code></pre></div><div class="example-wrap"><pre class="language-output"><code>5
 5</code></pre></div>
-<p>The first call infers <code>T</code> from the arguments. The second specifies <code>Int</code> explicitly.</p>
+<p>The first call infers <code>T</code> from the arguments. The second chooses <code>U8</code> for both arguments and the result.</p>
 <hr />
 <p><a href="31.html">← Type aliases</a> <a href="README.html">Contents</a> <a href="33.html">Pipelines →</a></p>
 

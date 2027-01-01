@@ -95,7 +95,7 @@ main pre code{padding:0}
     
     <h1 class="title">19　Maps</h1>
     <p><strong>English</strong> · <a href="19.ja.html">日本語</a></p>
-<p>A <code>Map{K, V}</code> associates keys of type <code>K</code> with values of type <code>V</code>. Assignment updates an existing entry.</p>
+<p>A <code>Map{K, V}</code> associates keys of type <code>K</code> with values of type <code>V</code>. Assignment updates an existing entry. For example, a map can store a count for each ID. Use <code>add</code> to register a new ID without overwriting an existing count.</p>
 <div class="example-wrap"><pre class="language-bija"><code><span class="keyword">var</span> m <span class="type">Map</span>{<span class="type">Int</span>, <span class="type">Int</span>} = [<span class="constant">1</span> = <span class="constant">10</span>]
 m[<span class="constant">1</span>] = <span class="constant">11</span>
 <span class="keyword">let</span> added = m<span class="mark">!</span>.<span class="function">add</span>(<span class="constant">1</span>, <span class="constant">20</span>)

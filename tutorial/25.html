@@ -95,20 +95,20 @@ main pre code{padding:0}
     
     <h1 class="title">25　Borrow lifetimes</h1>
     <p><strong>English</strong> · <a href="25.ja.html">日本語</a></p>
-<p>The return type <code>String&amp;</code> refers to existing text. Here the compiler infers that the result borrows from <code>s</code>.</p>
-<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">view</span>(s <span class="type">String</span>) <span class="type">String</span><span class="mark">&amp;</span>:
-	<span class="keyword">return</span> s
+<p>To display a label without surrounding spaces, borrow the part you need. <code>String&amp;</code> lets <code>label</code> return a view into <code>s</code> without copying the text.</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">label</span>(s <span class="type">String</span>) <span class="type">String</span><span class="mark">&amp;</span>:
+	<span class="keyword">return</span> s.<span class="function">trim</span>()
 .
 
 <span class="keyword">fn</span> <span class="function">main</span>():
-	<span class="keyword">var</span> text = <span class="string">"A"</span>
-	<span class="keyword">let</span> part = <span class="function">view</span>(text)
+	<span class="keyword">var</span> text <span class="type">String</span> = <span class="string">"  Bija  "</span>
+	<span class="keyword">let</span> part = <span class="function">label</span>(text)
 	<span class="function">print</span>(part)
-	text = <span class="string">"B"</span>
+	text = <span class="type">String</span>(<span class="string">"next"</span>)
 	<span class="function">print</span>(text)
-.</code></pre></div><div class="example-wrap"><pre class="language-output"><code>A
-B</code></pre></div>
-<p>The last use of <code>part</code> is <code>print(part)</code>. After it, <code>text</code> can change. Swapping those two lines would modify a value still borrowed.</p>
+.</code></pre></div><div class="example-wrap"><pre class="language-output"><code>Bija
+next</code></pre></div>
+<p>The borrow ends at the last use of <code>part</code>. Move the assignment above <code>print(part)</code> and the compiler rejects it. To keep the label after replacing <code>text</code>, make an owned copy with <code>let part = String(label(text))</code>.</p>
 <hr />
 <p><a href="24.html">← Ownership transfer</a> <a href="README.html">Contents</a> <a href="26.html">Enums →</a></p>
 

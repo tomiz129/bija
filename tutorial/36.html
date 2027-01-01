@@ -95,7 +95,7 @@ main pre code{padding:0}
     
     <h1 class="title">36　Execution profiles</h1>
     <p><strong>English</strong> · <a href="36.ja.html">日本語</a></p>
-<p>The default <code>Application</code> profile forbids direct hardware access. The compiler rejects this example before execution.</p>
+<p>The default <code>Application</code> profile forbids direct hardware access. The compiler rejects this example before execution. Use it for ordinary programs. A device driver that reads a hardware register needs <code>System</code>.</p>
 <div class="example-wrap"><pre class="language-bija"><code><span class="keyword">unsafe</span>(mmio, <span class="string">"read UART status"</span>):
 	<span class="keyword">let</span> state = <span class="function">mmio_read_u32</span>(<span class="constant">150994968</span>)
 	<span class="function">print</span>(state)

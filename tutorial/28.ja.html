@@ -95,7 +95,7 @@ main pre code{padding:0}
     
     <h1 class="title">28　Result</h1>
     <p><a href="28.html">English</a> · <strong>日本語</strong></p>
-<p><code>Result{T, E}</code> は成功時の値 <code>Ok(T)</code> または失敗の理由 <code>Err(E)</code> を返す型です。</p>
+<p><code>Result{T, E}</code> は成功時の値 <code>Ok(T)</code> または失敗の理由 <code>Err(E)</code> を返す型です。値があるかどうかだけを伝えるなら <code>Option</code>、処理に失敗した理由も伝えるなら <code>Result</code> を使います。</p>
 <div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">half</span>(n <span class="type">Int</span>) <span class="type">Result</span>{<span class="type">Int</span>, <span class="type">String</span>}:
 	<span class="keyword">if</span> n % <span class="constant">2</span> != <span class="constant">0</span>:
 		<span class="keyword">return</span> <span class="constant">Err</span>(<span class="string">"odd"</span>)

@@ -95,15 +95,31 @@ main pre code{padding:0}
     
     <h1 class="title">30　defer</h1>
     <p><strong>English</strong> · <a href="30.ja.html">日本語</a></p>
-<p><code>defer</code> schedules an operation for the end of the current block.</p>
-<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">main</span>():
-	<span class="keyword">defer</span> <span class="function">print</span>(<span class="constant">1</span>)
-	<span class="keyword">defer</span> <span class="function">print</span>(<span class="constant">2</span>)
-	<span class="function">print</span>(<span class="constant">3</span>)
-.</code></pre></div><div class="example-wrap"><pre class="language-output"><code>3
-2
-1</code></pre></div>
-<p>The ordinary call prints <code>3</code> first. Deferred operations run in reverse registration order.</p>
+<p>When a function has several ways to exit, use <code>defer</code> to put shared cleanup in one place. Here we schedule the closing log entry right next to the opening one.</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">read</span>(text <span class="type">String</span>) <span class="type">Result</span>{<span class="type">Int</span>, <span class="type">String</span>}:
+	<span class="function">print</span>(<span class="string">"begin </span><span class="mark">${text}</span><span class="string">"</span>)
+	<span class="keyword">defer</span> <span class="function">print</span>(<span class="string">"end </span><span class="mark">${text}</span><span class="string">"</span>)
+	<span class="keyword">let</span> n = <span class="keyword">try</span> <span class="function">parse_int</span>(text)
+	<span class="keyword">return</span> <span class="constant">Ok</span>(n)
+.
+
+<span class="keyword">fn</span> <span class="function">main</span>():
+	<span class="keyword">for</span> text <span class="keyword">in</span> [<span class="string">"5"</span>, <span class="string">"x"</span>]:
+		<span class="keyword">match</span> <span class="function">read</span>(text):
+			<span class="constant">Ok</span>(n):
+				<span class="function">print</span>(n)
+			<span class="constant">Err</span>(reason):
+				<span class="function">print</span>(<span class="string">"error"</span>)
+		.
+	.
+.</code></pre></div><div class="example-wrap"><pre class="language-output"><code>begin 5
+end 5
+5
+begin x
+end x
+error</code></pre></div>
+<p><code>read("5")</code> returns normally. In <code>read("x")</code>, <code>try</code> returns the error early. Both calls print <code>end</code> before the caller prints the result. A plain <code>print</code> after <code>try</code> would miss the failed attempt.</p>
+<p><code>defer</code> runs when its enclosing block ends. In a loop body that means once per iteration that reaches it. Multiple calls in the same block run in reverse order, like releasing two locks in the opposite order from acquiring them.</p>
 <hr />
 <p><a href="29.html">← try</a> <a href="README.html">Contents</a> <a href="31.html">Type aliases →</a></p>
 

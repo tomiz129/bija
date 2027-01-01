@@ -95,18 +95,23 @@ main pre code{padding:0}
     
     <h1 class="title">24　Ownership transfer</h1>
     <p><strong>English</strong> · <a href="24.ja.html">日本語</a></p>
-<p>A plain <code>String</code> parameter borrows the text for reading. A <code>String#</code> parameter takes ownership.</p>
-<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">take</span>(s <span class="type">String</span><span class="mark">#</span>) <span class="type">Int</span>:
-	<span class="keyword">return</span> s.<span class="function">length</span>()
+<p>To display text, <code>print</code> only needs to read it. To keep the text in a <code>Message</code> after <code>make_message</code> returns, the message needs to own it.</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">struct</span> <span class="type">Message</span>:
+	text <span class="type">String</span>
+.
+
+<span class="keyword">fn</span> <span class="function">make_message</span>(text <span class="type">String</span><span class="mark">#</span>) <span class="type">Message</span>:
+	<span class="keyword">return</span> <span class="type">Message</span>(text = text<span class="mark">#</span>)
 .
 
 <span class="keyword">fn</span> <span class="function">main</span>():
 	<span class="keyword">let</span> text <span class="type">String</span> = <span class="string">"Bija"</span>
 	<span class="function">print</span>(text)
-	<span class="function">print</span>(<span class="function">take</span>(text<span class="mark">#</span>))
+	<span class="keyword">let</span> message = <span class="function">make_message</span>(text<span class="mark">#</span>)
+	<span class="function">print</span>(message.text)
 .</code></pre></div><div class="example-wrap"><pre class="language-output"><code>Bija
-4</code></pre></div>
-<p>A literal alone infers <code>String&amp;</code>. The explicit <code>String</code> creates an owned value. The first <code>print</code> leaves <code>text</code> available. Adding <code>print(text)</code> after <code>take(text#)</code> would use a moved value.</p>
+Bija</code></pre></div>
+<p>The explicit <code>String</code> creates an owned value. <code>String#</code> tells you the function takes ownership. <code>make_message(text#)</code> moves the text into the function. <code>Message(text = text#)</code> moves it into the field. Try adding <code>print(text)</code> after the call. The compiler rejects it because the value now belongs to <code>message</code>.</p>
 <hr />
 <p><a href="23.html">← Reading and mutation</a> <a href="README.html">Contents</a> <a href="25.html">Borrow lifetimes →</a></p>
 

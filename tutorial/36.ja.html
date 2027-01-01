@@ -95,7 +95,7 @@ main pre code{padding:0}
     
     <h1 class="title">36　実行プロファイル</h1>
     <p><a href="36.html">English</a> · <strong>日本語</strong></p>
-<p>通常の <code>Application</code> ではハードウェアへの直接アクセスは禁止です。次の例はコンパイル時に拒否されます。</p>
+<p>通常の <code>Application</code> ではハードウェアへの直接アクセスは禁止です。次の例はコンパイル時に拒否されます。デバイスドライバーでハードウェアのレジスターを直接読み取るときは <code>System</code> が必要です。</p>
 <div class="example-wrap"><pre class="language-bija"><code><span class="keyword">unsafe</span>(mmio, <span class="string">"read UART status"</span>):
 	<span class="keyword">let</span> state = <span class="function">mmio_read_u32</span>(<span class="constant">150994968</span>)
 	<span class="function">print</span>(state)

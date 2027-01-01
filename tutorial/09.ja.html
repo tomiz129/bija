@@ -95,7 +95,7 @@ main pre code{padding:0}
     
     <h1 class="title">09　when</h1>
     <p><a href="09.html">English</a> · <strong>日本語</strong></p>
-<p>複数の条件から1つを選ぶときは <code>when</code> を使います。上から順に調べ、最初に成立した分岐を実行します。</p>
+<p>複数の条件から1つを選ぶときは <code>when</code> を使います。上から順に調べ、最初に成立した分岐を実行します。条件が重なるときは順番が重要です。例えば <code>n &lt; 0</code> と <code>n &lt; 10</code> で負の数を区別したいなら、<code>n &lt; 0</code> を先に書きます。</p>
 <div class="example-wrap"><pre class="language-bija"><code><span class="keyword">let</span> n = <span class="constant">2</span>
 <span class="keyword">let</span> sign <span class="type">String</span>
 <span class="keyword">when</span>:

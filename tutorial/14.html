@@ -95,7 +95,7 @@ main pre code{padding:0}
     
     <h1 class="title">14　String length</h1>
     <p><strong>English</strong> · <a href="14.ja.html">日本語</a></p>
-<p><code>length()</code> counts grapheme clusters. Here two emoji joined by a zero-width joiner form one cluster.</p>
+<p><code>length()</code> counts grapheme clusters. Here two emoji joined by a zero-width joiner form one cluster. Use <code>length()</code> for a character limit on a display name and <code>byte_count()</code> for a size limit on a UTF-8 message.</p>
 <div class="example-wrap"><pre class="language-bija"><code><span class="keyword">let</span> text = <span class="string">"👨‍👦"</span>
 <span class="function">print</span>(text.<span class="function">length</span>())
 <span class="function">print</span>(text.<span class="function">char_count</span>())

@@ -95,12 +95,18 @@ main pre code{padding:0}
     
     <h1 class="title">18　Tuples</h1>
     <p><strong>English</strong> · <a href="18.ja.html">日本語</a></p>
-<p>A tuple groups values by position. Bind each component by placing the names in the same order on the left.</p>
-<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">let</span> (a, b) = (<span class="constant">7</span>, <span class="constant">3</span>)
-<span class="function">print</span>(a / b)
-<span class="function">print</span>(a % b)</code></pre></div><div class="example-wrap"><pre class="language-output"><code>2
+<p>Use a tuple to return related values together. Here one call returns both the quotient and the remainder.</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">divide</span>(a <span class="type">Int</span>, b <span class="type">Int</span>) (<span class="type">Int</span>, <span class="type">Int</span>):
+	<span class="keyword">return</span> (a / b, a % b)
+.
+
+<span class="keyword">fn</span> <span class="function">main</span>():
+	<span class="keyword">let</span> (quotient, remainder) = <span class="function">divide</span>(<span class="constant">7</span>, <span class="constant">3</span>)
+	<span class="function">print</span>(quotient)
+	<span class="function">print</span>(remainder)
+.</code></pre></div><div class="example-wrap"><pre class="language-output"><code>2
 1</code></pre></div>
-<p>A function returning two integers can declare its return type as <code>(Int, Int)</code>.</p>
+<p>The return type <code>(Int, Int)</code> specifies two integers. The names on the left follow the order of the values in <code>return</code>.</p>
 <hr />
 <p><a href="17.html">← Slices</a> <a href="README.html">Contents</a> <a href="19.html">Maps →</a></p>
 
