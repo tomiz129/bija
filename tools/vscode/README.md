@@ -15,6 +15,12 @@ If Bija is outside PATH, set `bija.compilerPath` to the absolute path of the Rus
 }
 ```
 
+## Reading code
+
+In a trusted workspace the Rust build of `bija blocks -` pairs headers with periods in the unsaved buffer. The extension uses these pairs for folding and shows the opening text beside an uncommented closing period six or more lines below its header. A `when` or `match` gets one pair. Add a comment when the context is important in a plain diff.
+
+On save, `bija hints file.bija` checks the file and its imports. With editor inlay hints enabled, open `examples/borrow.bija` to see `Score! from game.home` beside `current`. This identifies the target of later assignments. The extension skips inferred types inside generic specializations, suppresses semantic hints during editing or on failure and never runs the source. Output rows have a line, column and label separated by tabs. Positions count Unicode scalars from one. Column zero places the label at line end.
+
 ## Vim
 
 Start Vim 9.1 in the repository root.

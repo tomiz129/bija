@@ -48,7 +48,7 @@
           "type": "string",
           "default": "bija",
           "scope": "machine",
-          "description": "Path to the Bija executable used to format Bija source."
+          "description": "Path to the Bija executable for formatting, block ranges and type hints."
         }
       }
     },
