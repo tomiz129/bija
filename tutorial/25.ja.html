@@ -109,6 +109,7 @@ main pre code{padding:0}
 .</code></pre></div><div class="example-wrap"><pre class="language-output"><code>Bija
 next</code></pre></div>
 <p><code>part</code> を最後に使う <code>print(part)</code> で借用が終わります。<code>text</code> への再代入をその前に移すとエラーです。元の文字列を差し替えた後も使いたいなら、<code>let part = String(label(text))</code> で所有するコピーを作ります。</p>
+<p>可変借用の戻り値 <code>current</code> が <code>game.home</code> を指す場合、<code>current.points += 2</code> はホーム側の得点を変更します。その間も <code>game.away</code> は更新できます。<code>game</code> 全体を使うのは <code>current</code> の最後の使用後です。</p>
 <hr />
 <p><a href="24.ja.html">← 所有権の移動</a> <a href="README.ja.html">目次</a> <a href="26.ja.html">列挙型 →</a></p>
 

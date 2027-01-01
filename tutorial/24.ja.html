@@ -112,6 +112,7 @@ main pre code{padding:0}
 .</code></pre></div><div class="example-wrap"><pre class="language-output"><code>Bija
 Bija</code></pre></div>
 <p><code>String</code> を明記して所有値を作ります。仮引数の <code>String#</code> は所有権を受け取る印です。<code>make_message(text#)</code> で関数に渡し、<code>Message(text = text#)</code> でフィールドに移します。呼び出しの後に <code>print(text)</code> を加えると、すでに <code>message</code> に移した値なのでエラーになります。</p>
+<p>一時値はそのまま渡せます。先に名前を付けた場合は、その名前が使えなくなる位置を示すため、最後の使用でも移動時に <code>#</code> を付けます。</p>
 <hr />
 <p><a href="23.ja.html">← 読み取りと変更</a> <a href="README.ja.html">目次</a> <a href="25.ja.html">借用の寿命 →</a></p>
 

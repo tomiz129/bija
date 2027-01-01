@@ -109,6 +109,7 @@ main pre code{padding:0}
 .</code></pre></div><div class="example-wrap"><pre class="language-output"><code>Bija
 next</code></pre></div>
 <p>The borrow ends at the last use of <code>part</code>. Move the assignment above <code>print(part)</code> and the compiler rejects it. To keep the label after replacing <code>text</code>, make an owned copy with <code>let part = String(label(text))</code>.</p>
+<p>A mutable return can point to one field. If <code>current</code> refers to <code>game.home</code>, then <code>current.points += 2</code> changes the home score. You can still update <code>game.away</code>. Wait until the last use of <code>current</code> before accessing the whole game.</p>
 <hr />
 <p><a href="24.html">← Ownership transfer</a> <a href="README.html">Contents</a> <a href="26.html">Enums →</a></p>
 

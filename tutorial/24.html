@@ -112,6 +112,7 @@ main pre code{padding:0}
 .</code></pre></div><div class="example-wrap"><pre class="language-output"><code>Bija
 Bija</code></pre></div>
 <p>The explicit <code>String</code> creates an owned value. <code>String#</code> tells you the function takes ownership. <code>make_message(text#)</code> moves the text into the function. <code>Message(text = text#)</code> moves it into the field. Try adding <code>print(text)</code> after the call. The compiler rejects it because the value now belongs to <code>message</code>.</p>
+<p>A temporary can move directly. If you name it first, the compiler asks for <code>#</code> at the transfer so the point where you lose access stays visible.</p>
 <hr />
 <p><a href="23.html">← Reading and mutation</a> <a href="README.html">Contents</a> <a href="25.html">Borrow lifetimes →</a></p>
 
