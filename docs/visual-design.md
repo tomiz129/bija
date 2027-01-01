@@ -4,6 +4,10 @@
 
 A reader should be able to follow a program from top to bottom and spot consequential operations. Count the rules the reader has to recall as well as characters on screen. These criteria guide proposals. The [specification](specification.md) defines the implemented language.
 
+## Making trade-offs
+
+When these tests conflict, prevent a silent change of meaning first, keep access visible locally next, then minimize notation. A stable name avoids reconstructing the history of its types. A write through an alias already has an assignment operator. The editor can show the target beside the alias. For I/O, allocation and termination, see [the effect boundary](specification.md#ownership).
+
 ## Seven questions
 
 | Principle | Test |
