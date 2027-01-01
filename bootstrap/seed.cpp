@@ -1,6 +1,6 @@
 #include "runtime.hpp"
 struct Program {
-template<class P> static auto named_ch(P p) { static_assert(P::template valid<"","s","i">()); return f_ch(p.template first<"s">(), p.template take<"i">()); } static auto f_ch(const String& v_s, const Int& v_i) -> String { CallDepth bija_depth;
+static auto named_ch(auto p) { static_assert(decltype(p)::template valid<"","s","i">()); return f_ch(p.template first<"s">(), p.template take<"i">()); } static auto f_ch(const String& v_s, const Int& v_i) -> String { CallDepth bija_depth;
 { auto matched = char_at(v_s, v_i);
 if (matched.is_Some()) { auto own_c = matched.get_Some(); const auto& v_c = own_c;
 return (String("") + text(v_c) + String(""));
@@ -8,7 +8,7 @@ return (String("") + text(v_c) + String(""));
 return (String(""));
 } else { trap("incomplete match"); } }
 }
-template<class P> static auto named_has(P p) { static_assert(P::template valid<"","chars","c">()); return f_has(p.template first<"chars">(), p.template take<"c">()); } static auto f_has(const String& v_chars, const String& v_c) -> bool { CallDepth bija_depth;
+static auto named_has(auto p) { static_assert(decltype(p)::template valid<"","chars","c">()); return f_has(p.template first<"chars">(), p.template take<"c">()); } static auto f_has(const String& v_chars, const String& v_c) -> bool { CallDepth bija_depth;
 auto own_i = Int{0}; auto& v_i = own_i;
 while ((v_i < char_count(v_chars))) {
 if ((f_ch(v_chars,v_i) == v_c)) {
@@ -18,13 +18,13 @@ v_i += Int{1};
 }
 return false;
 }
-template<class P> static auto named_digit(P p) { static_assert(P::template valid<"","c">()); return f_digit(p.template first<"c">()); } static auto f_digit(const String& v_c) -> bool { CallDepth bija_depth;
+static auto named_digit(auto p) { static_assert(decltype(p)::template valid<"","c">()); return f_digit(p.template first<"c">()); } static auto f_digit(const String& v_c) -> bool { CallDepth bija_depth;
 return f_has((String("0123456789")),v_c);
 }
-template<class P> static auto named_letter(P p) { static_assert(P::template valid<"","c">()); return f_letter(p.template first<"c">()); } static auto f_letter(const String& v_c) -> bool { CallDepth bija_depth;
+static auto named_letter(auto p) { static_assert(decltype(p)::template valid<"","c">()); return f_letter(p.template first<"c">()); } static auto f_letter(const String& v_c) -> bool { CallDepth bija_depth;
 return f_has((String("_abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")),v_c);
 }
-template<class P> static auto named_identifier(P p) { static_assert(P::template valid<"","word">()); return f_identifier(p.template first<"word">()); } static auto f_identifier(const String& v_word) -> bool { CallDepth bija_depth;
+static auto named_identifier(auto p) { static_assert(decltype(p)::template valid<"","word">()); return f_identifier(p.template first<"word">()); } static auto f_identifier(const String& v_word) -> bool { CallDepth bija_depth;
 if (((v_word == (String("default"))) || bija_not(f_letter(f_ch(v_word,Int{0}))))) {
 return false;
 }
@@ -38,7 +38,7 @@ v_i += Int{1};
 }
 return true;
 }
-template<class P> static auto named_emit_marker(P p) { static_assert(P::template valid<"","words","mark">()); return f_emit_marker(p.template first<"words">(), p.template take<"mark">()); } static auto f_emit_marker(Mutable<Vec<String>> p_words, const String& v_mark) -> bool { CallDepth bija_depth; auto& v_words = p_words.ref;
+static auto named_emit_marker(auto p) { static_assert(decltype(p)::template valid<"","words","mark">()); return f_emit_marker(p.template first<"words">(), p.template take<"mark">()); } static auto f_emit_marker(Mutable<Vec<String>> p_words, const String& v_mark) -> bool { CallDepth bija_depth; auto& v_words = p_words.ref;
 auto own_end = bija_length(v_words); auto& v_end = own_end;
 if ((v_end == Int{0})) {
 return false;
@@ -75,7 +75,7 @@ v_end -= Int{1};
 v_words.update(v_start, text(v_mark));
 return true;
 }
-template<class P> static auto named_read_suffix(P p) { static_assert(P::template valid<"","s","start","signature">()); return f_read_suffix(p.template first<"s">(), p.template take<"start">(), p.template take<"signature">()); } static auto f_read_suffix(const String& v_s, const Int& v_start, const bool& v_signature) -> bool { CallDepth bija_depth;
+static auto named_read_suffix(auto p) { static_assert(decltype(p)::template valid<"","s","start","signature">()); return f_read_suffix(p.template first<"s">(), p.template take<"start">(), p.template take<"signature">()); } static auto f_read_suffix(const String& v_s, const Int& v_start, const bool& v_signature) -> bool { CallDepth bija_depth;
 auto own_i = v_start; auto& v_i = own_i;
 while (((f_ch(v_s,v_i) == (String(" "))) || (f_ch(v_s,v_i) == (String("\t"))))) {
 v_i += Int{1};
@@ -83,7 +83,7 @@ v_i += Int{1};
 auto own_next = f_ch(v_s,v_i); auto& v_next = read_binding(own_next);
 return (f_has((String(".:,)}")),v_next) || (v_signature && (((v_next == (String(""))) || (v_next == (String("f")))) || (v_next == (String("/"))))));
 }
-template<class P> static auto named_lex(P p) { static_assert(P::template valid<"","s","start">()); return f_lex(p.template first<"s">(), p.template take<"start">()); } static auto f_lex(const String& v_s, const Int& v_start) -> Vec<String> { CallDepth bija_depth;
+static auto named_lex(auto p) { static_assert(decltype(p)::template valid<"","s","start">()); return f_lex(p.template first<"s">(), p.template take<"start">()); } static auto f_lex(const String& v_s, const Int& v_start) -> Vec<String> { CallDepth bija_depth;
 Vec<String> own_words = {}; auto& v_words = own_words;
 auto own_i = v_start; auto& v_i = own_i;
 while ((v_i < char_count(v_s))) {
@@ -148,7 +148,7 @@ v_words.push(std::move(own_word));
 }
 return std::move(own_words);
 }
-template<class P> static auto named_interpolation(P p) { static_assert(P::template valid<"","word","i">()); return f_interpolation(p.template first<"word">(), p.template take<"i">()); } static auto f_interpolation(const String& v_word, Mutable<Int> p_i) -> String { CallDepth bija_depth; auto& v_i = p_i.ref;
+static auto named_interpolation(auto p) { static_assert(decltype(p)::template valid<"","word","i">()); return f_interpolation(p.template first<"word">(), p.template take<"i">()); } static auto f_interpolation(const String& v_word, Mutable<Int> p_i) -> String { CallDepth bija_depth; auto& v_i = p_i.ref;
 String own_name = (String("")); auto& v_name = own_name;
 while (((v_i < char_count(v_word)) && (f_ch(v_word,v_i) != (String("}"))))) {
 auto own_part = f_ch(v_word,v_i); auto& v_part = read_binding(own_part);
@@ -157,7 +157,7 @@ v_i += Int{1};
 }
 return std::move(own_name);
 }
-template<class P> static auto named_invalid_condition(P p) { static_assert(P::template valid<"","t">()); return f_invalid_condition(p.template first<"t">()); } static auto f_invalid_condition(const Vec<String>& v_t) -> bool { CallDepth bija_depth;
+static auto named_invalid_condition(auto p) { static_assert(decltype(p)::template valid<"","t">()); return f_invalid_condition(p.template first<"t">()); } static auto f_invalid_condition(const Vec<String>& v_t) -> bool { CallDepth bija_depth;
 auto own_mutation = v_t.contains((String("!"))); auto& v_mutation = own_mutation;
 auto own_logical = (v_t.contains((String("and"))) || v_t.contains((String("or")))); auto& v_logical = own_logical;
 for (const auto v_word : snapshot(v_t)) {
@@ -183,7 +183,7 @@ v_i += Int{1};
 }
 return (v_mutation && v_logical);
 }
-template<class P> static auto named_literal(P p) { static_assert(P::template valid<"","word">()); return f_literal(p.template first<"word">()); } static auto f_literal(const String& v_word) -> String { CallDepth bija_depth;
+static auto named_literal(auto p) { static_assert(decltype(p)::template valid<"","word">()); return f_literal(p.template first<"word">()); } static auto f_literal(const String& v_word) -> String { CallDepth bija_depth;
 String own_code = (String("(String(\"")); auto& v_code = own_code;
 auto own_i = Int{1}; auto& v_i = own_i;
 while ((v_i < (char_count(v_word) - Int{1}))) {
@@ -214,7 +214,7 @@ v_code = (String("") + text(v_code) + String("") + text(v_c) + String(""));
 }
 return (String("") + text(v_code) + String("\"))"));
 }
-template<class P> static auto named_comma(P p) { static_assert(P::template valid<"","t","a","b">()); return f_comma(p.template first<"t">(), p.template take<"a">(), p.template take<"b">()); } static auto f_comma(const Vec<String>& v_t, const Int& v_a, const Int& v_b) -> Int { CallDepth bija_depth;
+static auto named_comma(auto p) { static_assert(decltype(p)::template valid<"","t","a","b">()); return f_comma(p.template first<"t">(), p.template take<"a">(), p.template take<"b">()); } static auto f_comma(const Vec<String>& v_t, const Int& v_a, const Int& v_b) -> Int { CallDepth bija_depth;
 auto own_depth = Int{0}; auto& v_depth = own_depth;
 auto own_i = v_a; auto& v_i = own_i;
 while ((v_i < v_b)) {
@@ -231,7 +231,7 @@ v_i += Int{1};
 }
 return v_b;
 }
-template<class P> static auto named_ty(P p) { static_assert(P::template valid<"","t","a","b">()); return f_ty(p.template first<"t">(), p.template take<"a">(), p.template take<"b">()); } static auto f_ty(const Vec<String>& v_t, const Int& v_a, const Int& v_b) -> String { CallDepth bija_depth;
+static auto named_ty(auto p) { static_assert(decltype(p)::template valid<"","t","a","b">()); return f_ty(p.template first<"t">(), p.template take<"a">(), p.template take<"b">()); } static auto f_ty(const Vec<String>& v_t, const Int& v_a, const Int& v_b) -> String { CallDepth bija_depth;
 if (((((v_b == (v_a + Int{3})) && (v_t.at((v_a + Int{1})) == (String(".")))) && f_identifier(v_t.at(v_a))) && f_identifier(v_t.at((v_a + Int{2}))))) {
 String own_module = text(v_t.at(v_a)); auto& v_module = read_binding(own_module);
 String own_name = text(v_t.at((v_a + Int{2}))); auto& v_name = read_binding(own_name);
@@ -329,7 +329,7 @@ return (String("T_") + text(v_name) + String("<") + text(v_inner) + String(">"))
 }
 return (String("INVALID_TYPE"));
 }
-template<class P> static auto named_precedence(P p) { static_assert(P::template valid<"","op">()); return f_precedence(p.template first<"op">()); } static auto f_precedence(const String& v_op) -> Int { CallDepth bija_depth;
+static auto named_precedence(auto p) { static_assert(decltype(p)::template valid<"","op">()); return f_precedence(p.template first<"op">()); } static auto f_precedence(const String& v_op) -> Int { CallDepth bija_depth;
 if ((v_op == (String("or")))) {
 return Int{1};
 }
@@ -365,7 +365,7 @@ return Int{11};
 }
 return Int{0};
 }
-template<class P> static auto named_argument(P p) { static_assert(P::template valid<"","t","a","b">()); return f_argument(p.template first<"t">(), p.template take<"a">(), p.template take<"b">()); } static auto f_argument(const Vec<String>& v_t, const Int& v_a, const Int& v_b) -> String { CallDepth bija_depth;
+static auto named_argument(auto p) { static_assert(decltype(p)::template valid<"","t","a","b">()); return f_argument(p.template first<"t">(), p.template take<"a">(), p.template take<"b">()); } static auto f_argument(const Vec<String>& v_t, const Int& v_a, const Int& v_b) -> String { CallDepth bija_depth;
 if ((((v_b > (v_a + Int{2})) && (v_t.at((v_a + Int{1})) == (String("=")))) && f_identifier(v_t.at(v_a)))) {
 String own_name = text(v_t.at(v_a)); auto& v_name = read_binding(own_name);
 auto own_value = f_expr(v_t,(v_a + Int{2}),v_b); auto& v_value = read_binding(own_value);
@@ -373,7 +373,7 @@ return (String(".v_") + text(v_name) + String(" = ") + text(v_value) + String(""
 }
 return f_expr(v_t,v_a,v_b);
 }
-template<class P> static auto named_arguments(P p) { static_assert(P::template valid<"","t","a","b">()); return f_arguments(p.template first<"t">(), p.template take<"a">(), p.template take<"b">()); } static auto f_arguments(const Vec<String>& v_t, const Int& v_a, const Int& v_b) -> String { CallDepth bija_depth;
+static auto named_arguments(auto p) { static_assert(decltype(p)::template valid<"","t","a","b">()); return f_arguments(p.template first<"t">(), p.template take<"a">(), p.template take<"b">()); } static auto f_arguments(const Vec<String>& v_t, const Int& v_a, const Int& v_b) -> String { CallDepth bija_depth;
 auto own_i = v_a; auto& v_i = own_i;
 while (((v_i + Int{1}) < v_b)) {
 if (((v_t.at(v_i) == (String("!"))) && f_identifier(v_t.at((v_i + Int{1}))))) {
@@ -400,7 +400,7 @@ v_start = (v_stop + Int{1});
 }
 return std::move(own_out);
 }
-template<class P> static auto named_named_fields(P p) { static_assert(P::template valid<"","t","a","b">()); return f_named_fields(p.template first<"t">(), p.template take<"a">(), p.template take<"b">()); } static auto f_named_fields(const Vec<String>& v_t, const Int& v_a, const Int& v_b) -> String { CallDepth bija_depth;
+static auto named_named_fields(auto p) { static_assert(decltype(p)::template valid<"","t","a","b">()); return f_named_fields(p.template first<"t">(), p.template take<"a">(), p.template take<"b">()); } static auto f_named_fields(const Vec<String>& v_t, const Int& v_a, const Int& v_b) -> String { CallDepth bija_depth;
 String own_output = (String("")); auto& v_output = own_output;
 auto own_i = v_a; auto& v_i = own_i;
 while ((v_i < v_b)) {
@@ -415,7 +415,7 @@ v_i = (v_stop + Int{1});
 }
 return std::move(own_output);
 }
-template<class P> static auto named_pipeline(P p) { static_assert(P::template valid<"","t","a","bar","b">()); return f_pipeline(p.template first<"t">(), p.template take<"a">(), p.template take<"bar">(), p.template take<"b">()); } static auto f_pipeline(const Vec<String>& v_t, const Int& v_a, const Int& v_bar, const Int& v_b) -> String { CallDepth bija_depth;
+static auto named_pipeline(auto p) { static_assert(decltype(p)::template valid<"","t","a","bar","b">()); return f_pipeline(p.template first<"t">(), p.template take<"a">(), p.template take<"bar">(), p.template take<"b">()); } static auto f_pipeline(const Vec<String>& v_t, const Int& v_a, const Int& v_bar, const Int& v_b) -> String { CallDepth bija_depth;
 if ((((v_bar + Int{2}) >= v_b) || bija_not(f_identifier(v_t.at((v_bar + Int{2})))))) {
 return (String("INVALID_PIPE"));
 }
@@ -434,7 +434,7 @@ return (String("named_") + text(v_name) + String("(Pack{std::tuple{field<\"\">("
 auto own_args = f_arguments(v_t,(v_bar + Int{4}),(v_b - Int{1})); auto& v_args = read_binding(own_args);
 return (String("f_") + text(v_name) + String("(") + text(v_input) + String(",") + text(v_args) + String(")"));
 }
-template<class P> static auto named_atom(P p) { static_assert(P::template valid<"","word">()); return f_atom(p.template first<"word">()); } static auto f_atom(const String& v_word) -> String { CallDepth bija_depth;
+static auto named_atom(auto p) { static_assert(decltype(p)::template valid<"","word">()); return f_atom(p.template first<"word">()); } static auto f_atom(const String& v_word) -> String { CallDepth bija_depth;
 if ((f_ch(v_word,Int{0}) == (String("\"")))) {
 return f_literal(v_word);
 }
@@ -466,7 +466,7 @@ v_start += Int{1};
 }
 return (String("Int{") + text(v_decimal) + String("}"));
 }
-template<class P> static auto named_expr(P p) { static_assert(P::template valid<"","t","a","b">()); return f_expr(p.template first<"t">(), p.template take<"a">(), p.template take<"b">()); } static auto f_expr(const Vec<String>& v_t, const Int& v_a, const Int& v_b) -> String { CallDepth bija_depth;
+static auto named_expr(auto p) { static_assert(decltype(p)::template valid<"","t","a","b">()); return f_expr(p.template first<"t">(), p.template take<"a">(), p.template take<"b">()); } static auto f_expr(const Vec<String>& v_t, const Int& v_a, const Int& v_b) -> String { CallDepth bija_depth;
 if ((v_a >= v_b)) {
 return (String("MISSING_EXPRESSION"));
 }
@@ -624,6 +624,10 @@ auto own_item = f_ty(v_t,(v_a + Int{2}),(v_open - Int{1})); auto& v_item = read_
 if (f_has((String("ABCDEFGHIJKLMNOPQRSTUVWXYZ")),f_ch(v_first,Int{0}))) {
 return (String("(T_") + text(v_first) + String("<") + text(v_item) + String("> { ") + text(v_args) + String(" })"));
 }
+if ((((v_open + Int{2}) < v_b) && (v_t.at((v_open + Int{2})) == (String("="))))) {
+auto own_fields = f_named_fields(v_t,(v_open + Int{1}),(v_b - Int{1})); auto& v_fields = read_binding(own_fields);
+return (String("named_") + text(v_first) + String("<") + text(v_item) + String(">(Pack{std::tuple{") + text(v_fields) + String("}})"));
+}
 return (String("f_") + text(v_first) + String("<") + text(v_item) + String(">(") + text(v_args) + String(")"));
 }
 if (((v_open == (v_a + Int{1})) && f_identifier(v_first))) {
@@ -677,6 +681,10 @@ return (String("INVALID_DROP"));
 if (((((v_first == (String("!"))) || (v_first == (String("#")))) && (v_open == (v_a + Int{4}))) && f_identifier(v_t.at((v_a + Int{1}))))) {
 String own_receiver = text(v_t.at((v_a + Int{1}))); auto& v_receiver = read_binding(own_receiver);
 if ((v_first == (String("#")))) {
+if ((((v_open + Int{2}) < v_b) && (v_t.at((v_open + Int{2})) == (String("="))))) {
+auto own_fields = f_named_fields(v_t,(v_open + Int{1}),(v_b - Int{1})); auto& v_fields = read_binding(own_fields);
+return (String("std::move(own_") + text(v_receiver) + String(").named_take_") + text(v_method) + String("(Pack{std::tuple{") + text(v_fields) + String("}})"));
+}
 return (String("std::move(own_") + text(v_receiver) + String(").take_") + text(v_method) + String("(") + text(v_args) + String(")"));
 }
 if ((((v_open + Int{2}) < v_b) && (v_t.at((v_open + Int{2})) == (String("="))))) {
@@ -721,7 +729,7 @@ return (String("") + text(v_recv) + String(".f_") + text(v_method) + String("(")
 }
 return (String("INVALID_CALL"));
 }
-template<class P> static auto named_type_prefix(P p) { static_assert(P::template valid<"","t","end">()); return f_type_prefix(p.template first<"t">(), p.template take<"end">()); } static auto f_type_prefix(const Vec<String>& v_t, const Int& v_end) -> String { CallDepth bija_depth;
+static auto named_type_prefix(auto p) { static_assert(decltype(p)::template valid<"","t","end">()); return f_type_prefix(p.template first<"t">(), p.template take<"end">()); } static auto f_type_prefix(const Vec<String>& v_t, const Int& v_end) -> String { CallDepth bija_depth;
 if ((v_end == Int{2})) {
 return (String(""));
 }
@@ -744,12 +752,21 @@ return (String("template<class T_") + text(v_name) + String("> requires (is_") +
 }
 return (String("INVALID_CONSTRAINT"));
 }
-template<class P> static auto named_requirement(P p) { static_assert(P::template valid<"","t","n">()); return f_requirement(p.template first<"t">(), p.template take<"n">()); } static auto f_requirement(const Vec<String>& v_t, const Int& v_n) -> String { CallDepth bija_depth;
-if (((((v_n < Int{5}) || (v_t.at(Int{0}) != (String("fn")))) || bija_not(f_identifier(v_t.at(Int{1})))) || (v_t.at(Int{2}) != (String("("))))) {
+static auto named_requirement(auto p) { static_assert(decltype(p)::template valid<"","t","n">()); return f_requirement(p.template first<"t">(), p.template take<"n">()); } static auto f_requirement(const Vec<String>& v_t, const Int& v_n) -> String { CallDepth bija_depth;
+if ((((v_n < Int{5}) || (v_t.at(Int{0}) != (String("fn")))) || bija_not(f_identifier(v_t.at(Int{1}))))) {
 return (String("INVALID_REQUIREMENT"));
 }
 String own_name = text(v_t.at(Int{1})); auto& v_name = read_binding(own_name);
-auto own_i = Int{3}; auto& v_i = own_i;
+auto own_i = Int{2}; auto& v_i = own_i;
+String own_guard = (String("")); auto& v_guard = own_guard;
+if ((v_t.at(v_i) == (String("named")))) {
+v_guard = (String("E_NAMED{}"));
+v_i += Int{1};
+}
+if ((v_t.at(v_i) != (String("(")))) {
+return (String("INVALID_REQUIREMENT"));
+}
+v_i += Int{1};
 String own_receiver = (String("std::as_const(obj).f_")); auto& v_receiver = own_receiver;
 if ((v_t.at(v_i) == (String("!")))) {
 v_receiver = (String("obj.mut_"));
@@ -759,7 +776,7 @@ if (((v_i >= v_n) || (v_t.at(v_i) != (String("self"))))) {
 return (String("MISSING_SELF"));
 }
 v_i += Int{1};
-String own_args = (String("")); auto& v_args = own_args;
+String own_args = text(v_guard); auto& v_args = own_args;
 while (((v_i < v_n) && (v_t.at(v_i) == (String(","))))) {
 v_i += Int{2};
 auto own_start = v_i; auto& v_start = read_binding(own_start);
@@ -781,7 +798,7 @@ v_result = f_ty(v_t,(v_i + Int{1}),v_n);
 }
 return (String("{ ") + text(v_receiver) + String("") + text(v_name) + String("(") + text(v_args) + String(") } -> std::same_as<") + text(v_result) + String(">;"));
 }
-template<class P> static auto named_signature(P p) { static_assert(P::template valid<"","t","n">()); return f_signature(p.template first<"t">(), p.template take<"n">()); } static auto f_signature(const Vec<String>& v_t, const Int& v_n) -> String { CallDepth bija_depth;
+static auto named_signature(auto p) { static_assert(decltype(p)::template valid<"","t","n">()); return f_signature(p.template first<"t">(), p.template take<"n">()); } static auto f_signature(const Vec<String>& v_t, const Int& v_n) -> String { CallDepth bija_depth;
 if (((v_n < Int{5}) || bija_not(f_identifier(v_t.at(Int{1}))))) {
 return (String("INVALID_FUNCTION"));
 }
@@ -793,7 +810,12 @@ v_open += Int{1};
 if ((v_open >= (v_n - Int{2}))) {
 return (String("INVALID_FUNCTION"));
 }
-auto own_prefix = f_type_prefix(v_t,v_open); auto& v_prefix = read_binding(own_prefix);
+auto own_only = ((v_open > Int{2}) && (v_t.at((v_open - Int{1})) == (String("named")))); auto& v_only = read_binding(own_only);
+auto own_end = v_open; auto& v_end = own_end;
+if (v_only) {
+v_end -= Int{1};
+}
+auto own_prefix = f_type_prefix(v_t,v_end); auto& v_prefix = read_binding(own_prefix);
 String own_code = (String("") + text(v_prefix) + String("static auto f_") + text(v_name) + String("(")); auto& v_code = own_code;
 String own_separator = (String("")); auto& v_separator = own_separator;
 String own_qualifier = (String("")); auto& v_qualifier = own_qualifier;
@@ -801,7 +823,7 @@ String own_call_prefix = (String("f_")); auto& v_call_prefix = own_call_prefix;
 String own_setup = (String(" CallDepth bija_depth;")); auto& v_setup = own_setup;
 String own_keys = (String("\"\"")); auto& v_keys = own_keys;
 String own_unpack = (String("")); auto& v_unpack = own_unpack;
-auto own_named = (v_open == Int{2}); auto& v_named = own_named;
+auto own_named = ((v_end == Int{2}) || v_only); auto& v_named = own_named;
 String own_storage = (String("static ")); auto& v_storage = own_storage;
 auto own_i = (v_open + Int{1}); auto& v_i = own_i;
 if (((((v_i + Int{1}) < v_n) && ((v_t.at(v_i) == (String("!"))) || (v_t.at(v_i) == (String("#"))))) && (v_t.at((v_i + Int{1})) == (String("self"))))) {
@@ -811,7 +833,7 @@ v_name = (String("mut_") + text(v_name) + String(""));
 if ((v_t.at(v_i) == (String("#")))) {
 v_name = (String("take_") + text(v_name) + String(""));
 v_qualifier = (String(" &&"));
-v_named = false;
+v_named = v_only;
 }
 v_storage = (String(""));
 v_call_prefix = (String(""));
@@ -829,6 +851,9 @@ v_i += Int{1};
 if ((v_t.at(v_i) == (String(",")))) {
 v_i += Int{1};
 }
+}
+if (v_only) {
+v_keys = (String(""));
 }
 while (((v_i < (v_n - Int{1})) && (v_t.at(v_i) != (String(")"))))) {
 String own_arg = text(v_t.at(v_i)); auto& v_arg = read_binding(own_arg);
@@ -861,6 +886,14 @@ v_i += Int{1};
 String own_fallback = (String("")); auto& v_fallback = own_fallback;
 if ((v_i < v_stop)) {
 v_fallback = f_expr(v_t,(v_i + Int{1}),v_stop);
+}
+if ((v_only && (v_separator == (String(""))))) {
+v_code = (String("") + text(v_code) + String("E_NAMED"));
+if ((v_fallback != (String("")))) {
+v_code = (String("") + text(v_code) + String(" = {}"));
+}
+v_code = (String("") + text(v_code) + String(", "));
+v_unpack = (String("E_NAMED{}, "));
 }
 auto own_offset = v_start; auto& v_offset = own_offset;
 String own_mode = (String("const ")); auto& v_mode = own_mode;
@@ -899,7 +932,10 @@ if ((v_separator == (String("")))) {
 v_getter = (String("first"));
 }
 v_unpack = (String("") + text(v_unpack) + String("") + text(v_separator) + String("p.template ") + text(v_getter) + String("<\"") + text(v_arg) + String("\">(") + text(v_fallback) + String(")"));
-v_keys = (String("") + text(v_keys) + String(",\"") + text(v_arg) + String("\""));
+if ((v_keys != (String("")))) {
+v_keys = (String("") + text(v_keys) + String(","));
+}
+v_keys = (String("") + text(v_keys) + String("\"") + text(v_arg) + String("\""));
 v_i = v_stop;
 v_separator = (String(", "));
 if (((v_i < (v_n - Int{1})) && (v_t.at(v_i) == (String(","))))) {
@@ -910,7 +946,15 @@ if ((v_i >= (v_n - Int{1}))) {
 return (String("MISSING_PAREN"));
 }
 if ((v_named && (v_unpack != (String(""))))) {
-v_code = (String("template<class P> ") + text(v_storage) + String("auto named_") + text(v_name) + String("(P p)") + text(v_qualifier) + String(" { static_assert(P::template valid<") + text(v_keys) + String(">()); return ") + text(v_call_prefix) + String("") + text(v_name) + String("(") + text(v_unpack) + String("); } ") + text(v_code) + String(""));
+if ((v_qualifier == (String(" &&")))) {
+v_call_prefix = (String("std::move(*this)."));
+}
+auto own_wrapper = (String("") + text(v_storage) + String("auto named_") + text(v_name) + String("(auto p)") + text(v_qualifier) + String(" { static_assert(decltype(p)::template valid<") + text(v_keys) + String(">()); return ") + text(v_call_prefix) + String("") + text(v_name) + String("")); auto& v_wrapper = read_binding(own_wrapper);
+if ((v_end > Int{2})) {
+String own_item = text(v_t.at(Int{3})); auto& v_item = read_binding(own_item);
+v_code = (String("") + text(v_prefix) + String("") + text(v_wrapper) + String("<T_") + text(v_item) + String(">(") + text(v_unpack) + String("); } ") + text(v_code) + String(""));
+}
+v_code = (String("") + text(v_wrapper) + String("(") + text(v_unpack) + String("); } ") + text(v_code) + String(""));
 }
 if ((v_i == (v_n - Int{2}))) {
 return (String("") + text(v_code) + String(")") + text(v_qualifier) + String(" -> void {") + text(v_setup) + String(""));
@@ -934,7 +978,7 @@ return (String("") + text(v_code) + String(")") + text(v_qualifier) + String(" -
 auto own_result = f_ty(v_t,(v_i + Int{1}),(v_n - Int{1})); auto& v_result = read_binding(own_result);
 return (String("") + text(v_code) + String(")") + text(v_qualifier) + String(" -> ") + text(v_result) + String(" {") + text(v_setup) + String(""));
 }
-template<class P> static auto named_collection(P p) { static_assert(P::template valid<"","t","a","b","mapping">()); return f_collection(p.template first<"t">(), p.template take<"a">(), p.template take<"b">(), p.template take<"mapping">()); } static auto f_collection(const Vec<String>& v_t, const Int& v_a, const Int& v_b, const bool& v_mapping) -> String { CallDepth bija_depth;
+static auto named_collection(auto p) { static_assert(decltype(p)::template valid<"","t","a","b","mapping">()); return f_collection(p.template first<"t">(), p.template take<"a">(), p.template take<"b">(), p.template take<"mapping">()); } static auto f_collection(const Vec<String>& v_t, const Int& v_a, const Int& v_b, const bool& v_mapping) -> String { CallDepth bija_depth;
 auto own_i = v_a; auto& v_i = own_i;
 String own_items = (String("")); auto& v_items = own_items;
 while ((v_i < v_b)) {
@@ -959,7 +1003,7 @@ v_i = (v_stop + Int{1});
 }
 return (String("{") + text(v_items) + String("}"));
 }
-template<class P> static auto named_statement(P p) { static_assert(P::template valid<"","t","n","line">()); return f_statement(p.template first<"t">(), p.template take<"n">(), p.template take<"line">()); } static auto f_statement(const Vec<String>& v_t, const Int& v_n, const Int& v_line) -> String { CallDepth bija_depth;
+static auto named_statement(auto p) { static_assert(decltype(p)::template valid<"","t","n","line">()); return f_statement(p.template first<"t">(), p.template take<"n">(), p.template take<"line">()); } static auto f_statement(const Vec<String>& v_t, const Int& v_n, const Int& v_line) -> String { CallDepth bija_depth;
 String own_head = text(v_t.at(Int{0})); auto& v_head = read_binding(own_head);
 if ((v_head == (String("defer")))) {
 if ((((v_n < Int{4}) || v_t.contains((String("try")))) || (v_t.at((v_n - Int{1})) != (String(")"))))) {
@@ -1080,7 +1124,7 @@ return (String("v_") + text(v_name) + String(".pop();"));
 auto own_code = f_expr(v_t,Int{0},v_n); auto& v_code = read_binding(own_code);
 return (String("") + text(v_code) + String(";"));
 }
-template<class P> static auto named_missing_arm(P p) { static_assert(P::template valid<"","tag">()); return f_missing_arm(p.template first<"tag">()); } static auto f_missing_arm(const String& v_tag) -> String { CallDepth bija_depth;
+static auto named_missing_arm(auto p) { static_assert(decltype(p)::template valid<"","tag">()); return f_missing_arm(p.template first<"tag">()); } static auto f_missing_arm(const String& v_tag) -> String { CallDepth bija_depth;
 if ((v_tag == (String("Some")))) {
 return (String("None"));
 }
@@ -1095,7 +1139,7 @@ return (String("Err"));
 }
 return (String(""));
 }
-template<class P> static auto named_pattern(P p) { static_assert(P::template valid<"","t","n">()); return f_pattern(p.template first<"t">(), p.template take<"n">()); } static auto f_pattern(const Vec<String>& v_t, const Int& v_n) -> String { CallDepth bija_depth;
+static auto named_pattern(auto p) { static_assert(decltype(p)::template valid<"","t","n">()); return f_pattern(p.template first<"t">(), p.template take<"n">()); } static auto f_pattern(const Vec<String>& v_t, const Int& v_n) -> String { CallDepth bija_depth;
 String own_tag = text(v_t.at(Int{0})); auto& v_tag = read_binding(own_tag);
 if (((v_n == Int{2}) && (v_tag == (String("None"))))) {
 return (String("if (matched.is_None()) {"));
@@ -1108,7 +1152,7 @@ return (String("if (matched.is_") + text(v_tag) + String("()) { auto own_") + te
 }
 return (String("INVALID_PATTERN"));
 }
-template<class P> static auto named_iteration(P p) { static_assert(P::template valid<"","t","n">()); return f_iteration(p.template first<"t">(), p.template take<"n">()); } static auto f_iteration(const Vec<String>& v_t, const Int& v_n) -> String { CallDepth bija_depth;
+static auto named_iteration(auto p) { static_assert(decltype(p)::template valid<"","t","n">()); return f_iteration(p.template first<"t">(), p.template take<"n">()); } static auto f_iteration(const Vec<String>& v_t, const Int& v_n) -> String { CallDepth bija_depth;
 String own_name = text(v_t.at(Int{1})); auto& v_name = read_binding(own_name);
 if (bija_not(f_identifier(v_name))) {
 return (String("INVALID_ITERATOR"));
@@ -1132,7 +1176,7 @@ return (String("for (const auto v_") + text(v_name) + String(" : bija_range(") +
 auto own_values = f_expr(v_t,Int{3},(v_n - Int{1})); auto& v_values = read_binding(own_values);
 return (String("for (const auto v_") + text(v_name) + String(" : snapshot(") + text(v_values) + String(")) {"));
 }
-template<class P> static auto named_variant(P p) { static_assert(P::template valid<"","t","n","record">()); return f_variant(p.template first<"t">(), p.template take<"n">(), p.template take<"record">()); } static auto f_variant(const Vec<String>& v_t, const Int& v_n, const String& v_record) -> String { CallDepth bija_depth;
+static auto named_variant(auto p) { static_assert(decltype(p)::template valid<"","t","n","record">()); return f_variant(p.template first<"t">(), p.template take<"n">(), p.template take<"record">()); } static auto f_variant(const Vec<String>& v_t, const Int& v_n, const String& v_record) -> String { CallDepth bija_depth;
 String own_tag = text(v_t.at(Int{0})); auto& v_tag = read_binding(own_tag);
 if ((v_n == Int{1})) {
 return (String("static T_") + text(v_record) + String(" make_") + text(v_tag) + String("() { T_") + text(v_record) + String(" x{}; x.tag = Tag::k_") + text(v_tag) + String("; return x; }"));
@@ -1147,7 +1191,7 @@ auto own_make = (String("static T_") + text(v_record) + String(" make_") + text(
 auto own_named = (String("template<class P> static T_") + text(v_record) + String(" named_") + text(v_tag) + String("(P p) { static_assert(P::template valid<\"") + text(v_name) + String("\">()); return make_") + text(v_tag) + String("(p.template take<\"") + text(v_name) + String("\">()); }")); auto& v_named = read_binding(own_named);
 return (String("") + text(v_data) + String(" ") + text(v_make) + String(" ") + text(v_named) + String(""));
 }
-template<class P> static auto named_variant_case(P p) { static_assert(P::template valid<"","t","n">()); return f_variant_case(p.template first<"t">(), p.template take<"n">()); } static auto f_variant_case(const Vec<String>& v_t, const Int& v_n) -> String { CallDepth bija_depth;
+static auto named_variant_case(auto p) { static_assert(decltype(p)::template valid<"","t","n">()); return f_variant_case(p.template first<"t">(), p.template take<"n">()); } static auto f_variant_case(const Vec<String>& v_t, const Int& v_n) -> String { CallDepth bija_depth;
 if (f_digit(f_ch(v_t.at(Int{0}),Int{0}))) {
 auto own_low = f_atom(v_t.at(Int{0})); auto& v_low = read_binding(own_low);
 if ((v_n == Int{2})) {
@@ -1187,7 +1231,7 @@ f_print((String("};")));
 f_print((String("int main(int argc, char **argv) { try { bija_args(argc,argv); Program{}.f_main(); }")));
 f_print((String("catch (const std::exception& e) { std::cerr << e.what() << '\\n'; return 1; } }")));
 }
-template<class P> static auto named_indent_of(P p) { static_assert(P::template valid<"","s">()); return f_indent_of(p.template first<"s">()); } static auto f_indent_of(const String& v_s) -> Int { CallDepth bija_depth;
+static auto named_indent_of(auto p) { static_assert(decltype(p)::template valid<"","s">()); return f_indent_of(p.template first<"s">()); } static auto f_indent_of(const String& v_s) -> Int { CallDepth bija_depth;
 auto own_i = Int{0}; auto& v_i = own_i;
 while ((f_ch(v_s,v_i) == (String("\t")))) {
 v_i += Int{1};
@@ -1206,7 +1250,7 @@ return Ok{std::move(own_lines)};
 } else { trap("incomplete match"); } }
 }
 }
-template<class P> static auto named_balance(P p) { static_assert(P::template valid<"","tokens">()); return f_balance(p.template first<"tokens">()); } static auto f_balance(const Vec<String>& v_tokens) -> Int { CallDepth bija_depth;
+static auto named_balance(auto p) { static_assert(decltype(p)::template valid<"","tokens">()); return f_balance(p.template first<"tokens">()); } static auto f_balance(const Vec<String>& v_tokens) -> Int { CallDepth bija_depth;
 auto own_count = Int{0}; auto& v_count = own_count;
 for (const auto v_item : snapshot(v_tokens)) {
 if (((v_item == (String("("))) || (v_item == (String("["))))) {
@@ -1218,7 +1262,7 @@ v_count -= Int{1};
 }
 return v_count;
 }
-template<class P> static auto named_uses(P p) { static_assert(P::template valid<"","t","name">()); return f_uses(p.template first<"t">(), p.template take<"name">()); } static auto f_uses(const Vec<String>& v_t, const String& v_name) -> bool { CallDepth bija_depth;
+static auto named_uses(auto p) { static_assert(decltype(p)::template valid<"","t","name">()); return f_uses(p.template first<"t">(), p.template take<"name">()); } static auto f_uses(const Vec<String>& v_t, const String& v_name) -> bool { CallDepth bija_depth;
 auto own_i = Int{0}; auto& v_i = own_i;
 while ((v_i < bija_length(v_t))) {
 if (((v_t.at(v_i) == v_name) && ((v_i == Int{0}) || (v_t.at((v_i - Int{1})) != (String(".")))))) {
@@ -1230,7 +1274,7 @@ v_i += Int{1};
 }
 return false;
 }
-template<class P> static auto named_after_move(P p) { static_assert(P::template valid<"","lines","line","depth","name">()); return f_after_move(p.template first<"lines">(), p.template take<"line">(), p.template take<"depth">(), p.template take<"name">()); } static auto f_after_move(const Vec<String>& v_lines, const Int& v_line, const Int& v_depth, const String& v_name) -> Int { CallDepth bija_depth;
+static auto named_after_move(auto p) { static_assert(decltype(p)::template valid<"","lines","line","depth","name">()); return f_after_move(p.template first<"lines">(), p.template take<"line">(), p.template take<"depth">(), p.template take<"name">()); } static auto f_after_move(const Vec<String>& v_lines, const Int& v_line, const Int& v_depth, const String& v_name) -> Int { CallDepth bija_depth;
 auto own_i = v_line; auto& v_i = own_i;
 while ((v_i < bija_length(v_lines))) {
 auto own_level = f_indent_of(v_lines.at(v_i)); auto& v_level = read_binding(own_level);
@@ -1261,7 +1305,7 @@ break;
 }
 return Int{0};
 }
-template<class P> static auto named_writes(P p) { static_assert(P::template valid<"","t","name">()); return f_writes(p.template first<"t">(), p.template take<"name">()); } static auto f_writes(const Vec<String>& v_t, const String& v_name) -> bool { CallDepth bija_depth;
+static auto named_writes(auto p) { static_assert(decltype(p)::template valid<"","t","name">()); return f_writes(p.template first<"t">(), p.template take<"name">()); } static auto f_writes(const Vec<String>& v_t, const String& v_name) -> bool { CallDepth bija_depth;
 auto own_i = Int{0}; auto& v_i = own_i;
 while ((v_i < bija_length(v_t))) {
 if ((v_t.at(v_i) == v_name)) {
@@ -1282,7 +1326,7 @@ v_i += Int{1};
 }
 return false;
 }
-template<class P> static auto named_view_conflict(P p) { static_assert(P::template valid<"","lines","line","depth","owner","alias_name","exclusive">()); return f_view_conflict(p.template first<"lines">(), p.template take<"line">(), p.template take<"depth">(), p.template take<"owner">(), p.template take<"alias_name">(), p.template take<"exclusive">()); } static auto f_view_conflict(const Vec<String>& v_lines, const Int& v_line, const Int& v_depth, const String& v_owner, const String& v_alias_name, const bool& v_exclusive) -> Int { CallDepth bija_depth;
+static auto named_view_conflict(auto p) { static_assert(decltype(p)::template valid<"","lines","line","depth","owner","alias_name","exclusive">()); return f_view_conflict(p.template first<"lines">(), p.template take<"line">(), p.template take<"depth">(), p.template take<"owner">(), p.template take<"alias_name">(), p.template take<"exclusive">()); } static auto f_view_conflict(const Vec<String>& v_lines, const Int& v_line, const Int& v_depth, const String& v_owner, const String& v_alias_name, const bool& v_exclusive) -> Int { CallDepth bija_depth;
 auto own_i = v_line; auto& v_i = own_i;
 auto own_conflict = Int{0}; auto& v_conflict = own_conflict;
 auto own_deferred = false; auto& v_deferred = own_deferred;
@@ -1308,7 +1352,7 @@ return v_conflict;
 }
 return Int{0};
 }
-template<class P> static auto named_invalid_access(P p) { static_assert(P::template valid<"","lines","t","line","indent","views">()); return f_invalid_access(p.template first<"lines">(), p.template take<"t">(), p.template take<"line">(), p.template take<"indent">(), p.template take<"views">()); } static auto f_invalid_access(const Vec<String>& v_lines, const Vec<String>& v_t, const Int& v_line, const Int& v_indent, const Vec<String>& v_views) -> Int { CallDepth bija_depth;
+static auto named_invalid_access(auto p) { static_assert(decltype(p)::template valid<"","lines","t","line","indent","views">()); return f_invalid_access(p.template first<"lines">(), p.template take<"t">(), p.template take<"line">(), p.template take<"indent">(), p.template take<"views">()); } static auto f_invalid_access(const Vec<String>& v_lines, const Vec<String>& v_t, const Int& v_line, const Int& v_indent, const Vec<String>& v_views) -> Int { CallDepth bija_depth;
 auto own_n = bija_length(v_t); auto& v_n = read_binding(own_n);
 if (((v_t.at(Int{0}) == (String("fn"))) || (v_t.at(Int{0}) == (String("return"))))) {
 return Int{0};
@@ -1341,7 +1385,7 @@ return f_view_conflict(v_lines,v_line,v_indent,v_t.at(Int{6}),v_t.at(Int{1}),tru
 }
 return Int{0};
 }
-template<class P> static auto named_loan_slots(P p) { static_assert(P::template valid<"","t","close","write">()); return f_loan_slots(p.template first<"t">(), p.template take<"close">(), p.template take<"write">()); } static auto f_loan_slots(const Vec<String>& v_t, const Int& v_close, const bool& v_write) -> Vec<String> { CallDepth bija_depth;
+static auto named_loan_slots(auto p) { static_assert(decltype(p)::template valid<"","t","close","write">()); return f_loan_slots(p.template first<"t">(), p.template take<"close">(), p.template take<"write">()); } static auto f_loan_slots(const Vec<String>& v_t, const Int& v_close, const bool& v_write) -> Vec<String> { CallDepth bija_depth;
 Vec<String> own_names = {}; auto& v_names = own_names;
 auto own_i = Int{2}; auto& v_i = own_i;
 while (((v_i < v_close) && (v_t.at(v_i) != (String("("))))) {
@@ -1376,7 +1420,7 @@ v_i = (v_end + Int{1});
 }
 return std::move(own_names);
 }
-template<class P> static auto named_loan_contract(P p) { static_assert(P::template valid<"","t","close","mark","lines","line","depth","exported">()); return f_loan_contract(p.template first<"t">(), p.template take<"close">(), p.template take<"mark">(), p.template take<"lines">(), p.template take<"line">(), p.template take<"depth">(), p.template take<"exported">()); } static auto f_loan_contract(const Vec<String>& v_t, const Int& v_close, const Int& v_mark, const Vec<String>& v_lines, const Int& v_line, const Int& v_depth, const bool& v_exported) -> Result<String, String> { CallDepth bija_depth;
+static auto named_loan_contract(auto p) { static_assert(decltype(p)::template valid<"","t","close","mark","lines","line","depth","exported">()); return f_loan_contract(p.template first<"t">(), p.template take<"close">(), p.template take<"mark">(), p.template take<"lines">(), p.template take<"line">(), p.template take<"depth">(), p.template take<"exported">()); } static auto f_loan_contract(const Vec<String>& v_t, const Int& v_close, const Int& v_mark, const Vec<String>& v_lines, const Int& v_line, const Int& v_depth, const bool& v_exported) -> Result<String, String> { CallDepth bija_depth;
 auto own_write = (v_t.at((v_close + Int{1})) == (String("!"))); auto& v_write = read_binding(own_write);
 auto own_names = f_loan_slots(v_t,v_close,v_write); auto& v_names = read_binding(own_names);
 auto own_eligible = Int{0}; auto& v_eligible = own_eligible;
@@ -1476,7 +1520,7 @@ v_label = (String("") + text(v_label) + String("") + text(v_key) + String(""));
 }
 return Ok{std::move(own_label)};
 }
-template<class P> static auto named_call_conflict(P p) { static_assert(P::template valid<"","t","lines","line","depth","contracts">()); return f_call_conflict(p.template first<"t">(), p.template take<"lines">(), p.template take<"line">(), p.template take<"depth">(), p.template take<"contracts">()); } static auto f_call_conflict(const Vec<String>& v_t, const Vec<String>& v_lines, const Int& v_line, const Int& v_depth, const Vec<String>& v_contracts) -> Int { CallDepth bija_depth;
+static auto named_call_conflict(auto p) { static_assert(decltype(p)::template valid<"","t","lines","line","depth","contracts">()); return f_call_conflict(p.template first<"t">(), p.template take<"lines">(), p.template take<"line">(), p.template take<"depth">(), p.template take<"contracts">()); } static auto f_call_conflict(const Vec<String>& v_t, const Vec<String>& v_lines, const Int& v_line, const Int& v_depth, const Vec<String>& v_contracts) -> Int { CallDepth bija_depth;
 if (((((bija_length(v_t) < Int{7}) || (v_t.at(Int{0}) != (String("let")))) || (v_t.at(Int{2}) != (String("=")))) || (v_t.at(Int{4}) != (String("("))))) {
 return Int{0};
 }
@@ -2021,7 +2065,7 @@ continue;
 return Ok{v_line};
 }
 }
-template<class P> static auto named_fmt_space(P p) { static_assert(P::template valid<"","prev","word","prefix","signature">()); return f_fmt_space(p.template first<"prev">(), p.template take<"word">(), p.template take<"prefix">(), p.template take<"signature">()); } static auto f_fmt_space(const String& v_prev, const String& v_word, const bool& v_prefix, const bool& v_signature) -> bool { CallDepth bija_depth;
+static auto named_fmt_space(auto p) { static_assert(decltype(p)::template valid<"","prev","word","prefix","signature">()); return f_fmt_space(p.template first<"prev">(), p.template take<"word">(), p.template take<"prefix">(), p.template take<"signature">()); } static auto f_fmt_space(const String& v_prev, const String& v_word, const bool& v_prefix, const bool& v_signature) -> bool { CallDepth bija_depth;
 if (((v_prev == (String(""))) || v_prefix)) {
 return false;
 }
@@ -2039,7 +2083,7 @@ return ((((((((((v_prev == (String("return"))) || (v_prev == (String("if")))) ||
 }
 return true;
 }
-template<class P> static auto named_fmt_prefix(P p) { static_assert(P::template valid<"","prev","word">()); return f_fmt_prefix(p.template first<"prev">(), p.template take<"word">()); } static auto f_fmt_prefix(const String& v_prev, const String& v_word) -> bool { CallDepth bija_depth;
+static auto named_fmt_prefix(auto p) { static_assert(decltype(p)::template valid<"","prev","word">()); return f_fmt_prefix(p.template first<"prev">(), p.template take<"word">()); } static auto f_fmt_prefix(const String& v_prev, const String& v_word) -> bool { CallDepth bija_depth;
 if ((v_word == (String("~")))) {
 return true;
 }
@@ -2048,7 +2092,7 @@ return false;
 }
 return ((((((((v_prev == (String(""))) || f_has((String("([{,=")),v_prev)) || (v_prev == (String("return")))) || (v_prev == (String("if")))) || (v_prev == (String("in")))) || (v_prev == (String("not")))) || (v_prev == (String("try")))) || (f_precedence(v_prev) > Int{0}));
 }
-template<class P> static auto named_fmt_token(P p) { static_assert(P::template valid<"","s","pos">()); return f_fmt_token(p.template first<"s">(), p.template take<"pos">()); } static auto f_fmt_token(const String& v_s, const Int& v_pos) -> String { CallDepth bija_depth;
+static auto named_fmt_token(auto p) { static_assert(decltype(p)::template valid<"","s","pos">()); return f_fmt_token(p.template first<"s">(), p.template take<"pos">()); } static auto f_fmt_token(const String& v_s, const Int& v_pos) -> String { CallDepth bija_depth;
 auto own_first = f_ch(v_s,v_pos); auto& v_first = read_binding(own_first);
 auto own_second = f_ch(v_s,(v_pos + Int{1})); auto& v_second = read_binding(own_second);
 if ((((f_has((String("<>.*")),v_first) && (v_second == v_first)) || ((v_first == (String("|"))) && (v_second == (String(">"))))) || (f_has((String("<>=!+-*/%")),v_first) && (v_second == (String("=")))))) {
@@ -2070,10 +2114,10 @@ v_i += Int{1};
 }
 return std::move(own_word);
 }
-template<class P> static auto named_fmt_definition(P p) { static_assert(P::template valid<"","word">()); return f_fmt_definition(p.template first<"word">()); } static auto f_fmt_definition(const String& v_word) -> bool { CallDepth bija_depth;
+static auto named_fmt_definition(auto p) { static_assert(decltype(p)::template valid<"","word">()); return f_fmt_definition(p.template first<"word">()); } static auto f_fmt_definition(const String& v_word) -> bool { CallDepth bija_depth;
 return (((((v_word == (String("pub"))) || (v_word == (String("fn")))) || (v_word == (String("enum")))) || (v_word == (String("struct")))) || (v_word == (String("interface"))));
 }
-template<class P> static auto named_remove_level(P p) { static_assert(P::template valid<"","text">()); return f_remove_level(p.template first<"text">()); } static auto f_remove_level(const String& v_text) -> String { CallDepth bija_depth;
+static auto named_remove_level(auto p) { static_assert(decltype(p)::template valid<"","text">()); return f_remove_level(p.template first<"text">()); } static auto f_remove_level(const String& v_text) -> String { CallDepth bija_depth;
 String own_result = (String("")); auto& v_result = own_result;
 auto own_i = Int{1}; auto& v_i = own_i;
 while ((v_i < char_count(v_text))) {
@@ -2083,7 +2127,7 @@ v_i += Int{1};
 }
 return std::move(own_result);
 }
-template<class P> static auto named_fmt_pass(P p) { static_assert(P::template valid<"","lines","trace","prepare">()); return f_fmt_pass(p.template first<"lines">(), p.template take<"trace">(), p.template take<"prepare">()); } static auto f_fmt_pass(const Vec<String>& v_lines, const bool& v_trace, const bool& v_prepare) -> Result<Vec<String>, String> { CallDepth bija_depth;
+static auto named_fmt_pass(auto p) { static_assert(decltype(p)::template valid<"","lines","trace","prepare">()); return f_fmt_pass(p.template first<"lines">(), p.template take<"trace">(), p.template take<"prepare">()); } static auto f_fmt_pass(const Vec<String>& v_lines, const bool& v_trace, const bool& v_prepare) -> Result<Vec<String>, String> { CallDepth bija_depth;
 Vec<String> own_output = {}; auto& v_output = own_output;
 auto own_comments = Int{0}; auto& v_comments = own_comments;
 String own_quote = (String("")); auto& v_quote = own_quote;

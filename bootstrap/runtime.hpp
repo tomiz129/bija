@@ -386,6 +386,9 @@ template<Name Key, class T> struct Field {
 template<Name Key, class T> auto field(T value) {
     return Field<Key,T>{std::move(value)};
 }
+// Only generated named-argument wrappers construct this tag.
+struct E_NAMED {};
+
 template<class... Fields> struct Pack {
     std::tuple<Fields...> fields;
     template<Name Key> static constexpr int count =

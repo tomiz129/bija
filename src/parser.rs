@@ -48,6 +48,7 @@ pub(crate) struct Struct<'s> {
     pub variants: Vec<(Token<'s>, Vec<Param<'s>>)>,
 }
 pub(crate) struct Function<'s> {
+    pub named_only: bool,
     pub restricted: bool,
     pub name: Token<'s>,
     pub owner: Option<&'s str>,
@@ -246,6 +247,14 @@ impl<'a, 's> Cursor<'a, 's> {
             return Err(t.pos.error("E_RESERVED", hint));
         }
         Ok(t)
+    }
+    // Contextual so existing identifiers such as `named` remain valid.
+    fn named_only(&mut self) -> Result<bool> {
+        if self.peek().text != "named" {
+            return Ok(false);
+        }
+        self.take()?;
+        Ok(true)
     }
     fn group<T>(&mut self, mut read: impl FnMut(&mut Self) -> Result<T>) -> Result<Vec<T>> {
         self.expect("(")?;
@@ -1199,6 +1208,7 @@ pub(crate) fn parse_lines<'s>(input: Vec<Line<'s>>, types: Types) -> Result<Modu
         constants: vec![],
         structs: types.generated(),
         functions: vec![Function {
+            named_only: false,
             restricted: false,
             name: Token {
                 text: "main",
@@ -1420,6 +1430,7 @@ fn function<'s>(
             "自動的に呼ぶ main と drop は unsafe にできません",
         ));
     }
+    let named_only = row.named_only()?;
     let mut receiver = owner;
     let params = row.group(|c| {
         if let Some(ty) = receiver.take() {
@@ -1483,6 +1494,7 @@ fn function<'s>(
     row.finish()?;
     let body = block(lines, usize::from(owner.is_some()), opening, row.types)?;
     Ok(Function {
+        named_only,
         restricted,
         name,
         owner,

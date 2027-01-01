@@ -135,6 +135,51 @@ fn repeated_self_compilation() {
             .output()
             .unwrap()
     };
+    let labeled = dir.join("named.bija");
+    let source = r#"fn power named(base Int = 2, exponent Int = 2) Int:
+	return base ** exponent
+.
+fn show{T} named(value T):
+	print(value)
+.
+struct Rect:
+	width Int
+	fn resize named(self!, width Int):
+		self.width = width
+	.
+.
+fn main():
+	print(power(exponent = 3, base = 2))
+	print(power())
+	show(value = 5)
+	show{Int}(value = 7)
+	var rect = Rect(width = 1)
+	rect!.resize(width = 9)
+	print(rect.width)
+.
+"#;
+    fs::write(&labeled, source).unwrap();
+    let built = build(&labeled, "named");
+    assert!(
+        built.status.success(),
+        "{}",
+        String::from_utf8_lossy(&built.stderr)
+    );
+    let output = Command::new(dir.join("named")).output().unwrap();
+    assert!(output.status.success());
+    assert_eq!(output.stdout, b"8\n4\n5\n7\n9\n");
+    for (before, after) in [
+        ("power(exponent = 3, base = 2)", "power(2, 3)"),
+        ("power()", "2 |> power(exponent = 3)"),
+        ("resize(width = 9)", "resize(9)"),
+        ("show(value = 5)", "show(5)"),
+    ] {
+        fs::write(&labeled, source.replace(before, after)).unwrap();
+        assert!(
+            !build(&labeled, "invalid-named").status.success(),
+            "{after}"
+        );
+    }
     let fields = dir.join("fields.bija");
     fs::write(&fields, "struct Point:\n\tx Int\n.\nfn recurse():\n\trecurse()\n.\nfn main():\n\tvar a List{Point} = [Point(x = 1)]\n\ta[0].x = 5\n\tprint(a[0].x)\n\trecurse()\n.").unwrap();
     let built = build(&fields, "fields");

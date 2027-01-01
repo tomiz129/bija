@@ -5,6 +5,8 @@ use crate::lexer::word_len;
 /// Pass every source fragment, in order, to the renderer. An empty class
 /// means plain text. The renderer handles escaping for its output device.
 pub fn highlight(mut s: &str, mut emit: impl FnMut(&'static str, &str)) {
+    let mut after_fn = false;
+    let mut in_header = false;
     while !s.is_empty() {
         let mut len = word_len(s);
         let word = &s[..len];
@@ -59,6 +61,12 @@ pub fn highlight(mut s: &str, mut emit: impl FnMut(&'static str, &str)) {
             continue;
         } else {
             match word {
+                "named" if in_header && !after_fn => "keyword",
+                _ if after_fn
+                    && (word.as_bytes()[0].is_ascii_alphabetic() || word.starts_with('_')) =>
+                {
+                    "function"
+                }
                 "if" | "when" | "match" | "default" | "for" | "in" | "return" | "break"
                 | "continue" | "defer" | "try" | "fn" | "pub" | "import" | "let" | "var"
                 | "const" | "struct" | "enum" | "interface" | "alias" | "from" | "unsafe"
@@ -77,6 +85,12 @@ pub fn highlight(mut s: &str, mut emit: impl FnMut(&'static str, &str)) {
                 _ => "",
             }
         };
+        if kind != "comment" && !word.trim().is_empty() {
+            after_fn = word == "fn";
+            if after_fn || matches!(word, "(" | ":") {
+                in_header = after_fn;
+            }
+        }
         emit(kind, &s[..len]);
         s = &s[len..];
     }
@@ -106,4 +120,18 @@ fn fallback_keyword_is_default() {
         }
     });
     assert_eq!(words, ["when", "default", "match"]);
+}
+
+#[test]
+fn named_is_contextual() {
+    let mut classes = vec![];
+    highlight(
+        "fn named{T} named(named T):\n\tnamed(named = 2)\n.",
+        |kind, word| {
+            if word == "named" {
+                classes.push(kind);
+            }
+        },
+    );
+    assert_eq!(classes, ["function", "keyword", "", "function", ""]);
 }

@@ -228,7 +228,7 @@ let preview = adults |> take(10)
 
 ## Arguments
 
-Use one argument style per call. Group related options into a record when the same group travels together.
+Use one argument style per call. Choose `fn resize named(width Int, height Int):` when a positional call could silently swap two values. Group related options into a record when the same group travels together.
 
 ```text
 fn clamp_value(

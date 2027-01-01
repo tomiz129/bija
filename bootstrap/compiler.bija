@@ -652,6 +652,10 @@ fn expr(t List{String}, a Int, b Int) String:
 		if has("ABCDEFGHIJKLMNOPQRSTUVWXYZ", ch(first, 0)):
 			return "(T_${first}<${item}> { ${args} })"
 		.
+		if open + 2 < b and t[open + 2] == "=":
+			let fields = named_fields(t, open + 1, b - 1)
+			return "named_${first}<${item}>(Pack{std::tuple{${fields}}})"
+		.
 		return "f_${first}<${item}>(${args})"
 	.
 	if open == a + 1 and identifier(first):
@@ -705,6 +709,10 @@ fn expr(t List{String}, a Int, b Int) String:
 		if (first == "!" or first == "#") and open == a + 4 and identifier(t[a + 1]):
 			let receiver String = String(t[a + 1])
 			if first == "#":
+				if open + 2 < b and t[open + 2] == "=":
+					let fields = named_fields(t, open + 1, b - 1)
+					return "std::move(own_${receiver}).named_take_${method}(Pack{std::tuple{${fields}}})"
+				.
 				return "std::move(own_${receiver}).take_${method}(${args})"
 			.
 			if open + 2 < b and t[open + 2] == "=":
@@ -776,11 +784,20 @@ fn type_prefix(t List{String}, end Int) String:
 .
 
 fn requirement(t List{String}, n Int) String:
-	if n < 5 or t[0] != "fn" or not identifier(t[1]) or t[2] != "(":
+	if n < 5 or t[0] != "fn" or not identifier(t[1]):
 		return "INVALID_REQUIREMENT"
 	.
 	let name String = String(t[1])
-	var i = 3
+	var i = 2
+	var guard String = ""
+	if t[i] == "named":
+		guard = "E_NAMED{}"
+		i += 1
+	.
+	if t[i] != "(":
+		return "INVALID_REQUIREMENT"
+	.
+	i += 1
 	var receiver String = "std::as_const(obj).f_"
 	if t[i] == "!":
 		receiver = "obj.mut_"
@@ -790,7 +807,7 @@ fn requirement(t List{String}, n Int) String:
 		return "MISSING_SELF"
 	.
 	i += 1
-	var args String = ""
+	var args String = String(guard)
 	for i < n and t[i] == ",":
 		i += 2
 		let start = i
@@ -825,7 +842,12 @@ fn signature(t List{String}, n Int) String:
 	if open >= n - 2:
 		return "INVALID_FUNCTION"
 	.
-	let prefix = type_prefix(t, open)
+	let only = open > 2 and t[open - 1] == "named"
+	var end = open
+	if only:
+		end -= 1
+	.
+	let prefix = type_prefix(t, end)
 	var code String = "${prefix}static auto f_${name}("
 	var separator String = ""
 	var qualifier String = ""
@@ -833,7 +855,7 @@ fn signature(t List{String}, n Int) String:
 	var setup String = " CallDepth bija_depth;"
 	var keys String = "\"\""
 	var unpack String = ""
-	var named = open == 2
+	var named = end == 2 or only
 	var storage String = "static "
 	var i = open + 1
 	if i + 1 < n and (t[i] == "!" or t[i] == "#") and t[i + 1] == "self":
@@ -843,7 +865,7 @@ fn signature(t List{String}, n Int) String:
 		if t[i] == "#":
 			name = "take_${name}"
 			qualifier = " &&"
-			named = false
+			named = only
 		.
 		storage = ""
 		call_prefix = ""
@@ -861,6 +883,11 @@ fn signature(t List{String}, n Int) String:
 		if t[i] == ",":
 			i += 1
 		.
+	.
+	// Only a labeled call can supply the hidden tag. Omitted defaults
+	// still permit an empty call, and the receiver never needs a label.
+	if only:
+		keys = ""
 	.
 	for i < n - 1 and t[i] != ")":
 		let arg String = String(t[i])
@@ -893,6 +920,14 @@ fn signature(t List{String}, n Int) String:
 		var fallback String = ""
 		if i < stop:
 			fallback = expr(t, i + 1, stop)
+		.
+		if only and separator == "":
+			code = "${code}E_NAMED"
+			if fallback != "":
+				code = "${code} = {}"
+			.
+			code = "${code}, "
+			unpack = "E_NAMED{}, "
 		.
 		var offset = start
 		var mode String = "const "
@@ -931,7 +966,10 @@ fn signature(t List{String}, n Int) String:
 			getter = "first"
 		.
 		unpack = "${unpack}${separator}p.template ${getter}<\"${arg}\">(${fallback})"
-		keys = "${keys},\"${arg}\""
+		if keys != "":
+			keys = "${keys},"
+		.
+		keys = "${keys}\"${arg}\""
 		i = stop
 		separator = ", "
 		if i < n - 1 and t[i] == ",":
@@ -942,7 +980,15 @@ fn signature(t List{String}, n Int) String:
 		return "MISSING_PAREN"
 	.
 	if named and unpack != "":
-		code = "template<class P> ${storage}auto named_${name}(P p)${qualifier} { static_assert(P::template valid<${keys}>()); return ${call_prefix}${name}(${unpack}); } ${code}"
+		if qualifier == " &&":
+			call_prefix = "std::move(*this)."
+		.
+		let wrapper = "${storage}auto named_${name}(auto p)${qualifier} { static_assert(decltype(p)::template valid<${keys}>()); return ${call_prefix}${name}"
+		if end > 2:
+			let item String = String(t[3])
+			code = "${prefix}${wrapper}<T_${item}>(${unpack}); } ${code}"
+		.
+		code = "${wrapper}(${unpack}); } ${code}"
 	.
 	if i == n - 2:
 		return "${code})${qualifier} -> void {${setup}"

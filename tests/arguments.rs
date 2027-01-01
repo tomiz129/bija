@@ -64,3 +64,73 @@ fn invalid_defaults_are_checked_even_if_unused() {
         reject(&format!("fn f({params}):\n."), code)
     }
 }
+
+#[test]
+fn named_only_preserves_order_defaults_and_contextual_identifiers() {
+    let src = r#"fn mark(n Int) Int:
+	print(n)
+	return n
+.
+fn digits named(
+	a Int = 1
+	b Int = 2
+) Int:
+	return a * 10 + b
+.
+fn named(named Int) Int:
+	return named
+.
+fn main():
+	print(digits(b = mark(4), a = mark(3)))
+	print(digits())
+	print(digits(b = 5))
+	print(named(6))
+."#;
+    let mut out = vec![];
+    compile_source(src)
+        .unwrap()
+        .run("main", &[], &mut out)
+        .unwrap();
+    assert_eq!(out, b"4\n3\n34\n12\n15\n6\n");
+    let formatted = bija::format_source(src).unwrap();
+    assert!(formatted.contains("fn digits named(\n"));
+    compile_source(&formatted).unwrap();
+}
+
+#[test]
+fn named_only_diagnostics() {
+    for (call, code) in [
+        ("f(1)", "E_NAMED"),
+        ("f(1, 2)", "E_NAMED"),
+        ("1 |> f", "E_NAMED"),
+        ("1 |> f(b = 3)", "E_NAMED"),
+        ("f(1, b = 2)", "E_MIXED"),
+        ("f(a = 1, 2)", "E_MIXED"),
+        ("f(a = 1, a = 2)", "E_DUP"),
+        ("f(b = 1)", "E_ARITY"),
+        ("f(c = 1)", "E_ARG"),
+    ] {
+        reject(
+            &format!("fn f named(a Int, b Int = 2):\n.\nfn main():\n\t{call}\n."),
+            code,
+        );
+    }
+}
+
+#[test]
+fn named_only_methods_generics_and_repl() {
+    let src = "fn show{T} named(value T):\n\tprint(value)\n.";
+    let mut s = bija::Session::default();
+    s.submit(src, vec![]).unwrap();
+    for call in ["show(1)", "show{Int}(1)"] {
+        assert_eq!(s.submit(call, vec![]).unwrap_err().code, "E_NAMED");
+    }
+    let mut out = vec![];
+    s.submit("show(value = 3)", &mut out).unwrap();
+    s.submit("show{Int}(value = 4)", &mut out).unwrap();
+    assert_eq!(out, b"3\n4\n");
+    let src = include_str!("../examples/counter.bija").replace("fn add(", "fn add named(");
+    compile_source(&src).unwrap();
+    reject(&src.replace("amount = 5", "5"), "E_NAMED");
+    reject(&src.replacen("fn add named(", "fn add(", 1), "E_CONSTRAINT");
+}

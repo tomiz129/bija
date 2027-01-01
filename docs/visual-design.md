@@ -42,7 +42,7 @@ Try the same example with nested blocks, long names and errors. Compare formatte
 - Limit how much a reader must track at once. If a nested expression hides an intermediate decision, give its result a name.
 - Test a plain, uncolored diff. Syntax highlighting may reinforce a distinction, but the text must carry it on its own.
 
-For example, compare `rect!.resize(5, 4)` with `rect!.resize(width = 5, height = 4)`. Can readers tell which number sets the height without opening the method? This is a design test. Both calls are valid.
+For example, compare `rect!.resize(5, 4)` with `rect!.resize(width = 5, height = 4)`. Can readers tell which number sets the height without opening the method? Both calls are valid for an ordinary method. With `fn resize named(self!, width Int, height Int):` only the labeled call is valid. Placing `named` beside the list shows that the rule covers every argument.
 
 Adapted from [Nagoya University’s handbook on visual communication](https://web.cshe.nagoya-u.ac.jp/publication/handbook/img/design_fundation.pdf), pp. 10–22 and 48.
 

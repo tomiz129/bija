@@ -26,6 +26,7 @@ struct Parameter {
 }
 #[derive(Clone)]
 struct Signature {
+    named_only: bool,
     restricted: bool,
     path: Option<Vec<usize>>,
     sources: Option<Vec<usize>>,
@@ -408,7 +409,7 @@ impl<'a> Compiler<'a> {
             .ok_or_else(|| at.error("E_GENERIC", format!("{name} の型引数を確認してください")))?;
         let start = self.loans.len();
         let mut writes = vec![];
-        self.arguments(&sig.params, args, at, 0, &mut writes)?;
+        self.call_arguments(sig, args, at, 0, &mut writes)?;
         self.loans.truncate(start);
         self.record_call(at, sig, None, args)?;
         self.emit(Call(sig.index, writes, at));
@@ -700,7 +701,7 @@ impl<'a> Compiler<'a> {
                     })
                     .ok_or_else(|| at.error("E_METHOD", format!("未定義のメソッド {key}")))?;
                 self.pass(base, marker, sig.params[0].pass, ty, 0, &mut writes)?;
-                self.arguments(&sig.params[1..], args, at, 1, &mut writes)?;
+                self.call_arguments(sig, args, at, 1, &mut writes)?;
                 self.loans.truncate(start);
                 self.record_call(at, sig, Some(base), args)?;
                 self.emit(Call(sig.index, writes, at));
@@ -886,7 +887,7 @@ impl<'a> Compiler<'a> {
                     .ok_or_else(|| at.error("E_NAME", format!("未定義の関数 {name}")))?;
                 let start = self.loans.len();
                 let mut writes = Vec::new();
-                self.arguments(&sig.params, args, at, 0, &mut writes)?;
+                self.call_arguments(sig, args, at, 0, &mut writes)?;
                 self.loans.truncate(start);
                 self.record_call(at, sig, None, args)?;
                 self.emit(Call(sig.index, writes, at));
@@ -970,6 +971,36 @@ impl<'a> Compiler<'a> {
             }
         }
     }
+    // A receiver is supplied by method syntax. A pipeline, in contrast,
+    // supplies an unlabeled first parameter and cannot satisfy this contract.
+    fn call_arguments(
+        &mut self,
+        sig: &Signature,
+        args: &[Arg<'_>],
+        at: Pos,
+        offset: usize,
+        writes: &mut Vec<WriteBack>,
+    ) -> Result<()> {
+        let params = &sig.params[offset..];
+        if sig.named_only
+            && let Some(arg) = args.iter().find(|arg| arg.name.is_none())
+        {
+            if arg.piped {
+                return Err(at.error(
+                    "E_NAMED",
+                    "named の関数にはパイプラインで渡せません。引数名を指定して呼び出してください",
+                ));
+            }
+            if args.iter().all(|a| a.name.is_none())
+                && let Some(first) = params.first()
+            {
+                return Err(arg.expr.at.error("E_NAMED", format!("この呼び出しではすべての引数に名前が必要です。{} = 値 のように指定してください", first.name)));
+            }
+        }
+        self.arguments(params, args, at, offset, writes)?;
+        Ok(())
+    }
+
     // Evaluate explicit arguments in source order, then permute the VM stack.
     fn arguments(
         &mut self,
@@ -2022,6 +2053,7 @@ fn compile_pass(
             ));
         }
         let sig = Signature {
+            named_only: f.named_only,
             restricted: f.restricted,
             path: None,
             sources: lifetimes::contract(f, &env)?,
@@ -2063,11 +2095,11 @@ fn compile_pass(
                     _=>None
                 });
                 let matches=signature.is_some_and(|sig|{
-                    sig.result==method.result && sig.params.len()==method.params.len()+1
+                    sig.named_only == method.named_only && sig.result==method.result && sig.params.len()==method.params.len()+1
                     && sig.params[0].ty==ty && sig.params[0].pass==method.receiver
                     && sig.params[1..].iter().zip(&method.params).all(|(p,(label,pass,ty))|p.name==*label && p.pass==*pass && p.ty==*ty)
                 });
-                if !matches{return Err(at.error("E_CONSTRAINT",format!("{} の条件を満たす {} が必要です。引数名、借用方法、型を確認してください",interface.name,key)));}
+                if !matches{return Err(at.error("E_CONSTRAINT",format!("{} の条件を満たす {} が必要です。named の有無、引数名、借用方法、型を確認してください",interface.name,key)));}
             }
             Ok(())
         })?;

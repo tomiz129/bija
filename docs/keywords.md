@@ -7,6 +7,7 @@ Use this design index with the [language specification](specification.md). Libra
 | Form | Meaning |
 |---|---|
 | `fn`, `return` | Define a function and return a result |
+| `named` after a function name or its type parameters | Require argument names at the call site. Elsewhere it can be an identifier. |
 | `let`, `var`, `const` | Immutable binding, mutable binding, fixed binding |
 | `struct`, `enum`, `alias` | Record, variants, alternative type name |
 | `pub`, `import` | Visibility and modules |

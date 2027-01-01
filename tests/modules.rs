@@ -16,6 +16,11 @@ fn qualified_imports_and_diagnostics() {
         "base",
         "fn private(n Int) Int:\n\treturn n + 1\n.\npub fn inc(x Int) Int:\n\treturn private(x)\n.",
     );
+    write("labels", "pub fn inc named(n Int) Int:\n\treturn n + 1\n.");
+    assert_eq!(
+        run("import labels\nprint(labels.inc(n = 3))").stdout,
+        b"4\n"
+    );
     for name in ["left", "right"] {
         write(
             name,
@@ -30,6 +35,7 @@ fn qualified_imports_and_diagnostics() {
     );
     assert_eq!(output.stdout, b"5\n");
     for (src, err) in [
+        ("import labels\nlabels.inc(3)", "E_NAMED"),
         ("import base\nbase.private(1)", "E_PRIVATE"),
         ("import left\nbase.inc(1)", "E_NAME"),
         ("import base\ninc(1)", "E_NAME"),
@@ -55,7 +61,7 @@ fn qualified_imports_and_diagnostics() {
         String::from_utf8_lossy(&run("import left\nprint(left.number(0))").stderr)
             .contains("base.bija:2:")
     );
-    for name in ["base", "left", "right", "app"] {
+    for name in ["base", "left", "right", "app", "labels"] {
         fs::remove_file(dir.join(format!("{name}.bija"))).unwrap();
     }
     fs::remove_dir(dir).unwrap();

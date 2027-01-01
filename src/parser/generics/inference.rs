@@ -110,6 +110,7 @@ impl<'s> Factory<'s> {
         let mut c = Cursor::new(t.header.clone(), &scratch);
         c.expect("fn")?;
         c.name()?;
+        c.named_only()?;
         let params = c.group(|c| {
             if c.peek().text == "var" {
                 c.take()?;

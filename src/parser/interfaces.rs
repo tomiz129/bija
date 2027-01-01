@@ -8,6 +8,7 @@ pub(crate) struct Interface {
 #[derive(Clone)]
 pub(crate) struct Requirement {
     pub name: String,
+    pub named_only: bool,
     pub receiver: Pass,
     pub params: Vec<(String, Pass, Type)>,
     pub result: Type,
@@ -59,6 +60,7 @@ pub(super) fn collect<'s>(
                     .pos
                     .error("E_DUP", "同じメソッドを複数回指定できません"));
             }
+            let named_only = row.named_only()?;
             let mut receiver = None;
             let mut seen = std::collections::HashSet::new();
             let params = row.group(|c| {
@@ -91,6 +93,7 @@ pub(super) fn collect<'s>(
             };
             row.finish()?;
             methods.push(Requirement {
+                named_only,
                 name: method.text.into(),
                 receiver,
                 params: params.into_iter().flatten().collect(),

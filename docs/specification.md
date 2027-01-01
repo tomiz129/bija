@@ -117,6 +117,33 @@ fn main():
 360
 ```
 
+### Requiring argument names
+
+Put `named` between the function name and `(` when swapping values would change their meaning. The caller must label every argument it supplies. For example, `power(2, 3)` and `power(3, 2)` both use two integers, but exchanging the base and exponent changes the result.
+
+```bija
+fn power named(base Int, exponent Int = 2) Int:
+	return base ** exponent
+.
+
+fn main():
+	print(power(base = 3))
+	print(power(exponent = 3, base = 2))
+.
+```
+
+```output
+9
+8
+```
+
+- `power(2, 3)` and `2 |> power(exponent = 3)` fail with `E_NAMED`. A pipeline supplies its first argument without a name. Mixing positions and names within the parentheses still gives `E_MIXED`.
+- Omitted defaults need no label. If all parameters have defaults, `f()` is valid. Evaluate supplied expressions once in the order written.
+- A method such as `fn resize named(self!, width Int, height Int):` takes `rect!.resize(width = 5, height = 4)`. The receiver is outside the argument list at the call site. An interface and its implementation must agree on `named`.
+- Put type parameters first, as in `fn show{T} named(value T):`. The rule applies whether type arguments are written or inferred. `named` is contextual and remains available as an identifier elsewhere.
+
+Ordinary functions still accept positional calls, including when several parameters have the same type. Adding `named` to an existing public function breaks positional calls.
+
 <a id="ownership"></a>
 ## 5. Ownership and borrowing
 

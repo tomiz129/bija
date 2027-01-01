@@ -553,7 +553,7 @@ impl Compiler<'_> {
         };
         let start = self.loans.len();
         let mut writes = vec![];
-        self.arguments(&sig.params, args, at, 0, &mut writes)?;
+        self.call_arguments(sig, args, at, 0, &mut writes)?;
         self.loans.truncate(start);
         self.record_call(at, sig, None, args)?;
         self.emit(Call(sig.index, writes, at));
