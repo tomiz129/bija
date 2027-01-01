@@ -98,7 +98,7 @@ main pre code{padding:0}
 <p><code>Map{K, V}</code> はキー <code>K</code> と値 <code>V</code> を対応付けます。既存のキーへの代入は、その値を更新します。</p>
 <div class="example-wrap"><pre class="language-bija"><code><span class="keyword">var</span> m <span class="type">Map</span>{<span class="type">Int</span>, <span class="type">Int</span>} = [<span class="constant">1</span> = <span class="constant">10</span>]
 m[<span class="constant">1</span>] = <span class="constant">11</span>
-<span class="keyword">let</span> added = <span class="mark">!</span>m.<span class="function">add</span>(<span class="constant">1</span>, <span class="constant">20</span>)
+<span class="keyword">let</span> added = m<span class="mark">!</span>.<span class="function">add</span>(<span class="constant">1</span>, <span class="constant">20</span>)
 <span class="function">print</span>(added)
 <span class="function">print</span>(m[<span class="constant">1</span>])</code></pre></div><div class="example-wrap"><pre class="language-output"><code>false
 11</code></pre></div>

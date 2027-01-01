@@ -97,7 +97,7 @@ main pre code{padding:0}
     <p><strong>English</strong> · <a href="00.ja.html">日本語</a></p>
 <p>Bija is a statically typed language designed to make two things easy to see as you read code. Where does a block end? Which values can a call change?</p>
 <div class="example-wrap"><pre class="language-bija"><code><span class="keyword">var</span> numbers <span class="type">List</span>{<span class="type">Int</span>} = [<span class="constant">1</span>, <span class="constant">2</span>]
-<span class="mark">!</span>numbers.<span class="function">append</span>(<span class="constant">3</span>)
+numbers<span class="mark">!</span>.<span class="function">append</span>(<span class="constant">3</span>)
 <span class="keyword">for</span> n <span class="keyword">in</span> numbers:
 	<span class="function">print</span>(n)
 .</code></pre></div><div class="example-wrap"><pre class="language-output"><code>1
@@ -105,7 +105,7 @@ main pre code{padding:0}
 3</code></pre></div>
 <ul>
 <li><strong>Type inference.</strong> The list has an explicit type, <code>List{Int}</code>. The compiler infers that each element <code>n</code> is an <code>Int</code>.</li>
-<li><strong>Visible mutation.</strong> The <code>!</code> in <code>!numbers.append(3)</code> lets the method change the list. The call <code>print(n)</code> only reads its argument, so it needs no marker.</li>
+<li><strong>Visible mutation.</strong> The <code>!</code> in <code>numbers!.append(3)</code> lets the method change the list. The call <code>print(n)</code> only reads its argument, so it needs no marker.</li>
 <li><strong>Explicit block boundaries.</strong> The colon at the end of the <code>for</code> line opens the loop body. A period on its own line closes it.</li>
 </ul>
 <hr />

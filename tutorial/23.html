@@ -95,19 +95,19 @@ main pre code{padding:0}
     
     <h1 class="title">23　Reading and mutation</h1>
     <p><strong>English</strong> · <a href="23.ja.html">日本語</a></p>
-<p>A <code>!</code> before the parameter type permits modification of the caller’s value. Mark the argument at the call site too.</p>
-<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">increment</span>(n <span class="mark">!</span><span class="type">Int</span>):
+<p>A <code>!</code> after the parameter type permits modification of the caller’s value. Mark the argument at the call site too.</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">increment</span>(n <span class="type">Int</span><span class="mark">!</span>):
 	n += <span class="constant">1</span>
 .
 
 <span class="keyword">fn</span> <span class="function">main</span>():
 	<span class="keyword">var</span> n = <span class="constant">3</span>
 	<span class="function">print</span>(n)
-	<span class="function">increment</span>(<span class="mark">!</span>n)
+	<span class="function">increment</span>(n<span class="mark">!</span>)
 	<span class="function">print</span>(n)
 .</code></pre></div><div class="example-wrap"><pre class="language-output"><code>3
 4</code></pre></div>
-<p><code>print(n)</code> reads the value. <code>increment(!n)</code> changes that same variable.</p>
+<p><code>print(n)</code> reads the value. <code>increment(n!)</code> changes that same variable.</p>
 <hr />
 <p><a href="22.html">← Methods</a> <a href="README.html">Contents</a> <a href="24.html">Ownership transfer →</a></p>
 

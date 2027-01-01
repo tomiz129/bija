@@ -95,18 +95,18 @@ main pre code{padding:0}
     
     <h1 class="title">24　Ownership transfer</h1>
     <p><strong>English</strong> · <a href="24.ja.html">日本語</a></p>
-<p>A plain <code>String</code> parameter borrows the text for reading. A <code>#String</code> parameter takes ownership.</p>
-<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">take</span>(s <span class="mark">#</span><span class="type">String</span>) <span class="type">Int</span>:
+<p>A plain <code>String</code> parameter borrows the text for reading. A <code>String#</code> parameter takes ownership.</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">take</span>(s <span class="type">String</span><span class="mark">#</span>) <span class="type">Int</span>:
 	<span class="keyword">return</span> s.<span class="function">length</span>()
 .
 
 <span class="keyword">fn</span> <span class="function">main</span>():
 	<span class="keyword">let</span> text <span class="type">String</span> = <span class="string">"Bija"</span>
 	<span class="function">print</span>(text)
-	<span class="function">print</span>(<span class="function">take</span>(<span class="mark">#</span>text))
+	<span class="function">print</span>(<span class="function">take</span>(text<span class="mark">#</span>))
 .</code></pre></div><div class="example-wrap"><pre class="language-output"><code>Bija
 4</code></pre></div>
-<p>A literal alone infers <code>&amp;String</code>. The explicit <code>String</code> creates an owned value. The first <code>print</code> leaves <code>text</code> available. Adding <code>print(text)</code> after <code>take(#text)</code> would use a moved value.</p>
+<p>A literal alone infers <code>String&amp;</code>. The explicit <code>String</code> creates an owned value. The first <code>print</code> leaves <code>text</code> available. Adding <code>print(text)</code> after <code>take(text#)</code> would use a moved value.</p>
 <hr />
 <p><a href="23.html">← Reading and mutation</a> <a href="README.html">Contents</a> <a href="25.html">Borrow lifetimes →</a></p>
 

@@ -95,8 +95,8 @@ main pre code{padding:0}
     
     <h1 class="title">25　Borrow lifetimes</h1>
     <p><strong>English</strong> · <a href="25.ja.html">日本語</a></p>
-<p>The return type <code>&amp;String</code> refers to existing text. Here the compiler infers that the result borrows from <code>s</code>.</p>
-<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">view</span>(s <span class="type">String</span>) <span class="mark">&amp;</span><span class="type">String</span>:
+<p>The return type <code>String&amp;</code> refers to existing text. Here the compiler infers that the result borrows from <code>s</code>.</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">view</span>(s <span class="type">String</span>) <span class="type">String</span><span class="mark">&amp;</span>:
 	<span class="keyword">return</span> s
 .
 

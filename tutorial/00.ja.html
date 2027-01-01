@@ -97,7 +97,7 @@ main pre code{padding:0}
     <p><a href="00.html">English</a> · <strong>日本語</strong></p>
 <p>Bija は、コードを読んだときに「どこまでが処理のまとまりか」「どの値が変わり得るか」が分かるように設計した静的型付け言語です。</p>
 <div class="example-wrap"><pre class="language-bija"><code><span class="keyword">var</span> numbers <span class="type">List</span>{<span class="type">Int</span>} = [<span class="constant">1</span>, <span class="constant">2</span>]
-<span class="mark">!</span>numbers.<span class="function">append</span>(<span class="constant">3</span>)
+numbers<span class="mark">!</span>.<span class="function">append</span>(<span class="constant">3</span>)
 <span class="keyword">for</span> n <span class="keyword">in</span> numbers:
 	<span class="function">print</span>(n)
 .</code></pre></div><div class="example-wrap"><pre class="language-output"><code>1
@@ -105,7 +105,7 @@ main pre code{padding:0}
 3</code></pre></div>
 <ul>
 <li><strong>型は推論できます。</strong> リストの型は <code>List{Int}</code> と書きました。要素を取り出す <code>n</code> の型は、コンパイラが <code>Int</code> と判断します。</li>
-<li><strong>変更の可能性が呼び出し側に見えます。</strong> <code>!numbers.append(3)</code> の <code>!</code> は、リストの変更を許す印です。<code>print(n)</code> は値を読むだけなので印がありません。</li>
+<li><strong>変更の可能性が呼び出し側に見えます。</strong> <code>numbers!.append(3)</code> の <code>!</code> は、リストの変更を許す印です。<code>print(n)</code> は値を読むだけなので印がありません。</li>
 <li><strong>ブロックの両端に印があります。</strong> <code>for</code> の行末の <code>:</code> で繰り返しが始まり、単独の <code>.</code> で終わります。</li>
 </ul>
 <hr />
