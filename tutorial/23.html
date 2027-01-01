@@ -108,6 +108,12 @@ main pre code{padding:0}
 .</code></pre></div><div class="example-wrap"><pre class="language-output"><code>3
 4</code></pre></div>
 <p><code>print(n)</code> reads the value. <code>increment(n!)</code> changes that same variable.</p>
+<p><code>add</code> returns <code>true</code> only when it inserts a new element. Try starting with <code>[40]</code> instead of <code>[]</code>.</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">var</span> ids <span class="type">Set</span>{<span class="type">Int</span>} = []
+<span class="keyword">if</span> ids<span class="mark">!</span>.<span class="function">add</span>(<span class="constant">40</span>):
+	<span class="function">print</span>(<span class="constant">40</span>)
+.</code></pre></div><div class="example-wrap"><pre class="language-output"><code>40</code></pre></div>
+<p><code>if ids!.add(40) and enabled:</code> fails with <code>E_CONDITION</code>. The same rule applies to <code>or</code>, in either order, even with parentheses. To always try the insertion, write <code>let added = ids!.add(40)</code> first, then <code>if added and enabled:</code>. To skip insertion when disabled, nest the original test inside <code>if enabled:</code>.</p>
 <hr />
 <p><a href="22.html">← Methods</a> <a href="README.html">Contents</a> <a href="24.html">Ownership transfer →</a></p>
 

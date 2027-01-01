@@ -108,6 +108,12 @@ main pre code{padding:0}
 .</code></pre></div><div class="example-wrap"><pre class="language-output"><code>3
 4</code></pre></div>
 <p><code>print(n)</code> は値を読むだけです。<code>increment(n!)</code> は同じ変数の中身を変更します。</p>
+<p><code>add</code> は新しい要素を追加できたときだけ <code>true</code> を返します。<code>[]</code> を <code>[40]</code> に変えてみましょう。</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">var</span> ids <span class="type">Set</span>{<span class="type">Int</span>} = []
+<span class="keyword">if</span> ids<span class="mark">!</span>.<span class="function">add</span>(<span class="constant">40</span>):
+	<span class="function">print</span>(<span class="constant">40</span>)
+.</code></pre></div><div class="example-wrap"><pre class="language-output"><code>40</code></pre></div>
+<p><code>if ids!.add(40) and enabled:</code> は <code>E_CONDITION</code> になります。<code>or</code> も同様で、左右を入れ替えても括弧で囲んでもエラーです。必ず追加を試すなら、先に <code>let added = ids!.add(40)</code> と書き、<code>if added and enabled:</code> で判定します。<code>enabled</code> が真のときだけ追加するなら、上の <code>if</code> を <code>if enabled:</code> の中に置きます。</p>
 <hr />
 <p><a href="22.ja.html">← メソッド</a> <a href="README.ja.html">目次</a> <a href="24.ja.html">所有権の移動 →</a></p>
 
