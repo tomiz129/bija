@@ -33,4 +33,4 @@
 - `import  pub`　[モジュール](35.ja.md)
 - `unsafe`　[実行プロファイル](36.ja.md)
 
-[目次](README.ja.md) · [言語仕様](https://github.com/unhurriedhelix129/bija/blob/main/docs/言語仕様.md)
+[目次](README.ja.md) · [言語仕様](https://github.com/tomiz129/bija/blob/main/docs/言語仕様.md)

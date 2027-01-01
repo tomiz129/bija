@@ -33,4 +33,4 @@ Find the operation you need and follow the link to its example.
 - `import  pub`　[Modules](35.md)
 - `unsafe`　[Execution profiles](36.md)
 
-[Contents](README.md) · [Language specification](https://github.com/unhurriedhelix129/bija/blob/main/docs/specification.md)
+[Contents](README.md) · [Language specification](https://github.com/tomiz129/bija/blob/main/docs/specification.md)
