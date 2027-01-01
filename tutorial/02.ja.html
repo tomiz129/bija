@@ -102,6 +102,11 @@ y += x
 <span class="keyword">const</span> z = y
 <span class="function">print</span>(z)</code></pre></div><div class="example-wrap"><pre class="language-output"><code>5</code></pre></div>
 <p><code>y += x</code> は <code>y</code> に <code>x</code> を加えます。<code>const</code> には実行時に決まる値も使えます。</p>
+<p>同じ名前を新しい型で宣言し直せるのは <code>let</code> だけです。2行目では整数を読み、比較結果の真偽値を同じ名前で宣言します。</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">let</span> count = <span class="constant">3</span>
+<span class="keyword">let</span> count = count &gt; <span class="constant">0</span>
+<span class="keyword">let</span> count = <span class="constant">4</span></code></pre></div><div class="example-wrap"><pre class="language-error"><code>E_LET_REUSE</code></pre></div>
+<p>3行目は元の整数型に戻るため、コンパイルエラーです。最初の個数と区別できるように、<code>let next_count = 4</code> と別の名前を付けます。</p>
 <hr />
 <p><a href="01.ja.html">← Hello, World!</a> <a href="README.ja.html">目次</a> <a href="03.ja.html">型と型推論 →</a></p>
 

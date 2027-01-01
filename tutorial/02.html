@@ -95,13 +95,18 @@ main pre code{padding:0}
     
     <h1 class="title">02　Bindings</h1>
     <p><strong>English</strong> · <a href="02.ja.html">日本語</a></p>
-<p><code>let</code> binds a name once. Use <code>var</code> to allow reassignment. <code>const</code> forbids both reassignment and redeclaration.</p>
+<p>A <code>let</code> binding cannot be reassigned. Use <code>var</code> to allow reassignment. <code>const</code> forbids both reassignment and redeclaration.</p>
 <div class="example-wrap"><pre class="language-bija"><code><span class="keyword">let</span> x = <span class="constant">2</span>
 <span class="keyword">var</span> y = <span class="constant">3</span>
 y += x
 <span class="keyword">const</span> z = y
 <span class="function">print</span>(z)</code></pre></div><div class="example-wrap"><pre class="language-output"><code>5</code></pre></div>
 <p><code>y += x</code> adds <code>x</code> to <code>y</code>. A <code>const</code> can hold a value computed at run time.</p>
+<p>Only <code>let</code> can reuse a name for a new type. The second line reads the number and binds the name to a Boolean.</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">let</span> count = <span class="constant">3</span>
+<span class="keyword">let</span> count = count &gt; <span class="constant">0</span>
+<span class="keyword">let</span> count = <span class="constant">4</span></code></pre></div><div class="example-wrap"><pre class="language-error"><code>E_LET_REUSE</code></pre></div>
+<p>The third line returns to the original integer type. Use <code>let next_count = 4</code> so the two counts are easy to distinguish.</p>
 <hr />
 <p><a href="01.html">← Hello, World!</a> <a href="README.html">Contents</a> <a href="03.html">Types and inference →</a></p>
 
