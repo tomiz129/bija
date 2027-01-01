@@ -61,6 +61,7 @@ pub(crate) enum Instruction {
 
 pub(crate) struct Code {
     pub audit: Vec<(String,crate::Diagnostic)>,
+    pub hints: Vec<(Pos, String)>,
     pub warnings: Vec<crate::Diagnostic>,
     pub at: Pos,
     pub params: Vec<(Pos, Type, Option<Value>)>,

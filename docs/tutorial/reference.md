@@ -4,7 +4,7 @@
 
 Find the operation you need and follow the link to its example.
 
-- `let  var  const`　[Bindings](02.md)
+- `let  var`　[Bindings](02.md)
 - `/  %  **`　[Arithmetic](04.md)
 - `==  and  or  not`　[Comparisons and logic](05.md)
 - `fn  return  :  .`　[Functions](06.md)

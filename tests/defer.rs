@@ -14,7 +14,7 @@ fn each_exit_unwinds_only_the_scopes_it_leaves() {
         include_str!("../examples/defer.out"),
     );
     output(
-        "fn main():\n\tlet x = 1\n\tdefer print(x)\n\tlet x = true\n\tdefer print(x)\n.",
+        "fn main():\n\tlet x = 1\n\tdefer print(x)\n\tlet ready = true\n\tdefer print(ready)\n.",
         "true\n1\n",
     );
 }

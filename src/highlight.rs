@@ -69,8 +69,8 @@ pub fn highlight(mut s: &str, mut emit: impl FnMut(&'static str, &str)) {
                 }
                 "if" | "when" | "match" | "default" | "for" | "in" | "return" | "break"
                 | "continue" | "defer" | "try" | "fn" | "pub" | "import" | "let" | "var"
-                | "const" | "struct" | "enum" | "interface" | "alias" | "from" | "unsafe"
-                | "as" | "and" | "not" | "or" => "keyword",
+                | "struct" | "enum" | "interface" | "alias" | "from" | "unsafe" | "as" | "and"
+                | "not" | "or" => "keyword",
                 "true" | "false" | "Some" | "None" | "Ok" | "Err" => "constant",
                 "!" | "#" | "&" | "|>" | ".." | "**" => "mark",
                 _ if word.as_bytes()[0].is_ascii_digit() => "constant",

@@ -36,8 +36,6 @@ struct Signature {
 }
 #[derive(Clone)]
 struct Binding {
-    // Follow lexical scope and REPL rollback with the binding, not the VM slot.
-    prior_types: Vec<Type>,
     roots: Vec<usize>,
     slot: usize,
     mode: Mode,
@@ -57,6 +55,7 @@ struct Layout {
 }
 #[derive(Default, Clone)]
 struct Environment {
+    collect_hints: bool,
     profile: Profile,
     offset: usize,
     imports: HashMap<String, HashMap<String, Signature>>,
@@ -151,6 +150,7 @@ impl Environment {
         ops.extend([Push(Value::Unit), Return]);
         Ok(Some(Code {
             audit: vec![],
+            hints: vec![],
             warnings: vec![],
             at,
             params: vec![(at, Type::Struct(id), None)],
@@ -1299,25 +1299,11 @@ impl<'a> Compiler<'a> {
                     } else {
                         (annotation.expect("typed let"), None)
                     };
-                    let mut prior_types = Vec::new();
-                    if let Some(old) = self.locals.get(name.text) {
-                        if old.mode != Mode::Let || *mode != Mode::Let || old.ty == ty {
-                            return Err(name
-                                .pos
-                                .error("E_DUP", "異なる型の let 同士だけ再宣言できます"));
-                        }
-                        if old.prior_types.contains(&ty) {
-                            return Err(name.pos.error(
-                                "E_LET_REUSE",
-                                format!(
-                                    "{} は以前の型 {} に戻せません。別の名前を使ってください",
-                                    name.text,
-                                    self.env.type_name(ty)
-                                ),
-                            ));
-                        }
-                        prior_types.clone_from(&old.prior_types);
-                        prior_types.push(old.ty);
+                    if self.locals.contains_key(name.text) {
+                        return Err(name.pos.error(
+                            "E_DUP",
+                            format!("{} は宣言済みです。別の名前を使ってください", name.text),
+                        ));
                     }
                     let roots = if self.env.carries_view(ty) {
                         if let Some(init) = init {
@@ -1335,20 +1321,10 @@ impl<'a> Compiler<'a> {
                     } else {
                         vec![]
                     };
-                    if let Some(old) = self.locals.get(name.text) {
-                        if roots.contains(&old.slot) {
-                            return Err(name.pos.error(
-                                "E_BORROW",
-                                "借用結果には元の変数と異なる名前を付けてください",
-                            ));
-                        }
-                        self.borrows
-                            .access(self.code.ops.len(), old.slot, name.pos, "E_BORROW");
-                    }
                     if !roots.is_empty() && *mode == Mode::Var {
                         return Err(name
                             .pos
-                            .error("E_LIFETIME", "借用結果は let または const で受けてください"));
+                            .error("E_LIFETIME", "借用結果は let で受けてください"));
                     }
                     let slot = self.code.slots;
                     self.code.slots += 1;
@@ -1368,7 +1344,12 @@ impl<'a> Compiler<'a> {
                             self.borrows.held_fields.insert(slot, path);
                         }
                     }
-                    self.borrows.bind(slot, &roots);
+                    for &root in &roots {
+                        if let Some((key, _)) = self.locals.iter().find(|(_, b)| b.slot == root) {
+                            self.borrows.owners.insert(root, key.clone());
+                        }
+                    }
+                    self.borrows.bind(slot, &roots, name.text, name.pos.line);
                     if let Some(dtor) = self.env.destructor(ty) {
                         self.cleanups.push(Deferred::Destructor(slot, dtor));
                     }
@@ -1379,10 +1360,43 @@ impl<'a> Compiler<'a> {
                     if matches!(ty, Type::Slice(_, true)) {
                         self.borrows.exclusive(slot);
                     }
+                    if self.env.collect_hints && annotation.is_none() && !self.generic {
+                        let mut label = self.env.type_name(ty);
+                        if roots.len() == 1
+                            && let Some((owner, binding)) =
+                                self.locals.iter().find(|(_, b)| b.slot == roots[0])
+                        {
+                            label.push_str(" from ");
+                            label.push_str(owner);
+                            if let Some(path) = self
+                                .borrows
+                                .paths
+                                .get(&slot)
+                                .or_else(|| self.borrows.held_fields.get(&slot))
+                            {
+                                let mut current = binding.ty;
+                                for &index in path {
+                                    let Type::Struct(id) = current else { break };
+                                    let Some(field) = self.env.layouts[id].fields.get(index) else {
+                                        break;
+                                    };
+                                    label.push('.');
+                                    label.push_str(&field.name);
+                                    current = field.ty;
+                                }
+                            }
+                        }
+                        self.code.hints.push((
+                            Pos {
+                                line: name.pos.line,
+                                column: name.pos.column + name.text.chars().count(),
+                            },
+                            label,
+                        ));
+                    }
                     self.locals.insert(
                         name.text.to_owned(),
                         Binding {
-                            prior_types,
                             slot,
                             roots,
                             ty: if alias { ty.target() } else { ty },
@@ -1527,11 +1541,10 @@ impl<'a> Compiler<'a> {
                     self.locals.insert(
                         name.text.into(),
                         Binding {
-                            prior_types: vec![],
                             slot,
                             roots: vec![],
                             ty: Type::Int,
-                            mode: Mode::Const,
+                            mode: Mode::LoopIndex,
                             constant: None,
                         },
                     );
@@ -1746,6 +1759,7 @@ fn constant(env: &Environment, expr: &Expr<'_>, expected: Option<Type>) -> Resul
         result: Type::Unit,
         code: Code {
             audit: vec![],
+            hints: vec![],
             warnings: vec![],
             at,
             params: vec![],
@@ -2153,7 +2167,6 @@ fn compile_body(
     for (slot, param) in f.params.iter().enumerate() {
         let name = param.name;
         let b = Binding {
-            prior_types: vec![],
             roots: vec![],
             slot,
             ty: param.ty,
@@ -2172,6 +2185,7 @@ fn compile_body(
     }
     let code = Code {
         audit: vec![],
+        hints: vec![],
         warnings: vec![],
         at: f.name.pos,
         params: f

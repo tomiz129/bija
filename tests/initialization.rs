@@ -35,7 +35,7 @@ fn invalid_paths() {
         ("x += 1", "E_INIT"),
         ("x = true", "E_TYPE"),
         ("for ok:\n\t\tx = 1\n\t.", "E_ASSIGN"),
-        ("if ok:\n\t\tlet x = true\n\t.\n\tprint(x)", "E_INIT"),
+        ("if ok:\n\t\tlet x = true\n\t.\n\tprint(x)", "E_DUP"),
     ] {
         let src = format!("fn f(ok Bool):\n\tlet x Int\n\t{body}\n.");
         assert_eq!(compile_source(&src).err().unwrap().code, code, "{body}");

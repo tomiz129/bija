@@ -4,6 +4,9 @@ use bija::compile_source;
 const FREE_LAYOUT: [&str; 2] = ["fn main():\n    print(1)\n.", "fn main():\nprint(1)\n."];
 
 const REJECT: &[(&str, &str, usize, usize)] = &[
+    ("const x = 1", "E_RESERVED", 1, 1),
+    ("let x = 1\nlet x = true", "E_DUP", 2, 5),
+    ("let x = 1\nif true:\n\tlet x = 2\n.", "E_DUP", 3, 6),
     ("fn main():\n\tlet default = 1\n.", "E_RESERVED", 2, 6),
     ("var   when = 1", "E_RESERVED", 1, 7),
     ("fn default():\n.", "E_RESERVED", 1, 4),

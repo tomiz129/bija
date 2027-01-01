@@ -94,7 +94,7 @@
     },
     {
       "name": "storage.type.bija",
-      "match": "\\b(?:fn|struct|enum|alias|interface|let|var|const|pub|import)\\b"
+      "match": "\\b(?:fn|struct|enum|alias|interface|let|var|pub|import)\\b"
     },
     {
       "name": "constant.language.bija",

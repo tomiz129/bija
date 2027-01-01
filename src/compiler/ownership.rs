@@ -19,7 +19,7 @@ impl Compiler<'_> {
         {
             return Err(at.error(
                 "E_BORROW",
-                "同じ領域または親子のフィールドを同時に可変借用できません",
+                "同じ領域または親子のフィールドを同時に可変借用できません。読み取り結果を先に別の値で受けてください",
             ));
         }
         Ok(())
@@ -62,7 +62,7 @@ impl Compiler<'_> {
             _ => {}
         });
         if logical && let Some(at) = mutable {
-            return Err(at.error("E_CONDITION", "同じ条件式で可変借用と and・or は併用できません。変更の結果を let で受けてから判定してください"));
+            return Err(at.error("E_CONDITION", "同じ条件式で可変借用と and・or は併用できません。毎回変更するなら先に let で結果を受け、条件付きなら if の中で変更してください"));
         }
         self.expr(e).map(|(ty, _)| ty)
     }
@@ -152,7 +152,7 @@ impl Compiler<'_> {
                     return Err(at.error("E_BORROW", "読み取り借用は変更できません"));
                 }
                 if indexed {
-                    return Err(at.error("E_BORROW", "添字で選んだ要素への可変借用は未対応です"));
+                    return Err(at.error("E_BORROW", "添字で選んだ要素への可変借用は未対応です。要素やフィールドへの直接代入を使ってください"));
                 }
                 if marker != Pass::Mut {
                     return Err(at.error("E_PASS", "変更する対象の直後に ! を付けてください"));
@@ -232,7 +232,16 @@ impl Compiler<'_> {
                     return Ok(());
                 }
                 if marker != Pass::Own {
-                    return Err(at.error("E_MOVE", "名前のある所有値を移動するには # が必要です"));
+                    if let Kind::Name(name) = base.kind
+                        && binding
+                            .is_some_and(|b| !matches!(b.mode, Mode::Param | Mode::MutableParam))
+                    {
+                        return Err(at.error("E_MOVE", format!("所有権を渡す場合は {name}# と書いてください。移動後は {name} を使えません")));
+                    }
+                    return Err(at.error(
+                        "E_MOVE",
+                        "この値は移動できません。所有値を作るか読み取りで渡してください",
+                    ));
                 }
                 let b = binding
                     .ok_or_else(|| at.error("E_MOVE", "ファイル定数から所有権を移動できません"))?;

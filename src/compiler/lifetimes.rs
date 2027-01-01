@@ -12,6 +12,8 @@ pub(super) struct Borrows {
     pub(super) paths: HashMap<usize, Vec<usize>>,
     pub(super) destination: Option<(usize, usize)>,
     pub(super) aliases: HashMap<usize, usize>,
+    labels: HashMap<usize, String>,
+    pub(super) owners: HashMap<usize, String>,
     holders: HashMap<usize, Vec<usize>>,
     exclusive: std::collections::HashSet<usize>,
     pub(super) returned_fields: HashMap<(usize, usize), (usize, Vec<usize>)>,
@@ -232,7 +234,7 @@ impl Compiler<'_> {
         if self.env.carries_view(ty) && !self.roots(e)?.is_empty() {
             return Err(e.at.error(
                 "E_LIFETIME",
-                "コレクションには借用元に依存しない値を格納してください",
+                "借用元に依存する値は格納できません。所有値に変換してください。文字列なら String(view) を使えます",
             ));
         }
         Ok(())
@@ -391,7 +393,17 @@ impl Borrows {
             self.accesses.push((pc, owner, at, "E_EXCLUSIVE"));
         }
     }
-    pub(super) fn bind(&mut self, holder: usize, roots: &[usize]) {
+    pub(super) fn bind(&mut self, holder: usize, roots: &[usize], name: &str, line: usize) {
+        if !roots.is_empty() {
+            self.labels.insert(
+                holder,
+                if line == 0 {
+                    name.to_string()
+                } else {
+                    format!("{name}（{line}行目）")
+                },
+            );
+        }
         for &root in roots {
             if holder != root {
                 self.holders.entry(root).or_default().push(holder);
@@ -417,7 +429,7 @@ impl Borrows {
         }
     }
     // Work backwards from reads to the defining store, including loop back
-    // edges. Each local has a distinct slot even when its name is shadowed.
+    // edges. Each local has a distinct slot, including disjoint scopes.
     pub(super) fn check(&self, code: &super::Code, retained: &[usize]) -> Result<()> {
         use super::Instruction::*;
         if self.accesses.is_empty() {
@@ -481,27 +493,31 @@ impl Borrows {
                 work.extend(predecessors[pc].iter().map(|&p| (p, at)));
             }
             for i in checks {
-                if let Some(at) = live[self.accesses[i].0] {
-                    failures[i] = Some(at);
+                if let Some(at) = live[self.accesses[i].0]
+                    && failures[i].is_none_or(|(_, prior)| slot < prior)
+                {
+                    failures[i] = Some((at, slot));
                 }
             }
         }
-        for (&(_, _, at, kind), next) in self.accesses.iter().zip(failures) {
-            if let Some(p) = next {
+        for (&(_, owner, at, kind), next) in self.accesses.iter().zip(failures) {
+            if let Some((p, holder)) = next {
+                let label = &self.labels[&holder];
+                let source = self.owners.get(&owner).map_or("借用元", String::as_str);
                 let why = if p.line == 0 {
-                    "REPL に借用が残ります".into()
+                    format!("REPL に {label} の借用が残ります。借用した名前を使ってください")
                 } else {
-                    format!("{}行目で借用を使います", p.line)
+                    format!("{}行目で {label} の借用を使います", p.line)
                 };
                 if kind == "E_EXCLUSIVE" {
                     return Err(at.error(
                         "E_BORROW",
-                        format!("{why}。可変スライスの使用中は元の値を読めません"),
+                        format!("{why}。可変借用の最後の使用後に {source} を読んでください"),
                     ));
                 }
                 return Err(at.error(
                     kind,
-                    format!("{why}。借用元の変更や移動は最後の使用後に行ってください"),
+                    format!("{why}。{source} の変更や移動は最後の使用後に行ってください"),
                 ));
             }
         }

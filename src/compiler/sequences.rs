@@ -56,14 +56,14 @@ impl<'a> Compiler<'a> {
         self.emit(Window(mutable, owner.pos));
         let slot = self.code.slots;
         self.code.slots += 1;
-        self.borrows.bind(slot, &[base]);
+        self.borrows.owners.insert(base, owner.text.into());
+        self.borrows.bind(slot, &[base], name.text, name.pos.line);
         if mutable {
             self.borrows.exclusive(slot);
         }
         self.locals.insert(
             name.text.into(),
             Binding {
-                prior_types: vec![],
                 slot,
                 ty: Type::Slice(item, mutable),
                 constant: None,
@@ -107,7 +107,7 @@ impl<'a> Compiler<'a> {
         }
         let ty = Type::Sequence(
             element
-                .ok_or_else(|| at.error("E_INFER", "空の配列やリストには型を指定してください"))?,
+                .ok_or_else(|| at.error("E_INFER", "[] の型を指定してください。例 Array{Int, 0}、List{Int}、Set{Int}、Map{String, Int}"))?,
             len,
         );
         self.emit(Sequence(ty, items.len()));
@@ -352,7 +352,6 @@ impl<'a> Compiler<'a> {
         self.locals.insert(
             name.text.into(),
             Binding {
-                prior_types: vec![],
                 roots: vec![],
                 slot: slot + 2,
                 ty: element.ty(),

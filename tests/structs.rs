@@ -99,7 +99,7 @@ fn host_records_remain_bound_to_their_program() {
 
 #[test]
 fn constant_defaults_are_values_not_shared_mutable_state() {
-    let source = "const base Int = 4
+    let source = "let base Int = 4
 let width = base * 2
 
 struct Window:
@@ -128,7 +128,7 @@ fn main():
 }
 #[test]
 fn constants_reject_dynamic_inputs() {
-    reject("const x = f()\nfn f() Int:\n\treturn 1\n.", "E_DEFAULT");
+    reject("let x = f()\nfn f() Int:\n\treturn 1\n.", "E_DEFAULT");
     reject("struct S:\n\tx Int\n\ty Int = x\n.", "E_DEFAULT");
-    reject("const x = 1\nfn main():\n\tx = 2\n.", "E_ASSIGN");
+    reject("let x = 1\nfn main():\n\tx = 2\n.", "E_ASSIGN");
 }

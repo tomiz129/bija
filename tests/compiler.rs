@@ -174,11 +174,11 @@ fn bindings() {
     let source = "fn main():
 	let value = 5
 	if true:
-		let value = value > 2
-		print(value)
+		let positive = value > 2
+		print(positive)
 	.
 	print(value)
-	const frozen = identity(value)
+	let frozen = identity(value)
 	print(frozen)
 	for:
 		return
@@ -200,11 +200,11 @@ fn identity(n Int) Int:
 fn binding_errors() {
     for (body, code) in [
         ("let a = 1\na = 2", "E_ASSIGN"),
-        ("const a = 1\na = 2", "E_ASSIGN"),
+        ("const a = 1\na = 2", "E_RESERVED"),
         ("var a = 1\na = true", "E_TYPE"),
         ("let a Bool = 1", "E_TYPE"),
         ("let a = 1\nlet a = 2", "E_DUP"),
-        ("const a = 1\nlet a = false", "E_DUP"),
+        ("let a = 1\nlet a = false", "E_DUP"),
         ("var a = 1\nlet a = false", "E_DUP"),
         ("let a = 1\nvar a = false", "E_DUP"),
         ("if true:\n\tlet a = 1\n.\nprint(a)", "E_NAME"),
@@ -244,7 +244,7 @@ fn compound_assignment() {
 .
 ";
     assert_eq!(eval(source, "f"), Int(5));
-    reject(&source.replace("var", "const"), "E_ASSIGN")
+    reject(&source.replace("var", "let"), "E_ASSIGN")
 }
 
 #[test]

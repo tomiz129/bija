@@ -11,6 +11,8 @@ The English edition specifies the current Rust implementation. Where an earlier 
 
 Run a UTF-8 file with `bija run file.bija`. Top-level statements form a script. When defining functions, move executable statements into `fn main()`. Use one statement per line. A colon at the end of a header opens a block. A period on a line by itself closes it. Indentation does not select the scope. Run `bija fmt file.bija` to preview canonical indentation. Multiline strings have their own whitespace rules.
 
+The closing period must be the only code on its line. A trailing comment such as `. // main` or `. /* main */` is allowed. A `when` or `match` closes with one period for the whole statement.
+
 The example iterates over three prices. The accumulator changes on each iteration. Each output block below is checked against the preceding example.
 
 ```bija
@@ -31,17 +33,15 @@ print("売上は${total}円です")
 <a id="names"></a>
 ## 2. Names and types
 
-Declare immutable bindings with `let`, mutable ones with `var` and names that cannot be reassigned or redeclared with `const`. Only `let` can redeclare a local name. Each new declaration must use a type not yet used in that name’s active chain of declarations. Repeating the current type gives `E_DUP`. Returning to an earlier type, such as `Int` → `String` → `Int`, gives the compile-time error `E_LET_REUSE`. Type aliases count as their underlying type. Leaving a block discards the declarations made inside it. The REPL keeps the history across successful entries.
+Use `let` by default and `var` for reassignment. Redeclaring a visible binding gives `E_DUP` regardless of type, including in a nested block or the REPL. A block-local name becomes available again after the block ends.
 
-Use a fresh name when returning to an earlier type so readers can tell which value is in use. A local const may hold a runtime value. File-level bindings alongside functions require constant initializers in this implementation.
-
-Write a type after its name or let the initializer determine it. A typed let without an initializer must be initialized exactly once along every path reaching a use. See [initialization tests](../tests/initialization.rs).
+Replace legacy `const` declarations with `let`. File-level bindings alongside functions require constant initializers. Locals can hold runtime values. Naming a conversion result separately keeps the original available.
 
 ```bija
 let price = 120
-const quantity = 3
-let price = "${price * quantity}円"
-print(price)
+let quantity = 3
+let total = "${price * quantity}円"
+print(total)
 ```
 
 ```output
@@ -147,6 +147,10 @@ Ordinary functions still accept positional calls, including when several paramet
 <a id="ownership"></a>
 ## 5. Ownership and borrowing
 
+Suffixes describe access to a particular value. A write through a mutable return such as `current.points += 2` visibly assigns to the borrowed field. Its permission came from `game!.home_score()`. No second marker is needed. Extracting a temporary into a named owner makes it available for reuse, so transferring it requires `#` even on its last use.
+
+A read-only argument does not guarantee a pure function. Document I/O and possible allocation on the API. Use `Result` for recoverable errors. Checked arithmetic can stop execution, as can failure of an infallible allocation. The System profile restricts operations separately. Review `defer` at registration and `drop` on the owning type when reasoning about scope exit.
+
 An owner determines how long a value lives. Put the marker after the complete type in a declaration and after the value at a use site. In `Slice{Int}&` the marker applies to the whole slice. In `users!.append(user#)`, the caller permits changes to `users` and transfers ownership of `user`. Ordinary reads need no marker. A suffix `!` grants exclusive access and `#` transfers ownership. A consuming parameter is immutable unless declared with var. The owner after a move is responsible for cleanup.
 
 Integers, Bool and Char are copied. Owned strings and structs require an explicit move when transferred from a named location. A newly constructed temporary can move directly. Logical negation is `not`. See [method calls](../examples/methods.bija) and [ownership tests](../tests/ownership.rs).
@@ -181,6 +185,8 @@ A condition in `if`, a `when` arm or a conditional `for` may use a mutable borro
 
 Short-circuit evaluation can skip a change. To always attempt the insertion, bind its result before testing other conditions. To insert only when `enabled` is true, put the call inside `if enabled:`.
 
+This restriction makes execution predictable within a control-flow test. It also covers the left operand so reordering the test cannot silently make a change conditional. Ordinary Boolean initializers still short-circuit. Moving the entire expression to `let` can still skip the change.
+
 ```bija
 var ids Set{Int} = []
 if ids!.add(40):
@@ -199,6 +205,10 @@ if added and ids.contains(40):
 
 <a id="lifetime"></a>
 ## 6. Lifetimes
+
+A method borrows the receiver for the call. After it returns, a known field path protects that field, its descendants and its parents. An unknown path protects the entire source. An indexed element cannot be passed as a mutable argument. Update it directly. To keep a borrowed string in a collection, construct an owned `String(view)`. A borrow diagnostic may point to a reachable use along a loop or exit path. That use need not be the last textual occurrence.
+
+Run `bija hints examples/borrow.bija` for inferred local types and origins. Use `bija blocks -` for matching line numbers from standard input. Both commands belong to the Rust toolchain.
 
 A borrowed result must refer to storage that outlives its use. A shared reference such as `String&` allows reading. The implementation tracks uses so the owner can change after the last use of the reference. Returning a reference to local storage fails with E_LIFETIME.
 
@@ -262,6 +272,8 @@ fn main():
 15
 ```
 
+`current` refers to `game.home`. Between the two updates you may read or change `game.away`. Direct access to `game.home` or the whole receiver must wait until the last use of `current`.
+
 ```bija
 pub fn first(a String, b String) String& from a:
 	return a
@@ -286,6 +298,8 @@ Bija
 Construct structs by naming fields. Access fields and call methods with a dot. Receivers are `self`, `self!` or `self#`. A type alias names an existing type. Borrow and move markers cannot be written directly inside an alias definition. See [nested aliases](../examples/lookup.bija).
 
 Use braces for type parameters and arguments. A bound such as Integer or Equatable restricts valid substitutions. An interface can require methods. Interfaces are local constraints, not value types. Their signatures exclude defaults, local aliases and generic structs.
+
+Even for unused functions the compiler checks local names, duplicates and some fixed return mismatches such as `return false` for `Int`. Type-dependent operations and constraints require specialization. Test each promised combination in client code. Interfaces are file- or session-local. Use a free generic function for a generic record operation until generic methods are supported.
 
 A result annotation can supply a missing type argument. If defaults, empty collections or variants such as None leave it ambiguous, provide an explicit argument. Default field values are checked after specialization. The examples below cover each case.
 
@@ -437,6 +451,8 @@ fn main():
 
 <a id="data"></a>
 ## 9. Strings and collections
+
+An untyped nonempty sequence defaults to Array. Empty `[]` needs a context such as `let items List{Int} = []`. Without one, `E_INFER` lists the four collection families. A map uses `key = value` inside brackets.
 
 Strings use UTF-8. Interpolate with `${name}`, including simple names. Use double quotes for ordinary strings, backticks for raw strings and triple double quotes for multiline strings. The closing delimiter sets indentation. Char holds a Unicode scalar. `length()` counts graphemes, `char_count()` counts scalars and `byte_count()` counts bytes. Use dedicated accessors such as `at` rather than indexing text.
 
@@ -708,5 +724,7 @@ The [compiler](../bootstrap/compiler.bija) reads a source file on standard input
 The bootstrap compares successive generated C++ files and runs examples. To inspect the snapshot, run `./target/bija-native < bootstrap/compiler.bija > target/seed.cpp` and compare it with [seed.cpp](../bootstrap/seed.cpp). Regenerate the snapshot from compiler source rather than editing the generated file.
 
 Use `sh tools/selfhost.sh run examples/total.bija -- 1,2 3` to execute, `sh tools/selfhost.sh check examples/scores.bija` to check, and `sh tools/selfhost.sh borrows examples/longer.bija` to inspect sources. Use `sh tools/selfhost.sh fmt examples/hello.bija` for formatting.
+
+The bootstrap narrows a mutable loan for a unique, direct, zero-argument getter returning `self.field!` in the simple form shown in the score example. More complex method bodies may conservatively protect the whole value. Its name checks cover ordinary local declarations. Use the Rust checker for full scope rules and definition-time checks.
 
 The bootstrap handles scripts, functions, common collections, modules, some generics and constraints, ownership markers, variants and cleanup. Unicode grapheme support depends on ICU. The two implementations differ in inference, visibility, integer conversion, diagnostics and tracking indirect borrows. A passing example does not establish that all invalid programs are rejected. Continue using the Rust checker and [parity tests](../tests/parity.rs).

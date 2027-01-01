@@ -94,7 +94,7 @@ pub(crate) enum Kind<'s> {
 pub(crate) enum Mode {
     Let,
     Var,
-    Const,
+    LoopIndex,
     Param,
     MutableParam,
     OwnedParam,
@@ -854,11 +854,14 @@ fn statement<'s>(
     let depth = line.depth;
     let mut row = Cursor::new(line, types);
     let stmt = match first.text {
-        "let" | "var" | "const" => {
-            let mode = match row.take()?.text {
-                "let" => Mode::Let,
-                "var" => Mode::Var,
-                _ => Mode::Const,
+        "const" => {
+            return Err(at.error("E_RESERVED", "const は廃止されました。let を使ってください"));
+        }
+        "let" | "var" => {
+            let mode = if row.take()?.text == "let" {
+                Mode::Let
+            } else {
+                Mode::Var
             };
             if row.peek().text == "(" {
                 let names = row.group(|c| c.name())?;
@@ -1132,6 +1135,7 @@ pub(crate) fn prompt_module<'s>(
     let stmt = prompt(input, &types)?;
     let mut functions = vec![];
     generics::specialize(&templates, &mut types, &mut functions)?;
+    generics::validate(&templates, &types, &functions, &[])?;
     let structs = generics::layouts(&templates, &mut types)?;
     let factory = (!templates.is_empty()).then(|| Factory::new(templates, types, 0));
     Ok((
@@ -1228,6 +1232,12 @@ pub(crate) fn parse_lines<'s>(input: Vec<Line<'s>>, types: Types) -> Result<Modu
 pub(crate) fn module<'s>(mut input: Vec<Line<'s>>, mut types: Types) -> Result<Module<'s>> {
     let mut published = std::collections::HashSet::new();
     for line in &mut input {
+        if line.depth == 0 && line.tokens[0].text == "pub" && line.tokens[1].text == "interface" {
+            return Err(line.tokens[1].pos.error(
+                "E_IMPORT",
+                "interface はファイル内限定です。公開する処理は pub fn で定義してください",
+            ));
+        }
         if line.depth == 0
             && line.tokens[0].text == "pub"
             && matches!(line.tokens[1].text, "struct" | "enum")
@@ -1289,7 +1299,12 @@ pub(crate) fn module<'s>(mut input: Vec<Line<'s>>, mut types: Types) -> Result<M
             aliases.push((name, ty));
             continue;
         }
-        if matches!(opening.text, "let" | "const") {
+        if opening.text == "const" {
+            return Err(opening
+                .pos
+                .error("E_RESERVED", "const は廃止されました。let を使ってください"));
+        }
+        if opening.text == "let" {
             row.take()?;
             let name = row.name()?;
             let annotation = if row.peek().text == "=" {
@@ -1391,6 +1406,7 @@ pub(crate) fn module<'s>(mut input: Vec<Line<'s>>, mut types: Types) -> Result<M
         functions.push(function(row, &mut lines, None)?);
     }
     generics::specialize(&templates, types, &mut functions)?;
+    generics::validate(&templates, types, &functions, &constants)?;
     let base = structs.len();
     structs.extend(generics::layouts(&templates, types)?);
     let factory = if templates.is_empty() {

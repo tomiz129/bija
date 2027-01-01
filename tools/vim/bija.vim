@@ -72,7 +72,7 @@ function! s:Setup() abort
   command! -buffer BijaClear call <SID>Clear()
   if exists('b:current_syntax') | return | endif
   let b:current_syntax = 'bija'
-  syntax keyword bijaKeyword unsafe interface pub fn return if when default match for in break continue defer try from import alias struct enum const let var as
+  syntax keyword bijaKeyword unsafe interface pub fn return if when default match for in break continue defer try from import alias struct enum let var as
   syntax keyword bijaOperator and or not
   syntax keyword bijaConstant true false Some None Ok Err
   syntax match bijaType /\<[A-Z][A-Za-z0-9_]*\>/

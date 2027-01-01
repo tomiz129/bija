@@ -8,7 +8,8 @@ Use this design index with the [language specification](specification.md). Libra
 |---|---|
 | `fn`, `return` | Define a function and return a result |
 | `named` after a function name or its type parameters | Require argument names at the call site. Elsewhere it can be an identifier. |
-| `let`, `var`, `const` | Immutable binding, mutable binding, fixed binding |
+| `const` | Retired and still reserved. Migrate declarations to `let`. |
+| `let`, `var` | Immutable and mutable bindings. Both require a fresh name |
 | `struct`, `enum`, `alias` | Record, variants, alternative type name |
 | `pub`, `import` | Visibility and modules |
 | `if`, `when`, `match`, `default` | Guard, ordered branches, patterns and fallback arms |

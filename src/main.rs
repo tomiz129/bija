@@ -12,9 +12,26 @@ fn main() -> ExitCode {
     }
     if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") {
         println!(
-            "Bija\n  bija [repl]\n  bija fmt [--check] <source|->\n  bija audit <source>\n  bija borrows <source>\n  bija check [--profile application|system] <source>\n  bija run [--profile application|system] <source> [-- values...]\n  bija build [--profile application|system] <source> -o <output>\n  bija build --target aarch64-virt <source> -o <output>"
+            "Bija\n  bija [repl]\n  bija fmt [--check] <source|->\n  bija blocks -\n  bija hints <source>\n  bija audit <source>\n  bija borrows <source>\n  bija check [--profile application|system] <source>\n  bija run [--profile application|system] <source> [-- values...]\n  bija build [--profile application|system] <source> -o <output>\n  bija build --target aarch64-virt <source> -o <output>"
         );
         return ExitCode::SUCCESS;
+    }
+    if args.len() == 2 && args[0] == "blocks" && args[1] == "-" {
+        let Ok(source) = io::read_to_string(io::stdin().lock()) else {
+            return ExitCode::FAILURE;
+        };
+        return match bija::block_ranges(&source) {
+            Ok(ranges) => {
+                for (start, end) in ranges {
+                    println!("{start} {end}");
+                }
+                ExitCode::SUCCESS
+            }
+            Err(e) => {
+                eprintln!("{e}");
+                ExitCode::FAILURE
+            }
+        };
     }
     if args[0] == "fmt" {
         let check = args.get(1).is_some_and(|a| a == "--check");
@@ -93,6 +110,20 @@ fn main() -> ExitCode {
     } else {
         (Profile::Application, args)
     };
+    if args.len() == 2 && args[0] == "hints" {
+        return match Sources::default().editor_hints(Path::new(&args[1]), profile) {
+            Ok(hints) => {
+                for (line, col, label) in hints {
+                    println!("{line}\t{col}\t{label}");
+                }
+                ExitCode::SUCCESS
+            }
+            Err(e) => {
+                eprintln!("{e}");
+                ExitCode::FAILURE
+            }
+        };
+    }
     let build = args.len() == 4 && args[0] == "build" && args[2] == "-o";
     if !build
         && (args.len() != 2

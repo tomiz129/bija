@@ -1,31 +1,21 @@
 use bija::{Session, Status, compile_source};
 
 #[test]
-fn returning_to_any_previous_type_is_an_error() {
-    for (source, line, column) in [
-        ("let x = 1\nlet x String = \"a\"\nlet x = 3", 3, 5),
-        (
-            "let x = 1\nlet x = true\nlet x = \"a\"\nlet x I64 = 3",
-            4,
-            5,
-        ),
-        ("let x = 1\nif true:\n\tlet x = false\n\tlet x = 2\n.", 4, 6),
-        ("let x = 1\nlet x = false\nlet x Int\nx = 2", 3, 5),
+fn no_redeclaration_while_visible() {
+    for source in [
+        "let x = 1\nlet x = true",
+        "let x = 1\nif true:\nlet x = 3\n.",
+        "fn f(x Int):\nlet x = false\n.",
+        "let x Int\nlet x = 3",
     ] {
-        let err = compile_source(source).err().expect(source);
-        assert_eq!(
-            (err.code, err.line, err.column),
-            ("E_LET_REUSE", line, column),
-            "{source}"
-        );
+        let e = compile_source(source).err().expect(source);
+        assert_eq!(e.code, "E_DUP", "{source}");
     }
-    let err = compile_source("let x = 1\nlet x = 2").err().unwrap();
-    assert_eq!(err.code, "E_DUP");
 }
 
 #[test]
-fn leaving_a_block_restores_the_outer_type_history() {
-    let src = "let x = 1\nif true:\n\tlet x = false\n.\nlet x = x == 1\nprint(x)";
+fn leaving_a_block_frees_the_name() {
+    let src = "if true:\nlet x = false\n.\nlet x = true\nprint(x)";
     let mut out = vec![];
     compile_source(src)
         .unwrap()
@@ -35,14 +25,14 @@ fn leaving_a_block_restores_the_outer_type_history() {
 }
 
 #[test]
-fn repl_keeps_type_history_and_the_last_successful_value() {
+fn repl_keeps_the_last_successful_value() {
     let mut session = Session::default();
-    for src in ["let x = 1", "let x = false", "let y = 5"] {
+    for src in ["let x = false", "let y = 5"] {
         session.submit(src, vec![]).unwrap();
     }
     assert_eq!(
         session.submit("let x = 3", vec![]).unwrap_err().code,
-        "E_LET_REUSE"
+        "E_DUP"
     );
     assert_eq!(
         session.submit("x", vec![]).unwrap(),

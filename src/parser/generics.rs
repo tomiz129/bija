@@ -216,10 +216,22 @@ pub(super) fn specialize<'s>(
         f.specialization = args;
         functions.push(f);
     }
-    // Check syntax even in unused definitions, without committing layout IDs.
+    Ok(())
+}
+pub(super) fn validate(
+    templates: &Templates,
+    types: &Types,
+    functions: &[Function],
+    constants: &[super::Global],
+) -> Result<()> {
+    // Never publish scratch layouts or use placeholder types to infer a bound.
     let mut unused = templates
         .values()
-        .filter(|t| !functions.iter().any(|f| f.name.text == t.name.text))
+        .filter(|t| {
+            !functions
+                .iter()
+                .any(|f| f.owner.is_none() && f.name.text == t.name.text)
+        })
         .collect::<Vec<_>>();
     unused.sort_by_key(|t| t.name.pos.line);
     for t in unused {
@@ -228,7 +240,8 @@ pub(super) fn specialize<'s>(
         if types.records.contains_key(t.name.text) {
             t.fields(&mut scratch, &args)?;
         } else {
-            t.instantiate(&mut scratch, &args)?;
+            let body = t.instantiate(&mut scratch, &args)?;
+            definition::check(t, &body, types, constants)?;
         }
     }
     Ok(())
@@ -273,6 +286,12 @@ impl<'s> Template<'s> {
             .collect();
         let mut fields = vec![];
         for line in &self.body[..self.body.len() - 1] {
+            if line.tokens[0].text == "fn" {
+                return Err(line.tokens[0].pos.error(
+                    "E_GENERIC",
+                    "総称構造体のメソッドは未対応です。構造体を第1引数に取る総称関数を使ってください",
+                ));
+            }
             let mut field = Cursor::new(line.clone(), types);
             let param = field.param(true)?;
             let name = param.name;
@@ -316,5 +335,6 @@ pub(super) fn layouts<'s>(
     Ok(result)
 }
 
+mod definition;
 mod inference;
 pub(crate) use inference::{Factory, Target};

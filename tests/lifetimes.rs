@@ -142,7 +142,7 @@ fn option_and_transitive_calls_keep_the_source() {
         "E_FROM",
     );
     reject(
-        "fn pick(a String) String&:\n\treturn a\n.\nfn main():\n\tlet a String = \"s\"\n\tlet b = pick(a)\n\tlet a = 1\n\tprint(b)\n.",
+        "fn pick(a String) String&:\n\treturn a\n.\nfn main():\n\tvar a String = \"s\"\n\tlet b = pick(a)\n\ta = \"t\"\n\tprint(b)\n.",
         "E_BORROW",
     );
 }
@@ -183,7 +183,7 @@ fn last_use_follows_control_flow() {
         "if flag:\n\ts = \"b\"\n.\nprint(r)",
         "let another = r\nprint(r)\nedit(s!)\nprint(another)",
         "let another = read(s)\nprint(r)\ns = \"b\"\nprint(another)",
-        "if flag:\n\tlet r = 1\n\ts = \"b\"\n.\nprint(r)",
+        "if flag:\n\tlet other = 1\n\ts = \"b\"\n.\nprint(r)",
     ] {
         reject(&program(body), "E_BORROW");
     }

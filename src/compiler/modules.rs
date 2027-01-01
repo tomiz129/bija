@@ -73,6 +73,37 @@ impl Sources {
         )
     }
     pub fn compile(&mut self, path: &Path, profile: Profile) -> Result<Program> {
+        self.load_program(path, profile, false)
+    }
+    /// Saved root file only. One-based scalar positions, never execute user code.
+    pub fn editor_hints(
+        &mut self,
+        path: &Path,
+        profile: Profile,
+    ) -> Result<Vec<(usize, usize, String)>> {
+        let program = self.load_program(path, profile, true)?;
+        let mut hints = vec![];
+        for (at, label) in program.functions.iter().flat_map(|c| &c.hints) {
+            let mut d = at.error("", "");
+            if self.locate(&mut d).0 == Some(path) {
+                hints.push((d.line, d.column, label.clone()));
+            }
+        }
+        for h in &self.hints {
+            if h.path == path && !h.explicit && !h.origins.is_empty() && !h.function.contains('{') {
+                hints.push((h.line, 0, format!("from {}", h.origins.join(", "))));
+            }
+        }
+        hints.sort();
+        hints.dedup();
+        Ok(hints)
+    }
+    fn load_program(
+        &mut self,
+        path: &Path,
+        profile: Profile,
+        collect_hints: bool,
+    ) -> Result<Program> {
         *self = Self::default();
         let mut linker = Linker::default();
         linker.program.env.profile = profile;
@@ -83,6 +114,7 @@ impl Sources {
         // A specialization belongs to the defining module. Replay from the
         // same source snapshot so its private helpers and type IDs stay local.
         loop {
+            linker.program.env.collect_hints = collect_hints;
             self.hints.clear();
             match linker.load(self, path, &key, at) {
                 Err(e) if e.code == "E_IMPORT_INSTANCE" => {
@@ -256,6 +288,7 @@ impl Linker {
             offset: self.program.functions.len(),
             layouts: old.layouts,
             identity: old.identity,
+            collect_hints: old.collect_hints,
             profile: old.profile,
             ..Default::default()
         };

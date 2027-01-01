@@ -347,6 +347,7 @@ impl Session {
             result: Type::Unit,
             code: Code {
                 audit: vec![],
+                hints: vec![],
                 warnings: vec![],
                 at,
                 params: vec![],
@@ -354,8 +355,8 @@ impl Session {
                 ops: vec![],
             },
         };
-        for b in self.bindings.values() {
-            compiler.borrows.bind(b.slot, &b.roots);
+        for (name, b) in &self.bindings {
+            compiler.borrows.bind(b.slot, &b.roots, name, 0);
             if b.mode == super::Mode::MutableParam {
                 compiler.borrows.destination_path = self.paths[&b.slot].clone();
                 compiler.borrows.alias(b.slot, b.roots[0]);

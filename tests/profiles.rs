@@ -54,7 +54,7 @@ fn system_rejects_implicit_allocation() {
 }
 #[test]
 fn invalid_constant_does_not_panic() {
-    let src = "const bad Point = 1\nstruct Point:\n\tx Int\n.";
+    let src = "let bad Point = 1\nstruct Point:\n\tx Int\n.";
     assert_eq!(
         compile_with_profile(src, Application).err().unwrap().code,
         "E_TYPE"

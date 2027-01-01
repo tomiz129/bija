@@ -1021,7 +1021,7 @@ String own_right = text(v_t.at(Int{4})); auto& v_right = read_binding(own_right)
 auto own_value = f_expr(v_t,Int{7},v_n); auto& v_value = read_binding(own_value);
 return (String("const auto [v_") + text(v_left) + String(", v_") + text(v_right) + String("] = ") + text(v_value) + String(";"));
 }
-if ((((v_head == (String("let"))) || (v_head == (String("var")))) || (v_head == (String("const"))))) {
+if (((v_head == (String("let"))) || (v_head == (String("var"))))) {
 if (((v_n < Int{3}) || bija_not(f_identifier(v_t.at(Int{1}))))) {
 return (String("INVALID_BINDING"));
 }
@@ -1326,7 +1326,47 @@ v_i += Int{1};
 }
 return false;
 }
-static auto named_view_conflict(auto p) { static_assert(decltype(p)::template valid<"","lines","line","depth","owner","alias_name","exclusive">()); return f_view_conflict(p.template first<"lines">(), p.template take<"line">(), p.template take<"depth">(), p.template take<"owner">(), p.template take<"alias_name">(), p.template take<"exclusive">()); } static auto f_view_conflict(const Vec<String>& v_lines, const Int& v_line, const Int& v_depth, const String& v_owner, const String& v_alias_name, const bool& v_exclusive) -> Int { CallDepth bija_depth;
+static auto named_getter_field(auto p) { static_assert(decltype(p)::template valid<"","lines","method">()); return f_getter_field(p.template first<"lines">(), p.template take<"method">()); } static auto f_getter_field(const Vec<String>& v_lines, const String& v_method) -> String { CallDepth bija_depth;
+String own_field = (String("")); auto& v_field = own_field;
+auto own_i = Int{0}; auto& v_i = own_i;
+while ((v_i < bija_length(v_lines))) {
+auto own_d = f_indent_of(v_lines.at(v_i)); auto& v_d = read_binding(own_d);
+auto own_header = f_lex(v_lines.at(v_i),v_d); auto& v_header = read_binding(own_header);
+v_i += Int{1};
+if ((((bija_length(v_header) < Int{2}) || (v_header.at(Int{0}) != (String("fn")))) || (v_header.at(Int{1}) != v_method))) {
+continue;
+}
+if ((((v_field != (String(""))) || (v_d != Int{1})) || ((v_i + Int{1}) >= bija_length(v_lines)))) {
+return (String(""));
+}
+auto own_body = f_lex(v_lines.at(v_i),(v_d + Int{1})); auto& v_body = read_binding(own_body);
+auto own_end = f_lex(v_lines.at((v_i + Int{1})),v_d); auto& v_end = read_binding(own_end);
+if ((((((((bija_length(v_body) != Int{5}) || (v_body.at(Int{0}) != (String("return")))) || (v_body.at(Int{1}) != (String("!")))) || (v_body.at(Int{2}) != (String("self")))) || (v_body.at(Int{3}) != (String(".")))) || (bija_length(v_end) != Int{1})) || (v_end.at(Int{0}) != (String("."))))) {
+return (String(""));
+}
+v_field = text(v_body.at(Int{4}));
+}
+return std::move(own_field);
+}
+static auto named_touches(auto p) { static_assert(decltype(p)::template valid<"","t","owner","field">()); return f_touches(p.template first<"t">(), p.template take<"owner">(), p.template take<"field">()); } static auto f_touches(const Vec<String>& v_t, const String& v_owner, const String& v_field) -> bool { CallDepth bija_depth;
+if ((v_field == (String("")))) {
+return f_uses(v_t,v_owner);
+}
+auto own_i = Int{0}; auto& v_i = own_i;
+while ((v_i < bija_length(v_t))) {
+if (((v_t.at(v_i) == v_owner) && ((v_i == Int{0}) || (v_t.at((v_i - Int{1})) != (String(".")))))) {
+if (((((v_i + Int{2}) >= bija_length(v_t)) || (v_t.at((v_i + Int{1})) != (String(".")))) || (v_t.at((v_i + Int{2})) == v_field))) {
+return true;
+}
+if ((((v_i + Int{3}) < bija_length(v_t)) && (v_t.at((v_i + Int{3})) == (String("("))))) {
+return true;
+}
+}
+v_i += Int{1};
+}
+return false;
+}
+static auto named_view_conflict(auto p) { static_assert(decltype(p)::template valid<"","lines","line","depth","owner","alias_name","exclusive","field">()); return f_view_conflict(p.template first<"lines">(), p.template take<"line">(), p.template take<"depth">(), p.template take<"owner">(), p.template take<"alias_name">(), p.template take<"exclusive">(), p.template take<"field">()); } static auto f_view_conflict(const Vec<String>& v_lines, const Int& v_line, const Int& v_depth, const String& v_owner, const String& v_alias_name, const bool& v_exclusive, const String& v_field) -> Int { CallDepth bija_depth;
 auto own_i = v_line; auto& v_i = own_i;
 auto own_conflict = Int{0}; auto& v_conflict = own_conflict;
 auto own_deferred = false; auto& v_deferred = own_deferred;
@@ -1343,7 +1383,7 @@ break;
 if ((f_uses(v_tokens,v_alias_name) && (v_tokens.at(Int{0}) == (String("defer"))))) {
 v_deferred = true;
 }
-if ((((v_conflict == Int{0}) && f_uses(v_tokens,v_owner)) && (v_exclusive || f_writes(v_tokens,v_owner)))) {
+if ((((v_conflict == Int{0}) && f_touches(v_tokens,v_owner,v_field)) && (v_exclusive || f_writes(v_tokens,v_owner)))) {
 v_conflict = v_i;
 }
 if (((v_conflict != Int{0}) && (v_deferred || f_uses(v_tokens,v_alias_name)))) {
@@ -1377,10 +1417,14 @@ v_i += Int{1};
 }
 if ((((v_n > Int{7}) && (v_t.at(Int{0}) == (String("let")))) && (v_t.at(Int{2}) == (String("="))))) {
 if (((((v_t.at(Int{3}) == (String("!"))) || (v_t.at(Int{3}) == (String("&")))) && (v_t.at(Int{5}) == (String(".")))) && ((v_t.at(Int{6}) == (String("slice"))) || v_views.contains(v_t.at(Int{6}))))) {
-return f_view_conflict(v_lines,v_line,v_indent,v_t.at(Int{4}),v_t.at(Int{1}),(v_t.at(Int{3}) == (String("!"))));
+String own_field = (String("")); auto& v_field = own_field;
+if (((((v_t.at(Int{6}) != (String("slice"))) && (v_n == Int{9})) && (v_t.at(Int{7}) == (String("(")))) && (v_t.at(Int{8}) == (String(")"))))) {
+v_field = f_getter_field(v_lines,v_t.at(Int{6}));
+}
+return f_view_conflict(v_lines,v_line,v_indent,v_t.at(Int{4}),v_t.at(Int{1}),(v_t.at(Int{3}) == (String("!"))),v_field);
 }
 if (((v_views.contains(v_t.at(Int{3})) && (v_t.at(Int{4}) == (String("(")))) && (v_t.at(Int{5}) == (String("!"))))) {
-return f_view_conflict(v_lines,v_line,v_indent,v_t.at(Int{6}),v_t.at(Int{1}),true);
+return f_view_conflict(v_lines,v_line,v_indent,v_t.at(Int{6}),v_t.at(Int{1}),true,(String("")));
 }
 }
 return Int{0};
@@ -1540,7 +1584,7 @@ v_key = text(v_t.at(v_start));
 v_start += Int{2};
 }
 if ((((v_end == (v_start + Int{1})) && v_roots.contains(v_key)) && f_identifier(v_t.at(v_start)))) {
-auto own_bad = f_view_conflict(v_lines,v_line,v_depth,v_t.at(v_start),v_t.at(Int{1}),false); auto& v_bad = read_binding(own_bad);
+auto own_bad = f_view_conflict(v_lines,v_line,v_depth,v_t.at(v_start),v_t.at(Int{1}),false,(String(""))); auto& v_bad = read_binding(own_bad);
 if ((v_bad != Int{0})) {
 return v_bad;
 }
@@ -1568,6 +1612,8 @@ String own_field_args = (String("")); auto& v_field_args = own_field_args;
 auto own_declarations = false; auto& v_declarations = own_declarations;
 String own_tags = (String("")); auto& v_tags = own_tags;
 String own_variants = (String("")); auto& v_variants = own_variants;
+Vec<String> own_active = {}; auto& v_active = own_active;
+Vec<Int> own_levels = {}; auto& v_levels = own_levels;
 Vec<String> own_views = {}; auto& v_views = own_views;
 Vec<String> own_contracts = {}; auto& v_contracts = own_contracts;
 auto own_physical = ({ auto checked = f_source_lines(); if (checked.is_Err()) return Err{checked.get_Err()}; checked.get_Ok(); }); auto& v_physical = read_binding(own_physical);
@@ -1652,11 +1698,27 @@ auto own_header = (v_t.at((v_n - Int{1})) == (String(":"))); auto& v_header = re
 auto own_loop_test = (((v_head == (String("for"))) && (v_n > Int{2})) && (v_t.at(Int{2}) != (String("in")))); auto& v_loop_test = read_binding(own_loop_test);
 auto own_arm_test = ((v_kind == (String("when"))) || ((v_kind == (String("branch"))) && (v_indent == (v_depth - Int{1})))); auto& v_arm_test = read_binding(own_arm_test);
 if (((v_header && (((v_head == (String("if"))) || v_loop_test) || v_arm_test)) && f_invalid_condition(v_t))) {
-f_print((String("#error E_CONDITION ") + text(v_begin) + String(" ") + text((v_offset + Int{1})) + String(" 同じ条件式で可変借用と and・or は併用できません。変更の結果を let で受けてから判定してください")));
+f_print((String("#error E_CONDITION ") + text(v_begin) + String(" ") + text((v_offset + Int{1})) + String(" 同じ条件式で可変借用と and・or は併用できません。毎回変更するなら先に let で結果を受け、条件付きなら if の中で変更してください")));
 return Ok{Int{0}};
 }
-if ((((v_n >= Int{2}) && ((((v_head == (String("let"))) || (v_head == (String("var")))) || (v_head == (String("const")))) || (v_head == (String("fn"))))) && (v_t.at(Int{1}) != (String("("))))) {
+if ((v_head == (String("const")))) {
+f_print((String("#error E_RESERVED ") + text(v_begin) + String(" ") + text((v_offset + Int{1})) + String(" const は廃止されました。let を使ってください")));
+return Ok{Int{0}};
+}
+while (((bija_length(v_levels) > Int{0}) && (v_levels.at((bija_length(v_levels) - Int{1})) > v_indent))) {
+v_levels.pop();
+v_active.pop();
+}
+if ((((v_n >= Int{2}) && (((v_head == (String("let"))) || (v_head == (String("var")))) || (v_head == (String("fn"))))) && (v_t.at(Int{1}) != (String("("))))) {
 String own_name = text(v_t.at(Int{1})); auto& v_name = read_binding(own_name);
+if ((v_head != (String("fn")))) {
+if (v_active.contains(v_name)) {
+f_print((String("#error E_DUP ") + text(v_begin) + String(" ") + text(((v_offset + char_count(v_head)) + Int{2})) + String(" ") + text(v_name) + String(" は宣言済みです。別の名前を使ってください")));
+return Ok{Int{0}};
+}
+v_active.push(text(v_name));
+v_levels.push(v_indent);
+}
 if ((v_reserved.contains(v_name) || bija_not(f_identifier(v_name)))) {
 auto own_start = v_offset; auto& v_start = own_start;
 if (v_exported) {
@@ -1747,7 +1809,7 @@ if ((v_bad == Int{0})) {
 v_bad = f_call_conflict(v_t,v_lines,v_line,v_indent,v_contracts);
 }
 if ((v_bad != Int{0})) {
-f_print((String("#error E_BORROW ") + text(v_bad) + String(" 1 移動後の使用や借用の重なりを確認してください")));
+f_print((String("#error E_BORROW ") + text(v_bad) + String(" 1 ") + text(v_begin) + String("行目の移動または借用と競合します。移動前か借用の最後の使用後に操作してください")));
 return Ok{Int{0}};
 }
 }

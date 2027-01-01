@@ -272,12 +272,11 @@ impl<'a> Compiler<'a> {
                 self.emit(Field(field));
                 self.emit(Store(local));
                 if self.env.carries_view(ty) {
-                    self.borrows.bind(local, &subject_roots);
+                    self.borrows.bind(local, &subject_roots, name, pos.line);
                 }
                 self.locals.insert(
                     name.into(),
                     Binding {
-                        prior_types: vec![],
                         roots: if self.env.carries_view(ty) {
                             subject_roots.clone()
                         } else {

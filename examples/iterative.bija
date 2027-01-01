@@ -15,6 +15,6 @@ fn fibonacci(n Int) Int:
 .
 
 fn main():
-	const index = 10
+	let index = 10
 	print(fibonacci(index))
 .

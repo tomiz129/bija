@@ -1057,7 +1057,7 @@ fn statement(t List{String}, n Int, line Int) String:
 		let value = expr(t, 7, n)
 		return "const auto [v_${left}, v_${right}] = ${value};"
 	.
-	if head == "let" or head == "var" or head == "const":
+	if head == "let" or head == "var":
 		if n < 3 or not identifier(t[1]):
 			return "INVALID_BINDING"
 		.
@@ -1377,8 +1377,52 @@ fn writes(t List{String}, name String) Bool:
 	return false
 .
 
+// Only narrow the loan for an unambiguous, direct getter. A method call
+// on the owner still needs the entire receiver, even if its name differs.
+fn getter_field(lines List{String}, method String) String:
+	var field String = ""
+	var i = 0
+	for i < lines.length():
+		let d = indent_of(lines[i])
+		let header = lex(lines[i], d)
+		i += 1
+		if header.length() < 2 or header[0] != "fn" or header[1] != method:
+			continue
+		.
+		if field != "" or d != 1 or i + 1 >= lines.length():
+			return ""
+		.
+		let body = lex(lines[i], d + 1)
+		let end = lex(lines[i + 1], d)
+		if body.length() != 5 or body[0] != "return" or body[1] != "!" or body[2] != "self" or body[3] != "." or end.length() != 1 or end[0] != ".":
+			return ""
+		.
+		field = String(body[4])
+	.
+	return field#
+.
+
+fn touches(t List{String}, owner String, field String) Bool:
+	if field == "":
+		return uses(t, owner)
+	.
+	var i = 0
+	for i < t.length():
+		if t[i] == owner and (i == 0 or t[i - 1] != "."):
+			if i + 2 >= t.length() or t[i + 1] != "." or t[i + 2] == field:
+				return true
+			.
+			if i + 3 < t.length() and t[i + 3] == "(":
+				return true
+			.
+		.
+		i += 1
+	.
+	return false
+.
+
 // An owner access only conflicts if a later use keeps the view alive.
-fn view_conflict(lines List{String}, line Int, depth Int, owner String, alias_name String, exclusive Bool) Int:
+fn view_conflict(lines List{String}, line Int, depth Int, owner String, alias_name String, exclusive Bool, field String) Int:
 	var i = line
 	var conflict = 0
 	var deferred = false
@@ -1395,7 +1439,7 @@ fn view_conflict(lines List{String}, line Int, depth Int, owner String, alias_na
 		if uses(tokens, alias_name) and tokens[0] == "defer":
 			deferred = true
 		.
-		if conflict == 0 and uses(tokens, owner) and (exclusive or writes(tokens, owner)):
+		if conflict == 0 and touches(tokens, owner, field) and (exclusive or writes(tokens, owner)):
 			conflict = i
 		.
 		if conflict != 0 and (deferred or uses(tokens, alias_name)):
@@ -1430,10 +1474,14 @@ fn invalid_access(lines List{String}, t List{String}, line Int, indent Int, view
 	.
 	if n > 7 and t[0] == "let" and t[2] == "=":
 		if (t[3] == "!" or t[3] == "&") and t[5] == "." and (t[6] == "slice" or views.contains(t[6])):
-			return view_conflict(lines, line, indent, t[4], t[1], t[3] == "!")
+			var field String = ""
+			if t[6] != "slice" and n == 9 and t[7] == "(" and t[8] == ")":
+				field = getter_field(lines, t[6])
+			.
+			return view_conflict(lines, line, indent, t[4], t[1], t[3] == "!", field)
 		.
 		if views.contains(t[3]) and t[4] == "(" and t[5] == "!":
-			return view_conflict(lines, line, indent, t[6], t[1], true)
+			return view_conflict(lines, line, indent, t[6], t[1], true, "")
 		.
 	.
 	return 0
@@ -1598,7 +1646,7 @@ fn call_conflict(t List{String}, lines List{String}, line Int, depth Int, contra
 				start += 2
 			.
 			if end == start + 1 and roots.contains(key) and identifier(t[start]):
-				let bad = view_conflict(lines, line, depth, t[start], t[1], false)
+				let bad = view_conflict(lines, line, depth, t[start], t[1], false, "")
 				if bad != 0:
 					return bad
 				.
@@ -1628,6 +1676,8 @@ fn translate() Result{Int, String}:
 	var declarations = false
 	var tags String = ""
 	var variants String = ""
+	var active List{String} = []
+	var levels List{Int} = []
 	var views List{String} = []
 	var contracts List{String} = []
 	let physical = try source_lines()
@@ -1713,11 +1763,27 @@ fn translate() Result{Int, String}:
 		let loop_test = head == "for" and n > 2 and t[2] != "in"
 		let arm_test = kind == "when" or (kind == "branch" and indent == depth - 1)
 		if header and (head == "if" or loop_test or arm_test) and invalid_condition(t):
-			print("#error E_CONDITION ${begin} ${offset + 1} 同じ条件式で可変借用と and・or は併用できません。変更の結果を let で受けてから判定してください")
+			print("#error E_CONDITION ${begin} ${offset + 1} 同じ条件式で可変借用と and・or は併用できません。毎回変更するなら先に let で結果を受け、条件付きなら if の中で変更してください")
 			return Ok(0)
 		.
-		if n >= 2 and (head == "let" or head == "var" or head == "const" or head == "fn") and t[1] != "(":
+		if head == "const":
+			print("#error E_RESERVED ${begin} ${offset + 1} const は廃止されました。let を使ってください")
+			return Ok(0)
+		.
+		for levels.length() > 0 and levels[levels.length() - 1] > indent:
+			levels!.pop()
+			active!.pop()
+		.
+		if n >= 2 and (head == "let" or head == "var" or head == "fn") and t[1] != "(":
 			let name String = String(t[1])
+			if head != "fn":
+				if active.contains(name):
+					print("#error E_DUP ${begin} ${offset + head.char_count() + 2} ${name} は宣言済みです。別の名前を使ってください")
+					return Ok(0)
+				.
+				active!.append(String(name))
+				levels!.append(indent)
+			.
 			if reserved.contains(name) or not identifier(name):
 				var start = offset
 				if exported:
@@ -1808,7 +1874,7 @@ fn translate() Result{Int, String}:
 				bad = call_conflict(t, lines, line, indent, contracts)
 			.
 			if bad != 0:
-				print("#error E_BORROW ${bad} 1 移動後の使用や借用の重なりを確認してください")
+				print("#error E_BORROW ${bad} 1 ${begin}行目の移動または借用と競合します。移動前か借用の最後の使用後に操作してください")
 				return Ok(0)
 			.
 		.

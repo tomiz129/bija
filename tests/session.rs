@@ -22,10 +22,10 @@ fn persistent_bindings_and_no_replay() {
     assert_eq!(eval(s, "x + y"), Display("30".into()));
     assert_eq!(eval(s, "n"), Display("31".into()));
     assert_eq!(eval(s, "let n_ok = n == 31"), Done);
-    assert_eq!(eval(s, "let x = x < y"), Done);
-    assert_eq!(eval(s, "x"), Display("true".into()));
+    assert_eq!(eval(s, "let x_less = x < y"), Done);
+    assert_eq!(eval(s, "x_less"), Display("true".into()));
     assert_eq!(
-        s.submit("x = false", Vec::new()).unwrap_err().code,
+        s.submit("x_less = false", Vec::new()).unwrap_err().code,
         "E_ASSIGN"
     );
     assert_eq!(
@@ -33,7 +33,8 @@ fn persistent_bindings_and_no_replay() {
         [
             "n Int = 31",
             "n_ok Bool = true",
-            "x Bool = true",
+            "x Int = 10",
+            "x_less Bool = true",
             "y Int = 20"
         ]
     );

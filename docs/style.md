@@ -51,11 +51,11 @@ fn main():
 
 ## Bindings
 
-Choose the narrowest permission. Reserve var for mutation, let for a value that may acquire a new type and const for a stable name. Returning to a previous type under the same name is a compile-time error (`E_LET_REUSE`). Use a new name for the result.
+Use `let` by default and `var` for mutation. Give a conversion result a distinct name so its meaning stays clear.
 
 ```text
 let input String = read_input()
-let input Int = try parse_int(input)
+let number Int = try parse_int(input)
 ```
 
 ```text
@@ -72,9 +72,9 @@ print(label)
 ```
 
 ```text
-const page_size = 4096
+let page_size = 4096
 let buffer_size = page_size * 4
-const available_memory = detect_memory_size()
+let available_memory = detect_memory_size()
 ```
 
 ```text
