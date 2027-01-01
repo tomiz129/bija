@@ -20,8 +20,8 @@ Which line gives a method permission to resize the rectangle?
 
 ```bija
 print(rect.area())
-!rect.resize(height = 4, width = 5)
-print(#rect.finish())
+rect!.resize(height = 4, width = 5)
+print(rect#.finish())
 ```
 
 In this [working example](examples/methods.bija), the first line reads the area. The `!` on the second permits mutation. On the third, `#` transfers ownership. You can no longer use `rect` after that call. You can see all three effects without opening the method definitions.

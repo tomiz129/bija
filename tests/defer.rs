@@ -51,11 +51,11 @@ fn cleanup_is_checked_at_each_exit() {
             "E_DEFER",
         ),
         (
-            "let x = String(\"a\")\ndefer print(x)\nlet y = #x",
+            "let x = String(\"a\")\ndefer print(x)\nlet y = x#",
             "E_MOVED",
         ),
         (
-            "fn edit(x !String):\n\tx = String(\"a\")\n.\nfn view(x !String) &String:\n\tdefer edit(!x)\n\treturn x\n.",
+            "fn edit(x String!):\n\tx = String(\"a\")\n.\nfn view(x String!) String&:\n\tdefer edit(x!)\n\treturn x\n.",
             "E_BORROW",
         ),
     ] {

@@ -144,7 +144,7 @@ impl Compiler<'_> {
                     return Err(at.error("E_BORROW", "添字で選んだ要素への可変借用は未対応です"));
                 }
                 if marker != Pass::Mut {
-                    return Err(at.error("E_PASS", "変更する対象の直前に ! を付けてください"));
+                    return Err(at.error("E_PASS", "変更する対象の直後に ! を付けてください"));
                 }
                 if self.condition {
                     return Err(at.error(

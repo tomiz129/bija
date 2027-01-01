@@ -43,7 +43,7 @@ fn system_rejects_implicit_allocation() {
         "let input = args()",
         r#"let fields = "a,b".split(",")"#,
         r#"let number = parse_int("12")"#,
-        "fn add(items !List{Int}):\n\t!items.append(1)\n.",
+        "fn add(items List{Int}!):\n\titems!.append(1)\n.",
     ] {
         assert!(compile_with_profile(src, Application).is_ok(), "{src}");
         assert_eq!(

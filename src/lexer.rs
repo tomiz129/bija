@@ -182,7 +182,15 @@ pub(crate) fn scan<'a>(
         eof = pos;
         if !first
             && let Some(last) = pending.tokens.last().copied()
-            && Op::parse(last.text).is_none()
+            && (Op::parse(last.text).is_none()
+                || (last.text == "&"
+                    && pending.tokens.iter().take(3).any(|t| t.text == "fn")
+                    && !pending
+                        .tokens
+                        .iter()
+                        .rev()
+                        .take_while(|t| !matches!(t.text, "," | "\n" | "("))
+                        .any(|t| t.text == "=")))
         {
             if last.text == "|>" {
                 return Err(last.pos.error("E_PIPE", "改行は |> の直前に置いてください"));

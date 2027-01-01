@@ -12,14 +12,14 @@ fn output(src: &str) -> String {
 fn map_insert_update_remove_and_access() {
     let src = r#"fn main():
 	var scores Map{String, Int} = ["a" = 1, "b" = 2]
-	print(!scores.add("a", 100))
+	print(scores!.add("a", 100))
 	print(scores["a"])
-	print(!scores.add(value = 4, key = "d"))
+	print(scores!.add(value = 4, key = "d"))
 	print(scores.contains("d"))
 	scores["d"] = 5
 	print(scores["d"])
-	print(!scores.remove("d"))
-	print(!scores.remove("d"))
+	print(scores!.remove("d"))
+	print(scores!.remove("d"))
 	print(scores.length())
 .
 "#;
@@ -40,8 +40,8 @@ fn main():
 	print(size(a.union(b)))
 	print(a.intersection(b).contains(20))
 	print(a.difference(b).contains(30))
-	print(!a.add(20))
-	print(!a.remove(10))
+	print(a!.add(20))
+	print(a!.remove(10))
 	print(a.length())
 .
 "#;
@@ -55,15 +55,15 @@ fn keyed_failures_and_rollback() {
         ("let a Map{Int, Int} = [1]", "E_TYPE"),
         ("var a Set{Int} = []\nprint(a[0])", "E_INDEX"),
         (
-            "var a Set{Int} = []\nif !a.add(1):\n\tprint(1)\n.",
+            "var a Set{Int} = []\nif a!.add(1):\n\tprint(1)\n.",
             "E_CONDITION",
         ),
         (
-            "var a Set{Int} = [2]\nfor i in a:\n\t!a.remove(i)\n.",
+            "var a Set{Int} = [2]\nfor i in a:\n\ta!.remove(i)\n.",
             "E_BORROW",
         ),
         (
-            "var a Map{Int, String} = [0 = \"x\"]\nlet r = a.get(0)\n!a.remove(0)\nmatch r:\n\tSome(v):\n\t\tprint(v)\n\tNone:\n\t\tprint(0)\n.",
+            "var a Map{Int, String} = [0 = \"x\"]\nlet r = a.get(0)\na!.remove(0)\nmatch r:\n\tSome(v):\n\t\tprint(v)\n\tNone:\n\t\tprint(0)\n.",
             "E_BORROW",
         ),
     ] {
@@ -95,7 +95,7 @@ for key in costs:
 .
 print(sum)"#;
     assert_eq!(output(code), "9\n");
-    for stmt in ["!costs.remove(key)", "costs[key] = 0"] {
+    for stmt in ["costs!.remove(key)", "costs[key] = 0"] {
         assert_eq!(
             compile_source(&code.replace("sum += costs[key]", stmt))
                 .err()

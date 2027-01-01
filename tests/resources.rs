@@ -1,5 +1,5 @@
 use bija::compile_source;
-const TYPE: &str = "struct Handle:\n\tid Int\n\tfn drop(!self):\n\t\tprint(self.id)\n\t.\n.\n";
+const TYPE: &str = "struct Handle:\n\tid Int\n\tfn drop(self!):\n\t\tprint(self.id)\n\t.\n.\n";
 fn run(src: &str, expected: &str) {
     let mut output = vec![];
     compile_source(src)
@@ -19,12 +19,12 @@ fn destruction_follows_ownership() {
             "{TYPE}{}",
             r#"fn make() Handle:
 	let h = Handle(id = 3)
-	return #h
+	return h#
 .
 fn main():
 	var a = Handle(id = 1)
 	a = Handle(id = 2)
-	let b = #a
+	let b = a#
 	let c = make()
 ."#
         ),
@@ -61,9 +61,9 @@ fn main():
 #[test]
 fn invalid_drop_and_unsupported_uses_are_diagnosed() {
     for src in [
-        TYPE.replace("!self", "self"),
-        format!("{TYPE}fn main():\n\tlet h = Handle(id = 1)\n\t!h.drop()\n."),
-        format!("{TYPE}fn main():\n\tlet h = Handle(id = 1)\n\tlet a = [#h]\n."),
+        TYPE.replace("self!", "self"),
+        format!("{TYPE}fn main():\n\tlet h = Handle(id = 1)\n\th!.drop()\n."),
+        format!("{TYPE}fn main():\n\tlet h = Handle(id = 1)\n\tlet a = [h#]\n."),
         format!("{TYPE}fn main():\n\tHandle(id = 1)\n."),
         format!("{TYPE}enum Container:\n\tSomeHandle(h Handle)\n."),
     ] {
@@ -83,12 +83,12 @@ fn partial_construction_rolls_back_in_reverse_evaluation_order() {
     run(
         &format!(
             "{TYPE}{}",
-            r#"fn take(h #Handle,n Int):
+            r#"fn take(h Handle#,n Int):
 	print(n)
 .
 fn attempt(text String) Result{Int,String}:
 	let h = Handle(id = 3)
-	take(#h,try parse_int(text))
+	take(h#,try parse_int(text))
 	return Ok(0)
 .
 fn main():
@@ -106,7 +106,7 @@ fn nested_fields_drop_after_parent_with_latest_values() {
             "{TYPE}{}",
             r#"struct Parent:
 	child Handle
-	fn drop(!self):
+	fn drop(self!):
 		self.child.id += 1
 		print(42)
 	.
@@ -116,7 +116,7 @@ struct Outer:
 .
 fn main():
 	let outer = Outer(parent = Parent(child = Handle(id = 2)))
-	let moved = #outer
+	let moved = outer#
 ."#
         ),
         "42\n3\n",

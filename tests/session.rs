@@ -133,15 +133,15 @@ fn prompt_indent_tracks_logical_lines() {
 #[test]
 fn prompt_templates_persist_without_replaying_statements() {
     let s = &mut Session::default();
-    assert_eq!(eval(s, "fn id{T}(v #T) T:"), Incomplete);
-    assert_eq!(eval(s, "fn id{T}(v #T) T:\n\treturn #v\n."), Done);
+    assert_eq!(eval(s, "fn id{T}(v T#) T:"), Incomplete);
+    assert_eq!(eval(s, "fn id{T}(v T#) T:\n\treturn v#\n."), Done);
     assert_eq!(eval(s, "id(5)"), Display("5".into()));
     assert_eq!(eval(s, "id{Int}(8)"), Display("8".into()));
     assert_eq!(eval(s, "fn yes() Bool:\n\treturn id(true)\n."), Done);
     assert_eq!(eval(s, "yes()"), Display("true".into()));
     assert_eq!(eval(s, "struct Pair{T}:\n\tx T\n\ty T\n."), Done);
     assert_eq!(eval(s, "let p = Pair(x = id(1), y = 2)"), Done);
-    assert_eq!(eval(s, "let q Pair{Int} = id(#p)"), Done);
+    assert_eq!(eval(s, "let q Pair{Int} = id(p#)"), Done);
     assert_eq!(eval(s, "q.y"), Display("2".into()));
     assert_eq!(
         eval(s, "fn second{T Copy}(pair Pair{T}) T:\n\treturn pair.y\n."),
@@ -164,9 +164,9 @@ fn prompt_templates_persist_without_replaying_statements() {
     assert_eq!(eval(s, "double(id(4))"), Display("8".into()));
     assert_eq!(eval(s, "var n = 0"), Done);
     assert_eq!(
-        eval(s, "fn tick(n !Int) Int:\n\tn += 1\n\treturn n\n."),
+        eval(s, "fn tick(n Int!) Int:\n\tn += 1\n\treturn n\n."),
         Done
     );
-    assert_eq!(eval(s, "id(tick(!n))"), Display("1".into()));
+    assert_eq!(eval(s, "id(tick(n!))"), Display("1".into()));
     assert_eq!(eval(s, "n"), Display("1".into()));
 }

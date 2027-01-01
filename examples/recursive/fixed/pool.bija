@@ -11,8 +11,8 @@ struct Node:
 	right Int = -1
 .
 
-fn store(nodes !Array{Node, 8}, slot Int, node #Node):
-	nodes[slot] = #node
+fn store(nodes Array{Node, 8}!, slot Int, node Node#):
+	nodes[slot] = node#
 .
 
 pub struct Pool:
@@ -29,32 +29,32 @@ pub struct Pool:
 		return NodeId(pool = self.id, epoch = self.epoch, slot = slot)
 	.
 
-	fn insert(!self, node #Node) Option{NodeId}:
+	fn insert(self!, node Node#) Option{NodeId}:
 		if self.count == self.nodes.length():
 			return None
 		.
 		let slot = self.count
-		store(!self.nodes, slot, #node)
+		store(self.nodes!, slot, node#)
 		self.count += 1
 		return Some(self.key(slot))
 	.
 
-	pub fn leaf(!self, value Int) Option{NodeId}:
-		return !self.insert(Node(value = value))
+	pub fn leaf(self!, value Int) Option{NodeId}:
+		return self!.insert(Node(value = value))
 	.
 
-	pub fn link(!self, value Int, next NodeId) Option{NodeId}:
+	pub fn link(self!, value Int, next NodeId) Option{NodeId}:
 		if not self.valid(next):
 			return None
 		.
-		return !self.insert(Node(value = value, left = next.slot))
+		return self!.insert(Node(value = value, left = next.slot))
 	.
 
-	pub fn branch(!self, left NodeId, right NodeId) Option{NodeId}:
+	pub fn branch(self!, left NodeId, right NodeId) Option{NodeId}:
 		if not self.valid(left) or not self.valid(right):
 			return None
 		.
-		return !self.insert(Node(left = left.slot, right = right.slot))
+		return self!.insert(Node(left = left.slot, right = right.slot))
 	.
 
 	pub fn value(self, key NodeId) Option{Int}:
@@ -78,7 +78,7 @@ pub struct Pool:
 		return Some(self.key(slot))
 	.
 
-	pub fn clear(!self):
+	pub fn clear(self!):
 		self.epoch += 1
 		self.count = 0
 	.

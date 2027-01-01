@@ -1,4 +1,4 @@
-fn longer(a String, b String) &String:
+fn longer(a String, b String) String&:
 	if a.length() >= b.length():
 		return a
 	.

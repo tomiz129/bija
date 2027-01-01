@@ -55,11 +55,16 @@ pub fn format_source(input: &str) -> Result<String> {
         let signature = line.tokens.iter().take(2).any(|t| t.text == "fn");
         let mut prev = "";
         let mut prefix = false;
-        for token in &line.tokens {
+        let mut prev_suffix = false;
+        for (index, token) in line.tokens.iter().enumerate() {
             let text = token.text;
             if matches!(text, "" | "\n") {
                 continue;
             }
+            let next = line.tokens.get(index + 1).map_or("", |t| t.text);
+            let suffix = matches!(text, "!" | "#")
+                || (text == "&"
+                    && matches!(next, "." | "from" | ":" | "," | ")" | "}" | "\n" | ""));
             let offset = token.text.as_ptr() as usize - source.as_ptr() as usize;
             let gap = &source[cursor..offset];
             let newline = gap.contains('\n');
@@ -73,7 +78,8 @@ pub fn format_source(input: &str) -> Result<String> {
                 } else {
                     base + 1
                         + usize::from(
-                            !levels.is_empty() && (Op::parse(prev).is_some() || text == "|>"),
+                            !levels.is_empty()
+                                && ((!prev_suffix && Op::parse(prev).is_some()) || text == "|>"),
                         )
                 };
                 if depth > 128 {
@@ -96,7 +102,9 @@ pub fn format_source(input: &str) -> Result<String> {
                 };
                 out.extend(std::iter::repeat_n('\n', count));
                 out.push_str(&"\t".repeat(depth));
-            } else if (signature && prev == ")" && text == "(") || space(prev, text, prefix) {
+            } else if (signature && prev == ")" && text == "(")
+                || (!suffix && space(prev, text, prefix))
+            {
                 out.push(' ');
             }
             if matches!(text, "(" | "[") {
@@ -108,15 +116,15 @@ pub fn format_source(input: &str) -> Result<String> {
             following = levels.last().map_or(depth, |base| base + 1);
             out.push_str(text);
             cursor = offset + text.len();
-            prefix = (signature && text == "&")
-                || matches!(text, "!" | "#" | "~")
-                || matches!(text, "-" | "&")
+            prefix = text == "~"
+                || text == "-"
                     && (prev.is_empty()
                         || matches!(
                             prev,
                             "(" | "[" | "{" | "," | "=" | "return" | "if" | "in" | "not" | "try"
                         )
                         || Op::parse(prev).is_some());
+            prev_suffix = suffix;
             prev = text;
         }
         if !prev.is_empty() {

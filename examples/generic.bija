@@ -1,5 +1,5 @@
-fn identity{T}(value #T) T:
-	return #value
+fn identity{T}(value T#) T:
+	return value#
 .
 
 fn first{T}(items List{T}) Option{T}:
@@ -18,5 +18,5 @@ fn main():
 			print("空")
 	.
 	let title String = "Bija"
-	print(identity{String}(#title))
+	print(identity{String}(title#))
 .

@@ -43,6 +43,57 @@ fn identifier(word String) Bool:
 	return true
 .
 
+// The lowering passes consume a marker followed by its operand. Collect
+// a complete place or generic type before emitting that internal order.
+fn emit_marker(words List{String}!, mark String) Bool:
+	var end = words.length()
+	if end == 0:
+		return false
+	.
+	var start = end - 1
+	if words[start] == "}":
+		var level = 1
+		for start > 0 and level > 0:
+			start -= 1
+			if words[start] == "{":
+				level -= 1
+			.
+			if words[start] == "}":
+				level += 1
+			.
+		.
+		if start == 0 or level != 0:
+			return false
+		.
+		start -= 1
+	.
+	if not identifier(words[start]) or words[start] == "return" or words[start] == "match":
+		return false
+	.
+	for start >= 2 and words[start - 1] == ".":
+		start -= 2
+	.
+	words!.append("")
+	for end > start:
+		let item = String(words[end - 1])
+		words[end] = item#
+		end -= 1
+	.
+	words[start] = String(mark)
+	return true
+.
+
+// An infix ampersand has a right operand. A slice marker precedes the
+// member dot, while a type marker ends the type before a delimiter.
+fn read_suffix(s String, start Int, signature Bool) Bool:
+	var i = start
+	for ch(s, i) == " " or ch(s, i) == "\t":
+		i += 1
+	.
+	let next = ch(s, i)
+	return has(".:,)}", next) or (signature and (next == "" or next == "f" or next == "/"))
+.
+
 fn lex(s String, start Int) List{String}:
 	var words List{String} = []
 	var i = start
@@ -60,8 +111,8 @@ fn lex(s String, start Int) List{String}:
 			for:
 				let part = ch(s, i)
 				if part == "":
-					!words.append("?")
-					return #words
+					words!.append("?")
+					return words#
 				.
 				word = "${word}${part}"
 				i += 1
@@ -74,7 +125,7 @@ fn lex(s String, start Int) List{String}:
 					i += 1
 				.
 			.
-			!words.append(#word)
+			words!.append(word#)
 			continue
 		.
 		if letter(c) or digit(c):
@@ -86,7 +137,7 @@ fn lex(s String, start Int) List{String}:
 				word = "${word}${part}"
 				i += 1
 			.
-			!words.append(#word)
+			words!.append(word#)
 			continue
 		.
 		if has("<>*", c) and ch(s, i) == c:
@@ -97,9 +148,16 @@ fn lex(s String, start Int) List{String}:
 			word = "${c}="
 			i += 1
 		.
-		!words.append(#word)
+		if word == "!" or word == "#" or (word == "&" and read_suffix(s, i, words.length() > 0 and words[0] == "fn")):
+			let accepted = emit_marker(words!, word)
+			if not accepted:
+				return ["?"]
+			.
+			continue
+		.
+		words!.append(word#)
 	.
-	return #words
+	return words#
 .
 
 fn literal(word String) String:
@@ -180,7 +238,7 @@ fn ty(t List{String}, a Int, b Int) String:
 		.
 		let width String = String(t[a])
 		if width == "U8" or width == "U16" or width == "U32" or width == "U64" or width == "I8" or width == "I16" or width == "I32":
-			return #width
+			return width#
 		.
 		if t[a] == "Int" or t[a] == "I64":
 			return "Int"
@@ -328,7 +386,7 @@ fn arguments(t List{String}, a Int, b Int) String:
 		out = "${out}${value}"
 		start = stop + 1
 	.
-	return #out
+	return out#
 .
 
 fn named_fields(t List{String}, a Int, b Int) String:
@@ -344,7 +402,7 @@ fn named_fields(t List{String}, a Int, b Int) String:
 		output = "${output}field<\"${key}\">(${value}),"
 		i = stop + 1
 	.
-	return #output
+	return output#
 .
 
 fn pipeline(t List{String}, a Int, bar Int, b Int) String:
@@ -1150,11 +1208,11 @@ fn source_lines() Result{List{String}, String}:
 	var lines List{String} = []
 	for:
 		let row = try read_line()
-		match #row:
+		match row#:
 			Some(data):
-				!lines.append(#data)
+				lines!.append(data#)
 			None:
-				return Ok(#lines)
+				return Ok(lines#)
 		.
 	.
 .
@@ -1334,13 +1392,13 @@ fn loan_slots(t List{String}, close Int, write Bool) List{String}:
 		.
 		when:
 			eligible and key < end and (not write or mutable):
-				!names.append(String(t[key]))
+				names!.append(String(t[key]))
 			default:
-				!names.append("")
+				names!.append("")
 		.
 		i = end + 1
 	.
-	return #names
+	return names#
 .
 
 fn loan_contract(t List{String}, close Int, mark Int, lines List{String}, line Int, depth Int, exported Bool) Result{String, String}:
@@ -1364,7 +1422,7 @@ fn loan_contract(t List{String}, close Int, mark Int, lines List{String}, line I
 			if not names.contains(key) or declared.contains(key):
 				return Err("E_FROM")
 			.
-			!declared.append(#key)
+			declared!.append(key#)
 			j += 1
 			if j == t.length() - 1:
 				break
@@ -1394,8 +1452,8 @@ fn loan_contract(t List{String}, close Int, mark Int, lines List{String}, line I
 			break
 		.
 		if count >= 8 and body[0] == "let" and body[2] == "=" and (body[3] == "!" or body[3] == "&") and body[5] == "." and body[6] == "slice":
-			!aliases.append(String(body[1]))
-			!origins.append(String(body[4]))
+			aliases!.append(String(body[1]))
+			origins!.append(String(body[4]))
 		.
 		if body[0] != "return":
 			continue
@@ -1426,7 +1484,7 @@ fn loan_contract(t List{String}, close Int, mark Int, lines List{String}, line I
 			return Err("E_FROM")
 		.
 		if not found.contains(source):
-			!found.append(String(source))
+			found!.append(String(source))
 		.
 	.
 	if found.length() == 0 or (write and (found.length() > 1 or declared.length() > 1)):
@@ -1441,7 +1499,7 @@ fn loan_contract(t List{String}, close Int, mark Int, lines List{String}, line I
 			label = "${label}${key}"
 		.
 	.
-	return Ok(#label)
+	return Ok(label#)
 .
 
 fn call_conflict(t List{String}, lines List{String}, line Int, depth Int, contracts List{String}) Int:
@@ -1559,10 +1617,10 @@ fn translate() Result{Int, String}:
 				return Ok(line)
 			.
 			if depth_open > 0 and not closing and not continued and last != "(" and last != "[":
-				!t.append(",")
+				t!.append(",")
 			.
 			for part in extra:
-				!t.append(String(part))
+				t!.append(String(part))
 			.
 			depth_open += balance(extra)
 		.
@@ -1638,21 +1696,21 @@ fn translate() Result{Int, String}:
 					Ok(label):
 						print("// bija_borrow ${begin}:${column} ${qualified}  from ${label} (${mode})")
 						if t[pos + 1] == "!":
-							!views.append(String(name))
+							views!.append(String(name))
 						.
 						if indent == 0 and t[pos + 1] == "&":
 							var contract = "${name}:${label}"
 							for slot in loan_slots(t, pos, false):
 								contract = "${contract}:${slot}"
 							.
-							!contracts.append(#contract)
+							contracts!.append(contract#)
 						.
 				.
 				if mark < n - 1:
 					for t.length() > mark:
-						!t.pop()
+						t!.pop()
 					.
-					!t.append(":")
+					t!.append(":")
 					n = t.length()
 				.
 			.
@@ -1680,8 +1738,8 @@ fn translate() Result{Int, String}:
 					return Ok(line)
 				.
 				print("break; } } }")
-				!blocks.pop()
-				!blocks.pop()
+				blocks!.pop()
+				blocks!.pop()
 				continue
 			.
 			if kind == "enum":
@@ -1689,7 +1747,7 @@ fn translate() Result{Int, String}:
 					return Ok(line)
 				.
 				print("struct T_${record} { enum class Tag { ${tags} }; Tag tag; ${variants} };")
-				!blocks.pop()
+				blocks!.pop()
 				continue
 			.
 			if kind == "arm" or kind == "branch" or kind == "fallback":
@@ -1702,17 +1760,17 @@ fn translate() Result{Int, String}:
 						print("}")
 					.
 				.
-				!blocks.pop()
+				blocks!.pop()
 				if indent != depth - 2:
 					return Ok(line)
 				.
-				!blocks.pop()
+				blocks!.pop()
 				continue
 			.
 			if indent != depth - 1:
 				return Ok(line)
 			.
-			!blocks.pop()
+			blocks!.pop()
 			if kind == "interface":
 				print("};")
 				continue
@@ -1752,14 +1810,14 @@ fn translate() Result{Int, String}:
 			.
 			if kind == "cases":
 				print("break; } default: {")
-				!blocks.pop()
-				!blocks.append("fallback_case")
+				blocks!.pop()
+				blocks!.append("fallback_case")
 				continue
 			.
 			if kind == "branch" or missing_arm(kind) != "":
 				print("} else {")
-				!blocks.pop()
-				!blocks.append("fallback")
+				blocks!.pop()
+				blocks!.append("fallback")
 				continue
 			.
 			return Ok(line)
@@ -1773,8 +1831,8 @@ fn translate() Result{Int, String}:
 			if head != kind:
 				return Ok(line)
 			.
-			!blocks.pop()
-			!blocks.append("arm")
+			blocks!.pop()
+			blocks!.append("arm")
 			let next = pattern(t, n)
 			print("} else ${next}")
 			continue
@@ -1825,8 +1883,8 @@ fn translate() Result{Int, String}:
 			if head == "fn" and header:
 				if kind == "struct":
 					print("")
-					!blocks.pop()
-					!blocks.append("methods")
+					blocks!.pop()
+					blocks!.append("methods")
 				.
 				if t[1] == "drop":
 					if n != 7 or t[3] != "!" or t[4] != "self" or generic_record:
@@ -1837,10 +1895,10 @@ fn translate() Result{Int, String}:
 				.
 				print(signature(t, n))
 				if n >= 8 and t[n - 3] == "!":
-					!blocks.append("exclusive")
+					blocks!.append("exclusive")
 					continue
 				.
-				!blocks.append("fn")
+				blocks!.append("fn")
 				continue
 			.
 			if kind == "struct" and identifier(head) and n > 1:
@@ -1876,7 +1934,7 @@ fn translate() Result{Int, String}:
 					print("switch (matched.tag) {")
 				.
 				print(variant_case(t, n))
-				!blocks.append("cases")
+				blocks!.append("cases")
 				continue
 			.
 			let missing = missing_arm(head)
@@ -1884,13 +1942,13 @@ fn translate() Result{Int, String}:
 				return Ok(line)
 			.
 			print(pattern(t, n))
-			!blocks.append(#missing)
+			blocks!.append(missing#)
 			continue
 		.
 		if kind == "when" and header:
 			let test = expr(t, 0, n - 1)
 			print("if (${test}) {")
-			!blocks.append("branch")
+			blocks!.append("branch")
 			continue
 		.
 		if depth == 0 and not script and head != "fn" and head != "alias" and head != "struct" and head != "enum" and head != "interface" and not declarations:
@@ -1906,13 +1964,13 @@ fn translate() Result{Int, String}:
 				record = String(t[1])
 				tags = ""
 				variants = ""
-				!blocks.append("enum")
+				blocks!.append("enum")
 				continue
 			.
 			if head == "interface" and n == 3 and header and identifier(t[1]):
 				let name String = String(t[1])
 				print("template<class Subject> static constexpr bool is_${name} = requires(Subject& obj) {")
-				!blocks.append("interface")
+				blocks!.append("interface")
 				continue
 			.
 			if head == "struct" and n >= 3 and header and identifier(t[1]):
@@ -1923,7 +1981,7 @@ fn translate() Result{Int, String}:
 				field_args = ""
 				let prefix = type_prefix(t, n - 1)
 				print("${prefix}struct T_${record} {")
-				!blocks.append("struct")
+				blocks!.append("struct")
 				continue
 			.
 			if head == "alias" and n > 3 and identifier(t[1]):
@@ -1944,7 +2002,7 @@ fn translate() Result{Int, String}:
 				return Ok(line)
 			.
 			print(signature(t, n))
-			!blocks.append("fn")
+			blocks!.append("fn")
 			continue
 		.
 		if not header:
@@ -1953,23 +2011,23 @@ fn translate() Result{Int, String}:
 		.
 		if head == "when" and n == 2:
 			print("")
-			!blocks.append("when")
+			blocks!.append("when")
 			continue
 		.
 		if head == "for" and n > 4 and t[2] == "in":
 			print(iteration(t, n))
-			!blocks.append("for")
+			blocks!.append("for")
 			continue
 		.
 		if head == "for" and n == 2:
 			print("for (;;) {")
-			!blocks.append("for")
+			blocks!.append("for")
 			continue
 		.
 		let condition = expr(t, 1, n - 1)
 		if head == "for":
 			print("while (${condition}) {")
-			!blocks.append("for")
+			blocks!.append("for")
 			continue
 		.
 		if head == "if" or head == "match":
@@ -1979,7 +2037,7 @@ fn translate() Result{Int, String}:
 			if head == "if":
 				print("if (${condition}) {")
 			.
-			!blocks.append(#head)
+			blocks!.append(head#)
 			continue
 		.
 		return Ok(line)
@@ -2006,11 +2064,11 @@ fn fmt_space(prev String, word String, prefix Bool, signature Bool) Bool:
 	return true
 .
 
-fn fmt_prefix(prev String, word String, signature Bool) Bool:
-	if has("!#~", word) or (signature and word == "&"):
+fn fmt_prefix(prev String, word String) Bool:
+	if word == "~":
 		return true
 	.
-	if word != "-" and word != "&":
+	if word != "-":
 		return false
 	.
 	return prev == "" or has("([{,=", prev) or prev == "return" or prev == "if" or prev == "in" or prev == "not" or prev == "try" or precedence(prev) > 0
@@ -2036,7 +2094,7 @@ fn fmt_token(s String, pos Int) String:
 		word = "${word}${c}"
 		i += 1
 	.
-	return #word
+	return word#
 .
 
 fn fmt_definition(word String) Bool:
@@ -2053,7 +2111,7 @@ fn remove_level(text String) String:
 		result = "${result}${part}"
 		i += 1
 	.
-	return #result
+	return result#
 .
 
 // Translation preserves physical lines for diagnostics. Trace compares
@@ -2196,8 +2254,8 @@ fn fmt_pass(lines List{String}, trace Bool, prepare Bool) Result{List{String}, S
 						head = String(word)
 						if word == "." and parents.length() > 0:
 							depth = parents[parents.length() - 1]
-							!parents.pop()
-							!selections.pop()
+							parents!.pop()
+							selections!.pop()
 							next_depth = depth
 						.
 						base = depth
@@ -2213,15 +2271,15 @@ fn fmt_pass(lines List{String}, trace Bool, prepare Bool) Result{List{String}, S
 				started = true
 			.
 			if word == "(" or word == "[":
-				!brackets.append(String(word))
-				!levels.append(depth)
+				brackets!.append(String(word))
+				levels!.append(depth)
 			.
 			if word == ")" or word == "]":
-				match !brackets.pop():
+				match brackets!.pop():
 					None:
 						return Err("E_SYNTAX line ${number}")
 					Some(open):
-						!levels.pop()
+						levels!.pop()
 						if (open == "(") != (word == ")"):
 							return Err("E_SYNTAX line ${number}")
 						.
@@ -2230,14 +2288,15 @@ fn fmt_pass(lines List{String}, trace Bool, prepare Bool) Result{List{String}, S
 			if comment_gap:
 				line = "${line}${gap}"
 			.
-			if not comment_gap and not continuing and fmt_space(prev, word, prefix, signature):
+			let suffix = word == "!" or word == "#" or (word == "&" and read_suffix(s, i, signature))
+			if not comment_gap and not continuing and not suffix and fmt_space(prev, word, prefix, signature):
 				line = "${line} "
 			.
-			prefix = fmt_prefix(prev, word, signature)
+			prefix = fmt_prefix(prev, word)
 			line = "${line}${word}"
 			if trace:
 				let size = word.char_count()
-				!output.append("${size}:${word}")
+				output!.append("${size}:${word}")
 			.
 			prev = String(word)
 			gap = ""
@@ -2252,14 +2311,14 @@ fn fmt_pass(lines List{String}, trace Bool, prepare Bool) Result{List{String}, S
 					depth -= 1
 					for index in adjustable:
 						let shorter = remove_level(output[index])
-						output[index] = #shorter
+						output[index] = shorter#
 					.
 				.
 				next_depth = parent + 2
 			.
 			if not arm:
-				!parents.append(base)
-				!selections.append(head == "match" or head == "when")
+				parents!.append(base)
+				selections!.append(head == "match" or head == "when")
 				next_depth = base + 1
 			.
 		.
@@ -2272,7 +2331,7 @@ fn fmt_pass(lines List{String}, trace Bool, prepare Bool) Result{List{String}, S
 		.
 		if not trace:
 			for spaces > 0:
-				!output.append("")
+				output!.append("")
 				spaces -= 1
 			.
 			if prepare:
@@ -2284,15 +2343,15 @@ fn fmt_pass(lines List{String}, trace Bool, prepare Bool) Result{List{String}, S
 				.
 			.
 			if not protected and line != "":
-				!adjustable.append(output.length())
+				adjustable!.append(output.length())
 				for k in range(1, depth):
 					line = "\t${line}"
 				.
 			.
-			!output.append(#line)
+			output!.append(line#)
 		.
 		if prev != "":
-			continuation = precedence(prev) > 0 and prev != "as"
+			continuation = precedence(prev) > 0 and prev != "as" and not (signature and prev == "&")
 			if prev == "|>":
 				return Err("E_PIPE line ${number}")
 			.
@@ -2308,7 +2367,7 @@ fn fmt_pass(lines List{String}, trace Bool, prepare Bool) Result{List{String}, S
 	if brackets.length() != 0 or continuation:
 		return Err("E_SYNTAX line ${number}")
 	.
-	return Ok(#output)
+	return Ok(output#)
 .
 
 fn format_file() Result{List{String}, String}:
@@ -2316,7 +2375,7 @@ fn format_file() Result{List{String}, String}:
 	var input List{String} = []
 	for row in physical:
 		for part in row.split("\r"):
-			!input.append(String(part))
+			input!.append(String(part))
 		.
 	.
 	let formatted = try fmt_pass(input, false, false)
@@ -2332,7 +2391,7 @@ fn format_file() Result{List{String}, String}:
 		.
 		i += 1
 	.
-	return Ok(#formatted)
+	return Ok(formatted#)
 .
 
 fn emit_format():

@@ -1,5 +1,5 @@
 use bija::compile_source;
-const ID: &str = "fn id{T}(value #T) T:\n\treturn #value\n.\n";
+const ID: &str = "fn id{T}(value T#) T:\n\treturn value#\n.\n";
 #[test]
 fn specializes_once_and_forwards_type_parameters() {
     let code = format!(
@@ -8,12 +8,12 @@ fn specializes_once_and_forwards_type_parameters() {
 	print(a)
 	print(b)
 .
-fn again{T}(input #T) T:
-	return id{T}(#input)
+fn again{T}(input T#) T:
+	return id{T}(input#)
 .
 fn main():
 	let x String = "雪"
-	show{Int, String}(42 |> id{Int}, again{String}(#x))
+	show{Int, String}(42 |> id{Int}, again{String}(x#))
 	print(id{I64}(7))
 .
 "#
@@ -31,7 +31,7 @@ fn wrong_specializations_and_moves() {
         ("missing{Int}(1)", "E_GENERIC"),
         ("let x String = \"a\"\n\tid{String}(x)", "E_MOVE"),
         (
-            "let x String = \"a\"\n\tid{String}(#x)\n\tprint(x)",
+            "let x String = \"a\"\n\tid{String}(x#)\n\tprint(x)",
             "E_MOVED",
         ),
     ] {
@@ -131,8 +131,8 @@ fn main():
 fn inferred_calls_keep_concrete_context_and_evaluate_once() {
     let source = format!(
         "{ID}{}",
-        r#"fn again{T}(item #T) T:
-	return id(#item)
+        r#"fn again{T}(item T#) T:
+	return id(item#)
 .
 fn log() Int:
 	print(99)
@@ -149,7 +149,7 @@ fn main():
 	let s String = "雪"
 	let n U16 = 41
 	let result U16 = add(1, n)
-	show(b = again(#s), a = again(log()))
+	show(b = again(s#), a = again(log()))
 	print(result |> id)
 .
 "#
@@ -198,7 +198,7 @@ fn empty{T}() Option{T}:
         ("count(true)", "E_CONSTRAINT"),
         ("let x = empty()", "E_INFER"),
         ("let x String = \"a\"\n\tid(x)", "E_MOVE"),
-        ("let x String = \"a\"\n\tid(#x)\n\tprint(x)", "E_MOVED"),
+        ("let x String = \"a\"\n\tid(x#)\n\tprint(x)", "E_MOVED"),
         ("let n U8 = 1\n\tsame(n, 256)", "E_OVERFLOW"),
     ] {
         let src = format!("{ID}{defs}fn main():\n\t{body}\n.");

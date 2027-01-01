@@ -49,14 +49,14 @@ fn ownership() {
     eval("let b = a").unwrap();
     eval("let c = String(a)").unwrap();
     assert_eq!(eval("let d = c").unwrap_err().code, "E_MOVE");
-    eval("let d = #c").unwrap();
+    eval("let d = c#").unwrap();
     assert_eq!(eval("c.length()").unwrap_err().code, "E_MOVED");
     assert_eq!(eval("a == d").unwrap(), Status::Display("true".into()));
     assert_eq!(
         s.variables(),
         [
-            "a &String = 雪",
-            "b &String = 雪",
+            "a String& = 雪",
+            "b String& = 雪",
             "c String = 移動済み",
             "d String = 雪"
         ]
@@ -94,14 +94,14 @@ fn text_access_returns_typed_options() {
     for (expr, expected) in [
         (
             r#""e\u{301}x".at(index = 0)"#,
-            "Option{&String}.Some(e\u{301})",
+            "Option{String&}.Some(e\u{301})",
         ),
         (r#""雪".byte_at(2)"#, "Option{Byte}.Some(170)"),
         (r#""ab".char_at(1)"#, "Option{Char}.Some(b)"),
         (r#""ab".char_at(2)"#, "Option{Char}.None"),
-        (r#""".at(0)"#, "Option{&String}.None"),
+        (r#""".at(0)"#, "Option{String&}.None"),
         (r#""雪".byte_at(-1)"#, "Option{Byte}.None"),
-        (r#""雪".at(9223372036854775807)"#, "Option{&String}.None"),
+        (r#""雪".at(9223372036854775807)"#, "Option{String&}.None"),
     ] {
         assert_eq!(
             s.submit(expr, Vec::new()).unwrap(),
@@ -112,7 +112,7 @@ fn text_access_returns_typed_options() {
         (r#""abc".at(false)"#, "E_TYPE"),
         (r#""abc".at()"#, "E_ARITY"),
         (r#""abc"[0]"#, "E_INDEX"),
-        ("alias Hidden = Option{&String}", "E_TYPE"),
+        ("alias Hidden = Option{String&}", "E_TYPE"),
         (r#"let x Option{Int} = "a".byte_at(0)"#, "E_TYPE"),
     ] {
         assert_eq!(s.submit(src, Vec::new()).unwrap_err().code, code);
@@ -121,7 +121,7 @@ fn text_access_returns_typed_options() {
 #[test]
 fn views_measure_only_the_selected_range() {
     let p = compile_source(
-        r#"let item Option{&String} = String("aa👨‍👦b").at(2)
+        r#"let item Option{String&} = String("aa👨‍👦b").at(2)
 match item:
 	Some(part):
 		print("${part} ${part.length()} ${part.byte_count()}")

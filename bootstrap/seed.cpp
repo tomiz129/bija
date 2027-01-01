@@ -38,6 +38,51 @@ v_i += Int{1};
 }
 return true;
 }
+template<class P> static auto named_emit_marker(P p) { static_assert(P::template valid<"","words","mark">()); return f_emit_marker(p.template first<"words">(), p.template take<"mark">()); } static auto f_emit_marker(Mutable<Vec<String>> p_words, const String& v_mark) -> bool { CallDepth bija_depth; auto& v_words = p_words.ref;
+auto own_end = bija_length(v_words); auto& v_end = own_end;
+if ((v_end == Int{0})) {
+return false;
+}
+auto own_start = (v_end - Int{1}); auto& v_start = own_start;
+if ((v_words.at(v_start) == (String("}")))) {
+auto own_level = Int{1}; auto& v_level = own_level;
+while (((v_start > Int{0}) && (v_level > Int{0}))) {
+v_start -= Int{1};
+if ((v_words.at(v_start) == (String("{")))) {
+v_level -= Int{1};
+}
+if ((v_words.at(v_start) == (String("}")))) {
+v_level += Int{1};
+}
+}
+if (((v_start == Int{0}) || (v_level != Int{0}))) {
+return false;
+}
+v_start -= Int{1};
+}
+if (((bija_not(f_identifier(v_words.at(v_start))) || (v_words.at(v_start) == (String("return")))) || (v_words.at(v_start) == (String("match"))))) {
+return false;
+}
+while (((v_start >= Int{2}) && (v_words.at((v_start - Int{1})) == (String("."))))) {
+v_start -= Int{2};
+}
+v_words.push((String("")));
+while ((v_end > v_start)) {
+auto own_item = text(v_words.at((v_end - Int{1}))); auto& v_item = read_binding(own_item);
+v_words.update(v_end, std::move(own_item));
+v_end -= Int{1};
+}
+v_words.update(v_start, text(v_mark));
+return true;
+}
+template<class P> static auto named_read_suffix(P p) { static_assert(P::template valid<"","s","start","signature">()); return f_read_suffix(p.template first<"s">(), p.template take<"start">(), p.template take<"signature">()); } static auto f_read_suffix(const String& v_s, const Int& v_start, const bool& v_signature) -> bool { CallDepth bija_depth;
+auto own_i = v_start; auto& v_i = own_i;
+while (((f_ch(v_s,v_i) == (String(" "))) || (f_ch(v_s,v_i) == (String("\t"))))) {
+v_i += Int{1};
+}
+auto own_next = f_ch(v_s,v_i); auto& v_next = read_binding(own_next);
+return (f_has((String(".:,)}")),v_next) || (v_signature && (((v_next == (String(""))) || (v_next == (String("f")))) || (v_next == (String("/"))))));
+}
 template<class P> static auto named_lex(P p) { static_assert(P::template valid<"","s","start">()); return f_lex(p.template first<"s">(), p.template take<"start">()); } static auto f_lex(const String& v_s, const Int& v_start) -> Vec<String> { CallDepth bija_depth;
 Vec<String> own_words = {}; auto& v_words = own_words;
 auto own_i = v_start; auto& v_i = own_i;
@@ -91,6 +136,13 @@ v_i += Int{1};
 if ((f_has((String("=!<>+-*/%")),v_c) && (f_ch(v_s,v_i) == (String("="))))) {
 v_word = (String("") + text(v_c) + String("="));
 v_i += Int{1};
+}
+if ((((v_word == (String("!"))) || (v_word == (String("#")))) || ((v_word == (String("&"))) && f_read_suffix(v_s,v_i,((bija_length(v_words) > Int{0}) && (v_words.at(Int{0}) == (String("fn")))))))) {
+auto own_accepted = f_emit_marker(change(v_words),v_word); auto& v_accepted = read_binding(own_accepted);
+if (bija_not(v_accepted)) {
+return array_of((String("?")));
+}
+continue;
 }
 v_words.push(std::move(own_word));
 }
@@ -1954,11 +2006,11 @@ return ((((((((((v_prev == (String("return"))) || (v_prev == (String("if")))) ||
 }
 return true;
 }
-template<class P> static auto named_fmt_prefix(P p) { static_assert(P::template valid<"","prev","word","signature">()); return f_fmt_prefix(p.template first<"prev">(), p.template take<"word">(), p.template take<"signature">()); } static auto f_fmt_prefix(const String& v_prev, const String& v_word, const bool& v_signature) -> bool { CallDepth bija_depth;
-if ((f_has((String("!#~")),v_word) || (v_signature && (v_word == (String("&")))))) {
+template<class P> static auto named_fmt_prefix(P p) { static_assert(P::template valid<"","prev","word">()); return f_fmt_prefix(p.template first<"prev">(), p.template take<"word">()); } static auto f_fmt_prefix(const String& v_prev, const String& v_word) -> bool { CallDepth bija_depth;
+if ((v_word == (String("~")))) {
 return true;
 }
-if (((v_word != (String("-"))) && (v_word != (String("&"))))) {
+if ((v_word != (String("-")))) {
 return false;
 }
 return ((((((((v_prev == (String(""))) || f_has((String("([{,=")),v_prev)) || (v_prev == (String("return")))) || (v_prev == (String("if")))) || (v_prev == (String("in")))) || (v_prev == (String("not")))) || (v_prev == (String("try")))) || (f_precedence(v_prev) > Int{0}));
@@ -2169,10 +2221,11 @@ return Err{(String("E_SYNTAX line ") + text(v_number) + String(""))};
 if (v_comment_gap) {
 v_line = (String("") + text(v_line) + String("") + text(v_gap) + String(""));
 }
-if (((bija_not(v_comment_gap) && bija_not(v_continuing)) && f_fmt_space(v_prev,v_word,v_prefix,v_signature))) {
+auto own_suffix = (((v_word == (String("!"))) || (v_word == (String("#")))) || ((v_word == (String("&"))) && f_read_suffix(v_s,v_i,v_signature))); auto& v_suffix = read_binding(own_suffix);
+if ((((bija_not(v_comment_gap) && bija_not(v_continuing)) && bija_not(v_suffix)) && f_fmt_space(v_prev,v_word,v_prefix,v_signature))) {
 v_line = (String("") + text(v_line) + String(" "));
 }
-v_prefix = f_fmt_prefix(v_prev,v_word,v_signature);
+v_prefix = f_fmt_prefix(v_prev,v_word);
 v_line = (String("") + text(v_line) + String("") + text(v_word) + String(""));
 if (v_trace) {
 auto own_size = char_count(v_word); auto& v_size = read_binding(own_size);
@@ -2231,7 +2284,7 @@ v_line = (String("\t") + text(v_line) + String(""));
 v_output.push(std::move(own_line));
 }
 if ((v_prev != (String("")))) {
-v_continuation = ((f_precedence(v_prev) > Int{0}) && (v_prev != (String("as"))));
+v_continuation = (((f_precedence(v_prev) > Int{0}) && (v_prev != (String("as")))) && bija_not((v_signature && (v_prev == (String("&"))))));
 if ((v_prev == (String("|>")))) {
 return Err{(String("E_PIPE line ") + text(v_number) + String(""))};
 }

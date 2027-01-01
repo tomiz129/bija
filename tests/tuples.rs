@@ -7,7 +7,7 @@ fn split_owned_result_once() {
 .
 fn main():
 	let pair = make(5)
-	let (s, flag) = #pair
+	let (s, flag) = pair#
 	print(s)
 	print(flag)
 	let (a, b) = (flag, 21)
@@ -19,8 +19,8 @@ fn main():
     p.run("main", &[], &mut out).unwrap();
     assert_eq!(out, "5\n雪\ntrue\n21\n".as_bytes());
     for (from, to, code) in [
-        ("#pair", "pair", "E_MOVE"),
-        ("print(s)", "let (x, y) = #pair", "E_MOVED"),
+        ("pair#", "pair", "E_MOVE"),
+        ("print(s)", "let (x, y) = pair#", "E_MOVED"),
         ("s, flag", "s, s", "E_DUP"),
         ("s, flag", "s, flag, x", "E_TUPLE"),
         ("(String, Bool)", "(String, Int)", "E_TYPE"),
@@ -43,7 +43,7 @@ fn typed_tuples_and_prompt() {
         s.submit("t", vec![]).unwrap(),
         Status::Display("(2, true)".into())
     );
-    s.submit("let (n, flag) = #t", vec![]).unwrap();
+    s.submit("let (n, flag) = t#", vec![]).unwrap();
     assert_eq!(s.submit("n", vec![]).unwrap(), Status::Display("2".into()));
     for src in [
         "let p (Int) = (1)",

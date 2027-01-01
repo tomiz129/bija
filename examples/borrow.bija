@@ -1,6 +1,6 @@
 struct Score:
 	points Int
-	fn add(!self, amount Int):
+	fn add(self!, amount Int):
 		self.points += amount
 	.
 .
@@ -8,15 +8,15 @@ struct Score:
 struct Game:
 	home Score
 	away Score
-	fn home_score(!self) !Score:
-		return !self.home
+	fn home_score(self!) Score!:
+		return self.home!
 	.
 .
 
 fn main():
 	var game = Game(home = Score(points = 10), away = Score(points = 0))
-	let current = !game.home_score()
+	let current = game!.home_score()
 	current.points += 2
-	!current.add(3)
+	current!.add(3)
 	print(game.home.points)
 .

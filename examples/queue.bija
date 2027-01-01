@@ -7,7 +7,7 @@ fn main():
 		None:
 			print("空")
 	.
-	match !names.pop():
+	match names!.pop():
 		Some(last):
 			print(last)
 		None:

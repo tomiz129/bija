@@ -32,9 +32,9 @@ fn only_indirect_cycles_and_owned_transfers() {
     );
     for (line, code) in [
         ("let other = left", "E_MOVE"),
-        ("let item = unbox(#left)", "E_MOVED"),
+        ("let item = unbox(left#)", "E_MOVED"),
         (
-            "let view = left.get()\n\tlet item = unbox(#left)\n\tprint(sum_nodes(view))",
+            "let view = left.get()\n\tlet item = unbox(left#)\n\tprint(sum_nodes(view))",
             "E_MOVE",
         ),
         ("let item = unbox(Tree.Leaf(0))", "E_TYPE"),

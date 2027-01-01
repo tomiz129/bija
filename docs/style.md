@@ -85,27 +85,27 @@ let total Int = large
 
 ## Ownership
 
-Leave reads unmarked. Mark modification and transfer of named owners where the reader can see the effect. Give a Boolean mutation result a name before branching to avoid confusing the change marker with negation.
+Put the marker after the complete type in a declaration and after the value at a use site. In `Slice{Int}&` the marker applies to the whole slice. In `users!.append(user#)`, the caller permits changes to `users` and transfers ownership of `user`. Ordinary reads need no marker. Mark modification and transfer of named owners where the reader can see the effect. Give a Boolean mutation result a name before branching to avoid confusing the change marker with negation.
 
 ```text
 fn is_active(user User) Bool:
 	return user.active
 .
 
-fn deactivate(user !User):
+fn deactivate(user User!):
 	user.active = false
 .
 ```
 
 ```text
 if is_active(user):
-	deactivate(!user)
+	deactivate(user!)
 .
 ```
 
 ```text
 var ids Set{Int} = [10, 20, 30]
-let added = !ids.add(40)
+let added = ids!.add(40)
 if not added:
 	print("すでに登録されています")
 .
@@ -114,7 +114,7 @@ if not added:
 ```text
 let user = create_user()
 inspect(user)
-register(#user)
+register(user#)
 
 register(create_user())
 ```
@@ -123,26 +123,26 @@ register(create_user())
 let count = 10
 let saved = count
 let name = String("HIROMU")
-let owner = #name
+let owner = name#
 ```
 
 ```text
-fn register(user #User):
-	store(#user)
+fn register(user User#):
+	store(user#)
 .
 ```
 
 ```text
-fn register(var user #User):
+fn register(var user User#):
 	user.active = true
-	store(#user)
+	store(user#)
 .
 ```
 
 ```text
 let count = users.length()
-!users.append(#user)
-!users.append(create_user())
+users!.append(user#)
+users!.append(create_user())
 ```
 
 ## Type names and contracts
@@ -150,8 +150,8 @@ let count = users.length()
 Name intermediate domain concepts when nested types obscure the result. Keep ownership markers visible at use sites. Document ambiguous public borrow origins.
 
 ```text
-fn identity{T}(value #T) T:
-	return #value
+fn identity{T}(value T#) T:
+	return value#
 .
 ```
 
@@ -172,11 +172,11 @@ alias QueryResult{T} = DatabaseResult{List{T}}
 ```
 
 ```text
-fn find_user(db Database, key String) &User:
+fn find_user(db Database, key String) User&:
 	return db.find(key)
 .
 
-fn longer(a String, b String) &String:
+fn longer(a String, b String) String&:
 	if a.length() >= b.length():
 		return a
 	.
@@ -185,8 +185,8 @@ fn longer(a String, b String) &String:
 ```
 
 ```text
-pub fn first(a String, b String) &String from a:
-pub fn longer(a String, b String) &String from a, b:
+pub fn first(a String, b String) String& from a:
+pub fn longer(a String, b String) String& from a, b:
 ```
 
 ## Continuation
@@ -213,8 +213,8 @@ let total = apply_discount(
 
 ```text
 var user = create_user() |> normalize
-!user |> deactivate
-#user |> register
+user! |> deactivate
+user# |> register
 ```
 
 ```text
@@ -278,18 +278,18 @@ Choose fixed or growing storage deliberately. Prefer iteration when indices have
 ```text
 let numbers = [10, 20, 30]
 var scores List{Int} = [80, 90, 100]
-!scores.append(95)
+scores!.append(95)
 ```
 
 ```text
 var numbers = [10, 20, 30, 40, 50]
-let part = &numbers.slice(start = 1, count = 3)
+let part = numbers&.slice(start = 1, count = 3)
 print(part[0])
 ```
 
 ```text
 var numbers = [10, 20, 30, 40, 50]
-let editable = !numbers.slice(1, 3)
+let editable = numbers!.slice(1, 3)
 editable[0] = 100
 ```
 
@@ -298,16 +298,16 @@ var scores Map{Int, Int} = [
 	101 = 80
 	102 = 90
 ]
-!scores.add(103, 75)
+scores!.add(103, 75)
 scores[101] = 95
 let result = scores.get(104)
-!scores.remove(102)
+scores!.remove(102)
 ```
 
 ```text
 var ids Set{Int} = [10, 20, 30]
-let added = !ids.add(40)
-let duplicate = !ids.add(10)
+let added = ids!.add(40)
+let duplicate = ids!.add(10)
 ```
 
 ```text

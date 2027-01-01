@@ -178,7 +178,7 @@ fn repeated_self_compilation() {
     assert!(String::from_utf8_lossy(&missing.stderr).contains("E_IMPORT"));
     let arrays = dir.join("arrays.bija");
     for (i, source) in [
-        "var x = [1,2]\nlet v = !x.slice(1, 9223372036854775807)",
+        "var x = [1,2]\nlet v = x!.slice(1, 9223372036854775807)",
         "let x U8 = 255\nprint(x + 1)",
         "let x U16 = 1\nprint(x << 16)",
     ]
@@ -311,17 +311,17 @@ fn repeated_self_compilation() {
     for invalid in [
         "if true:\nprint(1)\n",
         "print(not 42)",
-        "let a String = \"s\"\nlet b = #a\nprint(a)",
-        "var a = [1,2]\nlet part = &a.slice(0,1)\na[0] = 3\nprint(part[0])",
-        "var a = [1,2]\nlet part = !a.slice(0,1)\nprint(a[0])\npart[0] = 3",
-        "var a = [1,2]\nlet part = !a.slice(0,1)\npart[0] = a[0]",
-        "var a = [1,2]\nlet part = &a.slice(0,1)\npart[0] = 3",
+        "let a String = \"s\"\nlet b = a#\nprint(a)",
+        "var a = [1,2]\nlet part = a&.slice(0,1)\na[0] = 3\nprint(part[0])",
+        "var a = [1,2]\nlet part = a!.slice(0,1)\nprint(a[0])\npart[0] = 3",
+        "var a = [1,2]\nlet part = a!.slice(0,1)\npart[0] = a[0]",
+        "var a = [1,2]\nlet part = a&.slice(0,1)\npart[0] = 3",
         "print(1",
         "match read_line():\n\tOk(value):\n\t\tprint(1)\n.",
         "match read_line():\n\tOk(x):\n\t\tprint(1)\n\tOk(y):\n\t\tprint(2)\n.",
-        "fn inc(n !Int):\n\tn += 1\n.\nfn main():\n\tvar n = 0\n\tinc(n)\n.",
-        "fn inc(n !Int):\n\tn += 1\n.\nfn main():\n\tlet n = 0\n\tinc(!n)\n.",
-        "fn add(a !Int, b Int):\n\ta += b\n.\nfn main():\n\tvar n = 0\n\tadd(!n, n)\n.",
+        "fn inc(n Int!):\n\tn += 1\n.\nfn main():\n\tvar n = 0\n\tinc(n)\n.",
+        "fn inc(n Int!):\n\tn += 1\n.\nfn main():\n\tlet n = 0\n\tinc(n!)\n.",
+        "fn add(a Int!, b Int):\n\ta += b\n.\nfn main():\n\tvar n = 0\n\tadd(n!, n)\n.",
     ] {
         fs::write(&src, invalid).unwrap();
         assert!(!build(&src, "invalid").status.success(), "{invalid}");
@@ -361,7 +361,7 @@ fn native_formatter_agrees_with_reference_and_refuses_partial_output() {
         "fn f(\na Int\n):\n.",
         " fn main():\nwhen:\n true:\nif true:\nprint(1)\n.\ndefault:\n print(2)\n .\n.",
         "fn sum( a Int,b Int )Int:  \r\n\treturn a+b\r\n.\nfn main():\n\tprint( sum(-2, 4) ) // keep  me\n\tprint(`\n\tx  \n\t y\n\t`)\n\tprint(1 /* nested /* c */ */ +2)\n.",
-        "let data=[1,2]\rlet v= &data.slice(0,1)\rprint( v[0] )",
+        "let data=[1,2]\rlet v= data&.slice(0,1)\rprint( v[0] )",
         "let x=\"\"\"\n\t// not a comment\n\t  a+b\n\t\"\"\"\nprint(x)",
         "fn split(a Int,b Int)(Int,Int):\n\treturn(a/b,a%b)\n.",
         "var x=1\nx+=3**2\nx\n\t|> print\n",
@@ -396,7 +396,7 @@ fn native_borrow_sources_and_conflicts() {
             .unwrap();
         String::from_utf8(bytes).unwrap()
     };
-    let contract = "pub fn first(a String, b String) &String from a:\n\treturn a\n.\n";
+    let contract = "pub fn first(a String, b String) String& from a:\n\treturn a\n.\n";
     let use_value = "fn main():\n\tvar a String = \"one\"\n\tvar b String = \"two\"\n\tlet selected = first(b = b, a = a)\n\tb = \"ok\"\n\tprint(selected)\n\ta = \"ok\"\n.";
     let src = format!("{contract}{use_value}");
     let translated = check(&src);
@@ -409,11 +409,11 @@ fn native_borrow_sources_and_conflicts() {
         (src.replace(" from a:", " :"), "E_FROM"),
         (src.replace("b = \"ok\"", "a = \"bad\""), "E_BORROW"),
         (
-            "fn bad(a #String) &String:\n\treturn a\n.".into(),
+            "fn bad(a String#) String&:\n\treturn a\n.".into(),
             "E_LIFETIME",
         ),
         (
-            "fn bad() &String:\n\tlet temp String = \"x\"\n\treturn temp\n.".into(),
+            "fn bad() String&:\n\tlet temp String = \"x\"\n\treturn temp\n.".into(),
             "E_LIFETIME",
         ),
         ("fn bad(a Int) Int from a:\n\treturn a\n.".into(), "E_FROM"),

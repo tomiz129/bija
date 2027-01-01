@@ -16,11 +16,13 @@ A reader should be able to follow a program from top to bottom and spot conseque
 | Predictability | Can you anticipate mutation, transfer and failure propagation at a call? |
 | Locality | Can you answer the question without opening a distant declaration or enabling hints? |
 
+Put the marker after the complete type in a declaration and after the value at a use site. In `Slice{Int}&` the marker applies to the whole slice. In `users!.append(user#)`, the caller permits changes to `users` and transfers ownership of `user`. Ordinary reads need no marker. This keeps the names aligned and lets readers identify the target before its permissions.
+
 ## Compare two designs
 
 Give readers identical tasks. Check six things in each version.
 
-1. Visual weight. Find the mutable receiver and moved argument in `!users.append(#user)`.
+1. Visual weight. Find the mutable receiver and moved argument in `users!.append(user#)`.
 2. Eye travel. Add a long parameter and check how far short names move from their types. Limit optional editor alignment to eight columns.
 3. Vertical alignment. Scan a `when` from condition to condition.
 4. Information density. Identify permissions before expanding an alias.
@@ -46,23 +48,23 @@ fn calculate_total(items List{Item}, tax Float) Float:
 ```
 
 ```text
-fn identity{T}(value #T) T:
-	return #value
+fn identity{T}(value T#) T:
+	return value#
 .
 ```
 
 ```text
-fn first_name(user User) &String:
+fn first_name(user User) String&:
 	return user.name
 .
 ```
 
 ```text
-fn select(a String, b String) &String:
+fn select(a String, b String) String&:
 ```
 
 ```text
-fn select(a String, b String) &String from a, b:
+fn select(a String, b String) String& from a, b:
 ```
 
 ```text

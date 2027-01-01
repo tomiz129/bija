@@ -84,7 +84,7 @@ pub fn highlight(mut s: &str, mut emit: impl FnMut(&'static str, &str)) {
 
 #[test]
 fn colouring_preserves_source() {
-    let src = "fn f(t !Int):\n/* a /* b */ . */print(\"雪 ${t}\") // ok\n`raw${t}`\n\"unfinished\\";
+    let src = "fn f(t Int!):\n/* a /* b */ . */print(\"雪 ${t}\") // ok\n`raw${t}`\n\"unfinished\\";
     let mut text = String::new();
     let mut marks = vec![];
     highlight(src, |kind, part| {

@@ -78,7 +78,7 @@ fn main():
 	print(a[0].point.x)
 	print(a[0].point.y)
 	print(a[1].point.x)
-	let part = !a.slice(1, 1)
+	let part = a!.slice(1, 1)
 	part[0].point.x = 7
 	print(a[1].point.x)
 	a[2].point.x = 0
@@ -104,7 +104,7 @@ fn indexed_field_assignment_reuses_type_and_borrow_checks() {
         ("[0].x =", "[1].x =", "E_INDEX"),
         (
             "a[0].x = 5",
-            "let part = &a.slice(0, 1)\n\ta[0].x = 5\n\tprint(part[0].x)",
+            "let part = a&.slice(0, 1)\n\ta[0].x = 5\n\tprint(part[0].x)",
             "E_BORROW",
         ),
     ] {
@@ -200,7 +200,7 @@ fn main():
 	b[0].x *= a[0].x
 	b[0].x -= 2
 	b[0].x /= 3
-	let part = !b.slice(0, 1)
+	let part = b!.slice(0, 1)
 	part[0].x %= 6
 	print(a[0].x)
 	print(a[0].y)
@@ -217,7 +217,7 @@ fn compound_fields_reject_live_loans_and_wrong_types() {
         for (body, code) in [
             ("for p in a:\n\t\ta[0].x += 1\n\t.", "E_BORROW"),
             (
-                "let view = &a.slice(0, 1)\n\ta[0].x += 1\n\tprint(view[0].x)",
+                "let view = a&.slice(0, 1)\n\ta[0].x += 1\n\tprint(view[0].x)",
                 "E_BORROW",
             ),
             ("a[0].x += true", "E_TYPE"),

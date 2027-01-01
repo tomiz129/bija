@@ -2,7 +2,7 @@ fn sum_sales() Result{Int, String}:
 	var total = 0
 	for:
 		let row = try read_csv_row()
-		match #row:
+		match row#:
 			Some(fields):
 				if fields.length() != 2:
 					return Err("商品名と金額の2列が必要です")

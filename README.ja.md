@@ -18,8 +18,8 @@ Bija（ビージャ）は、**プログラミング言語そのものの UI/UX �
 
 ```bija
 print(rect.area())
-!rect.resize(height = 4, width = 5)
-print(#rect.finish())
+rect!.resize(height = 4, width = 5)
+print(rect#.finish())
 ```
 
 [長方形の例](examples/methods.bija)では、1行目は面積を読み、2行目の `!` は変更を許し、3行目の `#` は所有権を渡します。この後 `rect` は使えません。呼び出し先を開かずに、操作の影響を見分けられるようにしています。

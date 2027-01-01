@@ -115,8 +115,8 @@ impl<'s> Factory<'s> {
                 c.take()?;
             }
             let label = c.name()?.text;
-            c.marker()?;
             let pattern = c.type_expr(0, &t.params)?;
+            c.marker()?;
             if c.peek().text == "=" {
                 c.take()?;
                 c.expr(1, 0)?;
@@ -126,9 +126,6 @@ impl<'s> Factory<'s> {
         if let Some(ty) = expected
             && c.peek().text != ":"
         {
-            if matches!(c.peek().text, "&" | "!") {
-                c.take()?;
-            }
             let result = c.type_expr(0, &t.params)?;
             self.types.infer_type(&result, ty, bindings, at, &mut 64)?;
         }

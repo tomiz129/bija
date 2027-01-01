@@ -42,10 +42,10 @@ fn pipe_errors() {
 fn pipe_uses_ordinary_ownership() {
     let s = &mut Session::default();
     for src in [
-        "fn grow(x !Int):\n\tx += 1\n.",
-        "fn take(s #String) Int:\n\treturn s.length()\n.",
+        "fn grow(x Int!):\n\tx += 1\n.",
+        "fn take(s String#) Int:\n\treturn s.length()\n.",
         "var n = 1",
-        "!n |> grow",
+        "n! |> grow",
         "let text = String(\"雪\")",
     ] {
         s.submit(src, Vec::new()).unwrap();
@@ -59,7 +59,7 @@ fn pipe_uses_ordinary_ownership() {
         "E_MOVE"
     );
     assert_eq!(
-        s.submit("#text |> take", Vec::new()).unwrap(),
+        s.submit("text# |> take", Vec::new()).unwrap(),
         Status::Display("1".into())
     );
     assert_eq!(s.submit("text", Vec::new()).unwrap_err().code, "E_MOVED");

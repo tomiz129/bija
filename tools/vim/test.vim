@@ -24,7 +24,7 @@ try
   call assert_equal('let x=2+3', readfile(path)[0])
   if !empty($BIJA_NATIVE_DRIVER)
     let g:bija_native_driver = $BIJA_NATIVE_DRIVER
-    call setline(1, ['fn select(a String, b String) &String:', "\treturn b", '.'])
+    call setline(1, ['fn select(a String, b String) String&:', "\treturn b", '.'])
     BijaBorrows
     call assert_equal('BijaBorrow', prop_list(1)[0].type)
     call assert_true(&modified)

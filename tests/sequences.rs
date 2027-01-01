@@ -4,7 +4,7 @@ fn aggregate() {
     let s = &mut Session::default();
     for line in [
         "var items List{Int} = []",
-        "for i in 1..3:\n\t!items.append(i)\n.",
+        "for i in 1..3:\n\titems!.append(i)\n.",
         "items[1] = 10",
         "var sum = 0",
         "for item in items:\n\tsum += item\n.",
@@ -40,11 +40,11 @@ fn array_bounds_and_move() {
         ("let b Array{Int, 2} = [1]", "E_LENGTH"),
         ("let b = [1, true]", "E_TYPE"),
         ("for n in a:\n\ta[0] = n\n.", "E_BORROW"),
-        ("!a.append(4)", "E_METHOD"),
+        ("a!.append(4)", "E_METHOD"),
     ] {
         assert_eq!(s.submit(line, Vec::new()).unwrap_err().code, code, "{line}");
     }
-    s.submit("let b = #a", Vec::new()).unwrap();
+    s.submit("let b = a#", Vec::new()).unwrap();
     assert_eq!(s.submit("a[0]", Vec::new()).unwrap_err().code, "E_MOVED");
     assert_eq!(
         s.submit("b[2]", Vec::new()).unwrap(),
@@ -56,13 +56,13 @@ fn list_of_structs() {
     let src = "struct Item:
 	price Int
 .
-fn add(items !List{Item}, item #Item):
-	!items.append(#item)
+fn add(items List{Item}!, item Item#):
+	items!.append(item#)
 .
 fn main():
 	var items List{Item} = []
 	let a = Item(price = 8)
-	add(!items, #a)
+	add(items!, a#)
 	print(items[0].price)
 .";
     let mut out = vec![];
@@ -99,9 +99,9 @@ fn main():
 	show(a.get(-1))
 	show(a.get(index = 2))
 	show(a.get(1))
-	show(!a.pop())
-	show(!a.pop())
-	show(!a.pop())
+	show(a!.pop())
+	show(a!.pop())
+	show(a!.pop())
 	print(a.contains(10))
 .
 "#;
@@ -112,8 +112,8 @@ fn main():
         .unwrap();
     assert_eq!(output, b"empty\nempty\n20\n20\n10\nempty\nfalse\n");
     for (old, new, code) in [
-        ("!a.pop()", "a.pop()", "E_PASS"),
-        ("a.get(1)", "!a.get(1)", "E_PASS"),
+        ("a!.pop()", "a.pop()", "E_PASS"),
+        ("a.get(1)", "a!.get(1)", "E_PASS"),
         ("a.contains(10)", "a.contains(true)", "E_TYPE"),
     ] {
         assert_eq!(
@@ -133,7 +133,7 @@ fn access_borrows_noncopy_elements() {
 .
 fn main():
 	var a = [Item(id = 3)]
-	let found Option{&Item} = a.get(0)
+	let found Option{Item&} = a.get(0)
 	match found:
 		Some(item):
 			print(item.id)
@@ -153,7 +153,7 @@ fn main():
     assert_eq!(compile_source(&bad).err().unwrap().code, "E_BORROW");
     let bad = include_str!("../examples/queue.bija").replace(
         "match names.get(0):",
-        "let part = names.get(0)\n\t!names.pop()\n\tmatch part:",
+        "let part = names.get(0)\n\tnames!.pop()\n\tmatch part:",
     );
     assert_eq!(compile_source(&bad).err().unwrap().code, "E_BORROW");
 }

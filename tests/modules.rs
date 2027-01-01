@@ -88,7 +88,7 @@ fn imported_borrow_contract() {
     let entry = dir.join("main.bija");
     fs::write(
         &lib,
-        "pub fn first(a String, b String) &String from a:\n\treturn a\n.",
+        "pub fn first(a String, b String) String& from a:\n\treturn a\n.",
     )
     .unwrap();
     for (name, ok) in [("b", true), ("a", false)] {
@@ -134,7 +134,7 @@ struct State:
 pub struct Account:
 	pub id Int
 	state State
-	pub fn increase(!self, delta Int = 1):
+	pub fn increase(self!, delta Int = 1):
 		self.state.value += delta
 	.
 	fn hidden(self) Int:
@@ -143,7 +143,7 @@ pub struct Account:
 	pub fn value(self) Int:
 		return self.hidden()
 	.
-	pub fn finish(#self) Int:
+	pub fn finish(self#) Int:
 		return self.id
 	.
 .
@@ -180,10 +180,10 @@ fn main():
 		left.Event.Empty:
 			return
 		left.Event.Change(n):
-			!a.increase(n)
+			a!.increase(n)
 	.
 	print(a.value())
-	print(#a.finish())
+	print(a#.finish())
 .
 "#;
     let mut output = vec![];
@@ -195,7 +195,7 @@ fn main():
     for (from, to, err) in [
         ("a.id", "a.state.value", "E_PRIVATE"),
         ("a.value()", "a.hidden()", "E_METHOD"),
-        ("!a.increase", "a.increase", "E_PASS"),
+        ("a!.increase", "a.increase", "E_PASS"),
         ("left.Event.Empty:", "right.Event.Empty:", "E_PATTERN"),
         ("left.Event.Empty\n", "right.Event.Empty\n", "E_TYPE"),
         ("right.create()", "right.Account(id = 2)", "E_PRIVATE"),
@@ -239,8 +239,8 @@ fn public_templates_resolve_helpers_at_definition_and_check_calls_at_use() {
         r#"fn private(n Int) Int:
 	return n + 1
 .
-pub fn id{T}(x #T) T:
-	return #x
+pub fn id{T}(x T#) T:
+	return x#
 .
 pub fn inc{T Integer}(x T) Int:
 	return private(x as Int)
@@ -267,7 +267,7 @@ fn hidden{T}(x T):
 .
 fn main():
 	let x String = "go"
-	print(lib.id(#x))
+	print(lib.id(x#))
 	print(lib.inc{U8}(4))
 	print(lib.id(x = lib.id(3)))
 	print(helper.get())
@@ -283,7 +283,7 @@ fn main():
         ("lib.id{Bool}(1)", "E_TYPE"),
         ("lib.id{Int, Int}(1)", "E_GENERIC"),
         ("lib.hidden{Int}(1)", "E_PRIVATE"),
-        ("let x String = \"x\"\nlib.id(#x)\nprint(x)", "E_MOVED"),
+        ("let x String = \"x\"\nlib.id(x#)\nprint(x)", "E_MOVED"),
         (
             "struct Item:\n\tn Int\n.\nfn main():\n\tlib.id(Item(n = 1))\n.",
             "E_GENERIC",

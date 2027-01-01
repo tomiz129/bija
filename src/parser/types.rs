@@ -41,8 +41,8 @@ impl Types {
     }
     pub(super) fn name(&self, ty: Type) -> String {
         match ty {
-            Type::StaticString => "&String".into(),
-            Type::View(id) => format!("&{}", self.name(Type::Struct(id))),
+            Type::StaticString => "String&".into(),
+            Type::View(id) => format!("{}&", self.name(Type::Struct(id))),
             Type::Struct(i) => self
                 .named
                 .get(i)
@@ -415,6 +415,18 @@ impl Cursor<'_, '_> {
         self.types.resolve(&expr, &[], at, 0, &mut 4096)
     }
     pub(super) fn type_expr(&mut self, depth: usize, params: &[&str]) -> Result<TypeExpr> {
+        let ty = self.type_atom(depth, params)?;
+        if depth > 0 && self.peek().text == "&" {
+            let at = self.take()?.pos;
+            return match ty {
+                TypeExpr::Fixed(Type::String) => Ok(TypeExpr::Fixed(Type::StaticString)),
+                TypeExpr::Fixed(Type::Struct(id)) => Ok(TypeExpr::Fixed(Type::View(id))),
+                _ => Err(at.error("E_TYPE", "借用型には String または構造体が必要です")),
+            };
+        }
+        Ok(ty)
+    }
+    fn type_atom(&mut self, depth: usize, params: &[&str]) -> Result<TypeExpr> {
         let t = self.take()?;
         if depth > 32 {
             return Err(t.pos.error("E_TYPE", "型の入れ子が深すぎます"));
@@ -457,15 +469,6 @@ impl Cursor<'_, '_> {
             "U32" => TypeExpr::Fixed(Type::U32),
             "Char" => TypeExpr::Fixed(Type::Char),
             "Byte" | "U8" => TypeExpr::Fixed(Type::Byte),
-            "&" if depth > 0 => match self.type_expr(depth + 1, params)? {
-                TypeExpr::Fixed(Type::String) => TypeExpr::Fixed(Type::StaticString),
-                TypeExpr::Fixed(Type::Struct(id)) => TypeExpr::Fixed(Type::View(id)),
-                _ => {
-                    return Err(t
-                        .pos
-                        .error("E_TYPE", "借用型には String または構造体が必要です"));
-                }
-            },
             "String" => TypeExpr::Fixed(Type::String),
             "Bool" => TypeExpr::Fixed(Type::Bool),
             "Unit" if depth > 0 => TypeExpr::Fixed(Type::Unit),

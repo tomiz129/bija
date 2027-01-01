@@ -36,7 +36,7 @@ fn unsafe_is_lexical_and_keeps_ordinary_checks() {
         reject(src, "E_UNSAFE");
     }
     reject(
-        "struct A:\n\tx Int\n.\nfn main():\n\tlet a = A(x = 1)\n\tunsafe(call, \"test\"):\n\t\tlet b = #a\n\t\tprint(a.x)\n\t.\n.",
+        "struct A:\n\tx Int\n.\nfn main():\n\tlet a = A(x = 1)\n\tunsafe(call, \"test\"):\n\t\tlet b = a#\n\t\tprint(a.x)\n\t.\n.",
         "E_MOVED",
     );
     reject(

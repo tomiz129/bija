@@ -17,21 +17,21 @@ fn show(nodes pool.Pool, root pool.NodeId):
 fn main():
 	var nodes = pool.create(1)
 	let other = pool.create(2)
-	match !nodes.leaf(18):
+	match nodes!.leaf(18):
 		Some(first):
-			match !nodes.link(24, first):
+			match nodes!.link(24, first):
 				Some(second):
 					show(nodes, second)
-					match !nodes.branch(first, second):
+					match nodes!.branch(first, second):
 						Some(root):
 							show(nodes, root)
 							show(other, root)
-							!nodes.clear()
+							nodes!.clear()
 							for i in 1..8:
-								!nodes.leaf(i)
+								nodes!.leaf(i)
 							.
 							show(nodes, root)
-							match !nodes.leaf(9):
+							match nodes!.leaf(9):
 								Some(extra):
 									print(-2)
 								None:

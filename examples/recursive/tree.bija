@@ -15,7 +15,7 @@ fn sum_nodes(tree Tree) Int:
 fn make_tree() Result{Tree, AllocError}:
 	let left = try box(Tree.Leaf(18))
 	let right = try box(Tree.Leaf(24))
-	return Ok(Tree.Branch(#left, #right))
+	return Ok(Tree.Branch(left#, right#))
 .
 
 fn main():

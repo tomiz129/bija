@@ -3,12 +3,12 @@ fn main():
 		101 = 80
 		102 = 90
 	]
-	!scores.add(103, 75)
+	scores!.add(103, 75)
 	scores[101] = 95
 	var passed Set{Int} = []
 	for id in scores:
 		if scores[id] >= 80:
-			!passed.add(id)
+			passed!.add(id)
 		.
 	.
 	let submitted Set{Int} = [101, 102, 103]

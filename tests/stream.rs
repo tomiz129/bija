@@ -7,7 +7,7 @@ const ROWS: &str = r#"fn main():
 	for:
 		match read_csv_row():
 			Ok(record):
-				match #record:
+				match record#:
 					Some(fields):
 						for field in fields:
 							print("[${field}]")
@@ -54,7 +54,7 @@ fn line_input_is_separate_from_arguments() {
 	for:
 		match read_line():
 			Ok(line):
-				match #line:
+				match line#:
 					Some(text):
 						print(text)
 					None:

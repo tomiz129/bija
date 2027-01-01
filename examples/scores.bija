@@ -14,7 +14,7 @@ struct Exam:
 			default:
 				label = "不合格"
 		.
-		return Ok(#label)
+		return Ok(label#)
 	.
 .
 
@@ -28,7 +28,7 @@ fn main():
 			Ok(label):
 				print("${n}点　${label}")
 				if label == "合格":
-					!passed.append(n)
+					passed!.append(n)
 				.
 			Err(reason):
 				print("${n}点　${reason}")

@@ -165,14 +165,14 @@ impl Environment {
     }
     fn type_name(&self, ty: Type) -> String {
         match ty {
-            Type::Exclusive(item) => format!("!{}", self.type_name(item.ty())),
-            Type::View(i) => format!("&{}", self.layouts[i].name),
-            Type::StaticString => "&String".into(),
+            Type::Exclusive(item) => format!("{}!", self.type_name(item.ty())),
+            Type::View(i) => format!("{}&", self.layouts[i].name),
+            Type::StaticString => "String&".into(),
             Type::Struct(id) => self.layouts[id].name.clone(),
             Type::Slice(element, mutable) => format!(
-                "{}Slice{{{}}}",
-                if mutable { "!" } else { "&" },
-                self.type_name(element.ty())
+                "Slice{{{}}}{}",
+                self.type_name(element.ty()),
+                if mutable { "!" } else { "&" }
             ),
             Type::Keyed(k, v) => match v {
                 Some(v) => format!(
@@ -1592,7 +1592,7 @@ impl<'a> Compiler<'a> {
                             let Kind::Name(name) = root.kind else {
                                 return Err(e.at.error(
                                     "E_LIFETIME",
-                                    "可変引数を return !名前 の形で返してください",
+                                    "可変引数を return 名前! の形で返してください",
                                 ));
                             };
                             let ty = self.expr(base)?.0;
@@ -1605,7 +1605,7 @@ impl<'a> Compiler<'a> {
                             {
                                 return Err(e.at.error(
                                     "E_LIFETIME",
-                                    "可変引数を return !名前 の形で返してください",
+                                    "可変引数を return 名前! の形で返してください",
                                 ));
                             }
                             self.env.require(self.result.target(), ty, e.at)?;
@@ -1884,7 +1884,7 @@ fn compile_pass(
             {
                 return Err(f.name.pos.error(
                     "E_DROP",
-                    "破棄処理は fn drop(!self): の形で定義してください",
+                    "破棄処理は fn drop(self!): の形で定義してください",
                 ));
             }
             let id = env.layouts[base..]
@@ -2025,7 +2025,7 @@ fn compile_pass(
         {
             return Err(f.name.pos.error(
                 "E_DROP",
-                "破棄処理のある型は self または !self で受けてください",
+                "破棄処理のある型は self または self! で受けてください",
             ));
         }
         let sig = Signature {

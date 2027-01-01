@@ -3,7 +3,7 @@ use bija::compile_source;
 const PRE: &str = "struct Point:
 	x Int
 	y Int
-	fn add(!self, n Int):
+	fn add(self!, n Int):
 		self.x += n
 	.
 .
@@ -11,18 +11,18 @@ struct Pair:
 	p Point
 	q Point
 .
-fn inc(a !Int, b Int):
+fn inc(a Int!, b Int):
 	a += b
 .
-fn swap(a !Int, b !Int):
+fn swap(a Int!, b Int!):
 	let temp = a
 	a = b
 	b = temp
 .
-fn read_first(a Int, b !Int):
+fn read_first(a Int, b Int!):
 	b += a
 .
-fn whole(a !Point, b Int):
+fn whole(a Point!, b Int):
 	a.x += b
 .
 fn main():
@@ -32,10 +32,10 @@ fn main():
 #[test]
 fn writes_to_siblings_are_not_lost() {
     let src = format!(
-        "{PRE}inc(!g.p.x, g.p.y)
-	swap(!g.p.x, !g.q.y)
-	read_first(g.p.x, !g.p.y)
-	!g.q.add(g.p.y)
+        "{PRE}inc(g.p.x!, g.p.y)
+	swap(g.p.x!, g.q.y!)
+	read_first(g.p.x, g.p.y!)
+	g.q!.add(g.p.y)
 	print(g.p.x)
 	print(g.q.y)
 	print(g.q.x)
@@ -60,12 +60,12 @@ fn writes_to_siblings_are_not_lost() {
 #[test]
 fn parents_methods_and_indices_still_conflict() {
     for call in [
-        "inc(!g.p.x,g.p.x)",
-        "swap(!g.q.x,!g.q.x)",
-        "read_first(g.p.x,!g.p.x)",
-        "whole(!g.p,g.p.y)",
-        "!g.p.add(g.p.y)",
-        "var a = [1, 2]\n\tinc(!a[0],a[1])",
+        "inc(g.p.x!,g.p.x)",
+        "swap(g.q.x!,g.q.x!)",
+        "read_first(g.p.x,g.p.x!)",
+        "whole(g.p!,g.p.y)",
+        "g.p!.add(g.p.y)",
+        "var a = [1, 2]\n\tinc(a[0]!,a[1])",
     ] {
         assert_eq!(
             compile_source(&format!("{PRE}{call}\n."))

@@ -11,10 +11,10 @@ fn summarize() Summary:
 	var ids Set{Int} = []
 	for:
 		let row = try read_csv_row()
-		match #row:
+		match row#:
 			None:
 				report.products = ids.length()
-				return Ok(#report)
+				return Ok(report#)
 			Some(fields):
 				report.rows += 1
 				if fields.length() != 2:
@@ -31,7 +31,7 @@ fn summarize() Summary:
 					None:
 						return Err("範囲超過")
 				.
-				!ids.add(id)
+				ids!.add(id)
 		.
 	.
 .

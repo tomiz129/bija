@@ -118,7 +118,7 @@ fn main():
 <a id="ownership"></a>
 ## 5. Ownership and borrowing
 
-An owner determines how long a value lives. Ordinary parameters allow reading. A leading `!` at the call site grants exclusive access for mutation. A leading `#` transfers a named owned value. Place the same marker before the parameter type or method receiver. A consuming parameter is immutable unless declared with var. The owner after a move is responsible for cleanup.
+An owner determines how long a value lives. Put the marker after the complete type in a declaration and after the value at a use site. In `Slice{Int}&` the marker applies to the whole slice. In `users!.append(user#)`, the caller permits changes to `users` and transfers ownership of `user`. Ordinary reads need no marker. A suffix `!` grants exclusive access and `#` transfers ownership. A consuming parameter is immutable unless declared with var. The owner after a move is responsible for cleanup.
 
 Integers, Bool and Char are copied. Owned strings and structs require an explicit move when transferred from a named location. A newly constructed temporary can move directly. Save a mutating call’s result in a local before testing it in a condition. Logical negation is `not`. See [method calls](../examples/methods.bija) and [ownership tests](../tests/ownership.rs).
 
@@ -126,19 +126,19 @@ Integers, Bool and Char are copied. Owned strings and structs require an explici
 struct Counter:
 	value Int
 
-	fn increment(!self):
+	fn increment(self!):
 		self.value += 1
 	.
 .
 
-fn finish(counter #Counter) Int:
+fn finish(counter Counter#) Int:
 	return counter.value
 .
 
 fn main():
 	var counter = Counter(value = 2)
-	!counter.increment()
-	print(finish(#counter))
+	counter!.increment()
+	print(finish(counter#))
 .
 ```
 
@@ -149,7 +149,7 @@ fn main():
 <a id="lifetime"></a>
 ## 6. Lifetimes
 
-A borrowed result must refer to storage that outlives its use. A shared reference such as `&String` allows reading. The implementation tracks uses so the owner can change after the last use of the reference. Returning a reference to local storage fails with E_LIFETIME.
+A borrowed result must refer to storage that outlives its use. A shared reference such as `String&` allows reading. The implementation tracks uses so the owner can change after the last use of the reference. Returning a reference to local storage fails with E_LIFETIME.
 
 For private functions the compiler infers possible sources from the body and calls. State `from` explicitly when inference cannot resolve recursion. Public functions with multiple candidates declare the contract, for example `from a, b`. The body must obey it. A mutable result must identify the same source and field path on every returning path.
 
@@ -160,7 +160,7 @@ Disjoint fields can be borrowed separately. A parent overlaps its descendants. D
 Run `bija borrows examples/longer.bija` or use [Vim](../tools/vscode/README.md). The report distinguishes inferred sources from written contracts and includes imported files. It does not run the program.
 
 ```bija
-fn longer(a String, b String) &String:
+fn longer(a String, b String) String&:
 	if a.length() >= b.length():
 		return a
 	.
@@ -185,7 +185,7 @@ fn main():
 ```bija
 struct Score:
 	points Int
-	fn add(!self, amount Int):
+	fn add(self!, amount Int):
 		self.points += amount
 	.
 .
@@ -193,16 +193,16 @@ struct Score:
 struct Game:
 	home Score
 	away Score
-	fn home_score(!self) !Score:
-		return !self.home
+	fn home_score(self!) Score!:
+		return self.home!
 	.
 .
 
 fn main():
 	var game = Game(home = Score(points = 10), away = Score(points = 0))
-	let current = !game.home_score()
+	let current = game!.home_score()
 	current.points += 2
-	!current.add(3)
+	current!.add(3)
 	print(game.home.points)
 .
 ```
@@ -212,7 +212,7 @@ fn main():
 ```
 
 ```bija
-pub fn first(a String, b String) &String from a:
+pub fn first(a String, b String) String& from a:
 	return a
 .
 
@@ -232,7 +232,7 @@ Bija
 <a id="generics"></a>
 ## 7. Structs, aliases and generic types
 
-Construct structs by naming fields. Access fields and call methods with a dot. Receivers are `self`, `!self` or `#self`. A type alias names an existing type. Borrow and move markers cannot be written directly inside an alias definition. See [nested aliases](../examples/lookup.bija).
+Construct structs by naming fields. Access fields and call methods with a dot. Receivers are `self`, `self!` or `self#`. A type alias names an existing type. Borrow and move markers cannot be written directly inside an alias definition. See [nested aliases](../examples/lookup.bija).
 
 Use braces for type parameters and arguments. A bound such as Integer or Equatable restricts valid substitutions. An interface can require methods. Interfaces are local constraints, not value types. Their signatures exclude defaults, local aliases and generic structs.
 
@@ -277,13 +277,13 @@ fn main():
 
 ```bija
 interface Counter:
-	fn add(!self, amount Int)
+	fn add(self!, amount Int)
 	fn read(self) Int
 .
 
 struct Score:
 	points Int
-	fn add(!self, amount Int):
+	fn add(self!, amount Int):
 		self.points += amount
 	.
 	fn read(self) Int:
@@ -291,14 +291,14 @@ struct Score:
 	.
 .
 
-fn award{T Counter}(target !T) Int:
-	!target.add(amount = 5)
+fn award{T Counter}(target T!) Int:
+	target!.add(amount = 5)
 	return target.read()
 .
 
 fn main():
 	var score = Score(points = 10)
-	let total = award(!score)
+	let total = award(score!)
 	print(total)
 	print(score.read())
 .
@@ -418,7 +418,7 @@ fn main():
 		None:
 			print("空")
 	.
-	match !names.pop():
+	match names!.pop():
 		Some(last):
 			print(last)
 		None:
@@ -436,28 +436,28 @@ true
 ```
 
 ```bija
-fn middle(numbers !Array{Int, 5}) !Slice{Int}:
-	let part = !numbers.slice(1, 3)
+fn middle(numbers Array{Int, 5}!) Slice{Int}!:
+	let part = numbers!.slice(1, 3)
 	return part
 .
 
-fn show(items &Slice{Int}):
+fn show(items Slice{Int}&):
 	for n in items:
 		print(n)
 	.
 .
 
-fn replace(items !Slice{Int}, first Int):
+fn replace(items Slice{Int}!, first Int):
 	items[0] = first
 	items[1] = items[0] + 1
 .
 
 fn main():
 	var numbers = [10, 20, 30, 40, 50]
-	let part = &numbers.slice(start = 1, count = 3)
+	let part = numbers&.slice(start = 1, count = 3)
 	show(part)
-	let editable = middle(!numbers)
-	replace(!editable, 100)
+	let editable = middle(numbers!)
+	replace(editable!, 100)
 	print(numbers[1])
 	print(numbers[2])
 .
@@ -477,12 +477,12 @@ fn main():
 		101 = 80
 		102 = 90
 	]
-	!scores.add(103, 75)
+	scores!.add(103, 75)
 	scores[101] = 95
 	var passed Set{Int} = []
 	for id in scores:
 		if scores[id] >= 80:
-			!passed.add(id)
+			passed!.add(id)
 		.
 	.
 	let submitted Set{Int} = [101, 102, 103]
@@ -578,12 +578,12 @@ fn main():
 ```bija
 struct Ticket:
 	id Int
-	fn drop(!self):
+	fn drop(self!):
 		print(self.id)
 	.
 .
 
-fn consume(ticket #Ticket):
+fn consume(ticket Ticket#):
 	print("received")
 .
 
@@ -591,7 +591,7 @@ fn main():
 	let first = Ticket(id = 1)
 	defer print("done")
 	let second = Ticket(id = 2)
-	consume(#second)
+	consume(second#)
 	print("leaving")
 .
 ```

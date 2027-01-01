@@ -54,8 +54,8 @@ struct Pair{T}:
 	second T
 .
 
-fn identity{T}(value #T) T:
-	return #value
+fn identity{T}(value T#) T:
+	return value#
 .
 
 let point = Pair{Int}(first = 2, second = 3)

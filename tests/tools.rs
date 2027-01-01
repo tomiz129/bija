@@ -36,7 +36,7 @@ fn examples_are_stable() {
 #[test]
 fn cli_reports_contracts_and_does_not_modify_source() {
     let path = std::env::temp_dir().join(format!("bija-tools-{}.bija", std::process::id()));
-    let src = "pub fn take(a String,b String) &String from b:\n\treturn b\n.\nfn inferred(x String) &String:\n\treturn x\n.";
+    let src = "pub fn take(a String,b String) String& from b:\n\treturn b\n.\nfn inferred(x String) String&:\n\treturn x\n.";
     fs::write(&path, src).unwrap();
     let invoke = |args: &[&str]| {
         Command::new(env!("CARGO_BIN_EXE_bija"))

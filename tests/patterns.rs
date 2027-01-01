@@ -58,7 +58,7 @@ fn enum_payload_and_move() {
     let code = "match e:\n\tEvent.Message(x):\n\t\tprint(x)\n\tEvent.Idle:\n\t\tprint(0)\n.";
     for (bad, err) in [
         (code.replace("Event.Idle", "Event.Unknown"), "E_ENUM"),
-        (code.replace("print(x)", "let y = #x"), "E_MOVE"),
+        (code.replace("print(x)", "let y = x#"), "E_MOVE"),
         (code.replace("print(x)", "e = Event.Idle"), "E_BORROW"),
         (
             code.replace("\tEvent.Idle:\n\t\tprint(0)\n", ""),
@@ -72,8 +72,8 @@ fn enum_payload_and_move() {
     assert_eq!(out, b"hi\n");
     s.submit(
         &code
-            .replace("match e", "match #e")
-            .replace("print(x)", "let y = #x"),
+            .replace("match e", "match e#")
+            .replace("print(x)", "let y = x#"),
         Vec::new(),
     )
     .unwrap();

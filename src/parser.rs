@@ -292,12 +292,21 @@ impl<'a, 's> Cursor<'a, 's> {
         self.take()?;
         Ok(pass)
     }
-    fn slice_type(&mut self, mutable: bool) -> Result<Type> {
+    fn is_slice(&self) -> bool {
+        self.peek().text == "Slice" && self.tokens.as_slice().get(1).is_some_and(|t| t.text == "{")
+    }
+    fn slice_type(&mut self) -> Result<Type> {
         let at = self.peek().pos;
         self.expect("Slice")?;
         self.expect("{")?;
         let item = crate::Element::from_type(self.type_name()?, at)?;
         self.expect("}")?;
+        let mutable = match self.peek().text {
+            "!" => true,
+            "&" => false,
+            _ => return Err(at.error("E_SLICE", "Slice{T}& または Slice{T}! を指定してください")),
+        };
+        self.take()?;
         Ok(Type::Slice(item, mutable))
     }
     fn param(&mut self, field: bool) -> Result<Param<'s>> {
@@ -306,39 +315,30 @@ impl<'a, 's> Cursor<'a, 's> {
             self.take()?;
         }
         let name = self.name()?;
-        let mut pass = if field { Pass::Own } else { self.marker()? };
+        let (ty, mut pass) = if !field && self.is_slice() {
+            let ty = self.slice_type()?;
+            (
+                ty,
+                if matches!(ty, Type::Slice(_, true)) {
+                    Pass::Mut
+                } else {
+                    Pass::Read
+                },
+            )
+        } else {
+            (
+                self.type_name()?,
+                if field { Pass::Own } else { self.marker()? },
+            )
+        };
         if mutable {
             if pass != Pass::Own {
                 return Err(name
                     .pos
-                    .error("E_PARAM", "var は所有権を受け取る #型 にだけ使えます"));
+                    .error("E_PARAM", "var は所有権を受け取る 型# にだけ使えます"));
             }
             pass = Pass::OwnMut;
         }
-        let read_slice = !field
-            && self.peek().text == "&"
-            && self
-                .tokens
-                .as_slice()
-                .get(1)
-                .is_some_and(|t| t.text == "Slice");
-        if read_slice {
-            self.take()?;
-        }
-        let ty = if !field
-            && self.peek().text == "Slice"
-            && self.tokens.as_slice().get(1).is_some_and(|t| t.text == "{")
-        {
-            if !matches!((pass, read_slice), (Pass::Read, true) | (Pass::Mut, false)) {
-                return Err(name.pos.error(
-                    "E_SLICE",
-                    "スライス引数には &Slice{T} または !Slice{T} を指定してください",
-                ));
-            }
-            self.slice_type(pass == Pass::Mut)?
-        } else {
-            self.type_name()?
-        };
         let default = if self.peek().text == "=" {
             self.take()?;
             Some(self.expr(1, 0)?)
@@ -373,8 +373,11 @@ impl<'a, 's> Cursor<'a, 's> {
                 .pos
                 .error("E_SYNTAX", "式の入れ子が試作版の上限を超えました"));
         }
-        let mut marker = self.marker()?;
-        let t = self.peek();
+        if matches!(t.text, "!" | "#" | "&") {
+            return Err(t
+                .pos
+                .error("E_SYNTAX", "借用・移動の記号は対象の後ろに書いてください"));
+        }
         let mut left = match t.text {
             "[" => {
                 self.take()?;
@@ -522,7 +525,24 @@ impl<'a, 's> Cursor<'a, 's> {
                 Expr { at: t.pos, kind }
             }
         };
-        while matches!(self.peek().text, "." | "[") {
+        loop {
+            // Bind to the completed place, before dispatching a following method.
+            let marker = self.marker()?;
+            if marker != Pass::Read {
+                if matches!(left.kind, Kind::Mark(..)) || matches!(self.peek().text, "!" | "#") {
+                    return Err(left
+                        .at
+                        .error("E_SYNTAX", "借用・移動の記号は1つだけ指定してください"));
+                }
+                left = Expr {
+                    at: left.at,
+                    kind: Kind::Mark(marker, Box::new(left)),
+                };
+            }
+            if !matches!(self.peek().text, "." | "[") {
+                break;
+            }
+
             let access = self.take()?;
             if access.text == "[" {
                 self.binary_ops += 1;
@@ -552,13 +572,6 @@ impl<'a, 's> Cursor<'a, 's> {
                 let types = self.type_list(|c| c.type_name())?;
                 Kind::Imported(module, field, types, self.group(|c| c.argument(depth + 1))?)
             } else if self.peek().text == "(" {
-                if marker != Pass::Read {
-                    left = Expr {
-                        at: left.at,
-                        kind: Kind::Mark(marker, Box::new(left)),
-                    };
-                    marker = Pass::Read;
-                }
                 if matches!(field.text, "get" | "pop") {
                     self.types.item_options(field.pos, field.text == "pop")?;
                 }
@@ -576,12 +589,6 @@ impl<'a, 's> Cursor<'a, 's> {
             left = Expr {
                 at: field.pos,
                 kind,
-            };
-        }
-        if marker != Pass::Read {
-            left = Expr {
-                at: left.at,
-                kind: Kind::Mark(marker, Box::new(left)),
             };
         }
         if min <= 9 && self.peek().text == "as" {
@@ -865,18 +872,18 @@ fn statement<'s>(
             } else {
                 row.expect("=")?;
                 let tokens = row.tokens.as_slice();
-                if matches!(tokens[0].text, "&" | "!")
+                if tokens.get(1).is_some_and(|t| matches!(t.text, "&" | "!"))
                     && tokens.get(2).is_some_and(|t| t.text == ".")
                     && tokens.get(3).is_some_and(|t| t.text == "slice")
                 {
                     if mode != Mode::Let || annotation.is_some() {
                         return Err(at.error(
                             "E_SLICE",
-                            "スライスは let 名前 = &対象.slice(開始, 個数) の形で宣言してください",
+                            "スライスは let 名前 = 対象&.slice(開始, 個数) の形で宣言してください",
                         ));
                     }
-                    let mutable = row.take()?.text == "!";
                     let owner = row.name()?;
+                    let mutable = row.take()?.text == "!";
                     row.expect(".")?;
                     row.expect("slice")?;
                     let args = row.group(|c| c.argument(1))?;
@@ -1416,9 +1423,9 @@ fn function<'s>(
     let mut receiver = owner;
     let params = row.group(|c| {
         if let Some(ty) = receiver.take() {
-            let pass = c.marker()?;
             let name = c.peek();
             c.expect("self")?;
+            let pass = c.marker()?;
             Ok(Param {
                 name,
                 ty: Type::Struct(c.types.named.iter().position(|n| n == ty).unwrap()),
@@ -1432,36 +1439,34 @@ fn function<'s>(
     if receiver.is_some() {
         return Err(name.pos.error(
             "E_SELF",
-            "第1引数には self、!self、#self のいずれかが必要です",
+            "第1引数には self、self!、self# のいずれかが必要です",
         ));
     }
     let result = if row.peek().text == ":" {
         Type::Unit
-    } else if matches!(row.peek().text, "!" | "&")
-        && row
-            .tokens
-            .as_slice()
-            .get(1)
-            .is_some_and(|t| t.text == "Slice")
-    {
-        let mutable = row.take()?.text == "!";
-        row.slice_type(mutable)?
-    } else if row.peek().text == "!" {
-        let at = row.take()?.pos;
-        let ty = row.type_name()?;
-        if ty.borrowed() {
-            return Err(at.error("E_LIFETIME", "借用を重ねた戻り値は指定できません"));
-        }
-        Type::Exclusive(crate::Element::from_type(ty, at)?)
-    } else if row.peek().text == "&" {
-        let at = row.take()?.pos;
-        match row.type_name()? {
-            Type::String => Type::StaticString,
-            Type::Struct(id) => Type::View(id),
-            _ => return Err(at.error("E_LIFETIME", "借用を返せるのは String と構造体です")),
-        }
+    } else if row.is_slice() {
+        row.slice_type()?
     } else {
-        row.type_name()?
+        let ty = row.type_name()?;
+        let at = row.peek().pos;
+        match row.peek().text {
+            "!" => {
+                row.take()?;
+                if ty.borrowed() {
+                    return Err(at.error("E_LIFETIME", "借用を重ねた戻り値は指定できません"));
+                }
+                Type::Exclusive(crate::Element::from_type(ty, at)?)
+            }
+            "&" => {
+                row.take()?;
+                match ty {
+                    Type::String => Type::StaticString,
+                    Type::Struct(id) => Type::View(id),
+                    _ => return Err(at.error("E_LIFETIME", "借用を返せるのは String と構造体です")),
+                }
+            }
+            _ => ty,
+        }
     };
     let mut origins = vec![];
     if row.peek().text == "from" {

@@ -100,16 +100,16 @@ fn native_continuations_and_checked_arithmetic() {
     let source = r#"struct Counter:
 	value Int
 .
-fn advance(n !Int, count Int):
+fn advance(n Int!, count Int):
 	if count == 0:
 		return
 	.
 	n += 1
-	advance(!n, count - 1)
+	advance(n!, count - 1)
 .
 fn main(limit Int = 12000):
 	var counter = Counter(value = 0)
-	advance(!counter.value, limit)
+	advance(counter.value!, limit)
 	print(counter.value)
 	print(false and limit / (limit - limit) == 0)
 	print(9223372036854775807 + counter.value)

@@ -29,4 +29,6 @@ Use this design index with the [language specification](specification.md). Libra
 | `"…"`, `${…}` | String and interpolation |
 | `//`, `/* */`, `///` | Line, nested block and documentation comments |
 
+Put the marker after the complete type in a declaration and after the value at a use site. In `Slice{Int}&` the marker applies to the whole slice. In `users!.append(user#)`, the caller permits changes to `users` and transfers ownership of `user`. Ordinary reads need no marker. The question mark remains unassigned. Bitwise AND uses `a & b`, inequality uses `a != b` and negation uses `not`.
+
 Use parentheses to disambiguate mixed logic and negative bases. A backtick delimits raw text. A dollar sign begins interpolation only in the braced form. Consult the [original symbol inventory](予約語と記号.md) for unassigned punctuation and tentative uses.

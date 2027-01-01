@@ -12,7 +12,7 @@ fn find(found Bool) Lookup:
 fn main():
 	match find(true):
 		Ok(option):
-			match #option:
+			match option#:
 				Some(name):
 					print(name)
 				None:
@@ -85,8 +85,8 @@ fn layered_aliases() {
         s.submit(src, Vec::new()).unwrap();
     }
     for src in [
-        "alias Hidden{T} = Option{!T}",
-        "alias Hidden{T} = Option{&T}",
+        "alias Hidden{T} = Option{T!}",
+        "alias Hidden{T} = Option{T&}",
         "alias Bad{T,T} = Option{T}",
         "alias Circular{T} = Circular{T}",
         "let x Lookup = find()",

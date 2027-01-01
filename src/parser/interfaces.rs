@@ -63,8 +63,8 @@ pub(super) fn collect<'s>(
             let mut seen = std::collections::HashSet::new();
             let params = row.group(|c| {
                 if receiver.is_none() {
-                    receiver = Some(c.marker()?);
                     c.expect("self")?;
+                    receiver = Some(c.marker()?);
                     return Ok(None);
                 }
                 let p = c.param(false)?;
