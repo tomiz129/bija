@@ -96,16 +96,18 @@ main pre code{padding:0}
     <h1 class="title">07　Named arguments and defaults</h1>
     <p><strong>English</strong> · <a href="07.ja.html">日本語</a></p>
 <p>A default follows the parameter type and an equals sign. It supplies the value when the caller omits that argument.</p>
-<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">power</span>(base <span class="type">Int</span>, exponent <span class="type">Int</span> = <span class="constant">2</span>) <span class="type">Int</span>:
+<p>The base and exponent are both integers. Swapping them changes the result. Put <code>named</code> after the function name to require a label for every argument the caller supplies.</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">power</span> <span class="keyword">named</span>(base <span class="type">Int</span>, exponent <span class="type">Int</span> = <span class="constant">2</span>) <span class="type">Int</span>:
 	<span class="keyword">return</span> base <span class="mark">**</span> exponent
 .
 
 <span class="keyword">fn</span> <span class="function">main</span>():
-	<span class="function">print</span>(<span class="function">power</span>(<span class="constant">3</span>))
+	<span class="function">print</span>(<span class="function">power</span>(base = <span class="constant">3</span>))
 	<span class="function">print</span>(<span class="function">power</span>(exponent = <span class="constant">3</span>, base = <span class="constant">2</span>))
 .</code></pre></div><div class="example-wrap"><pre class="language-output"><code>9
 8</code></pre></div>
 <p>Named arguments can appear in either order. A call must use either names or positions throughout.</p>
+<p>Try replacing <code>power(base = 3)</code> with <code>power(3)</code>. The compiler reports <code>E_NAMED</code>. You can still omit <code>exponent</code> because it has a default. Without <code>named</code>, both calls are valid.</p>
 <hr />
 <p><a href="06.html">← Functions</a> <a href="README.html">Contents</a> <a href="08.html">if →</a></p>
 
