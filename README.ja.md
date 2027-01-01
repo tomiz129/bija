@@ -1,6 +1,6 @@
 <h1><a href="docs/brand/README.ja.md"><img src="docs/brand/logo.png" alt="Bija" width="336"></a></h1>
 
-[English（正本）](README.md) · **日本語**
+[English](README.md) · **日本語**
 
 **数行のスクリプトから、オペレーティングシステムまで。**
 

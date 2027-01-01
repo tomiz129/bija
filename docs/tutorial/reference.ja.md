@@ -1,6 +1,6 @@
 # 復習と索引
 
-[English（正本）](reference.md) · **日本語**
+[English](reference.md) · **日本語**
 
 [目次](README.ja.md)　·　[修了制作に戻る](21.ja.md)　·　[言語仕様](../言語仕様.md)
 

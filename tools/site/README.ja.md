@@ -1,6 +1,6 @@
 # Bija の GitHub Pages 用サイト
 
-[English（正本）](README.md) · **日本語**
+[English](README.md) · **日本語**
 
 リポジトリ直下から、空の出力先を指定します。Rust と Python 3 を使います。
 

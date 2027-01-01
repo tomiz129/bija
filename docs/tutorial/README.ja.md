@@ -1,6 +1,6 @@
 # Bijaを手で覚える
 
-[English（正本）](README.md) · **日本語**
+[English](README.md) · **日本語**
 
 <img src="../brand/logo.png" alt="Bija" width="240">
 

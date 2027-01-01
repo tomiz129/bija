@@ -1,6 +1,6 @@
 # ARM64 向けの起動イメージ
 
-[English（正本）](ARM64.md) · **日本語**
+[English](ARM64.md) · **日本語**
 
 `bija build --target aarch64-virt` は System の検査を行い、ホスト OS やヒープを使わない起動イメージを出力します。対象は単一 CPU の virt ボードです。実機のディスクに書き込む形式ではありません。
 

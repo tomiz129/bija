@@ -1,6 +1,6 @@
 # 6. unsafe の境界
 
-[English（正本）](unsafe-boundary.md) · **日本語**
+[English](unsafe-boundary.md) · **日本語**
 
 初期範囲を採用。Rust 版では `mmio` と `call` を実装（bc9ad5b）。[動作例](../../examples/virt/uart.bija)と[処理系の制限](../language/最小処理系.md)を参照。信頼済み System モジュールを Application から呼ぶ仕組みと他の操作種別は将来案。[初期言語仕様書](../初期言語仕様書.md)の System と Application の分離を維持する。
 

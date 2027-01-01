@@ -1,6 +1,6 @@
 # Bija の公式ロゴ
 
-[English（正本）](README.md) · **日本語**
+[English](README.md) · **日本語**
 
 <img src="logo.png" alt="Bija" width="360">
 
