@@ -10,7 +10,7 @@ Bija is a statically typed language that treats **the language itself as a user 
 
 Bija means “seed”. The aim is to let a small script grow into an application and ultimately support kernel development. The prototype runs scripts and programs on a host computer. A subset can boot on a virtual ARM64 board.
 
-[A Tour of Bija](docs/tutorial/README.md) · [Language specification](docs/specification.md) · [Editor setup](tools/vscode/README.md)
+[A Tour of Bija](https://tomiz129.github.io/bija/tutorial/README.html) · [Language specification](docs/specification.md) · [Editor setup](tools/vscode/README.md)
 
 ## Three design principles
 
@@ -170,7 +170,7 @@ The [self-hosted compiler](bootstrap/compiler.bija) supports a subset of the lan
 
 ## Documentation
 
-Start with [Hello, World!](docs/tutorial/01.md), [slices](docs/tutorial/17.md) or [ownership transfer](docs/tutorial/24.md). The [quick reference](docs/tutorial/reference.md) links syntax to examples. Run `cargo run --quiet --example tutorial -- --html` and open `target/tutorial/README.html` for the offline tour.
+Start with [Hello, World!](https://tomiz129.github.io/bija/tutorial/01.html), [slices](https://tomiz129.github.io/bija/tutorial/17.html) or [ownership transfer](https://tomiz129.github.io/bija/tutorial/24.html). The [quick reference](https://tomiz129.github.io/bija/tutorial/reference.html) links syntax to examples. Run `cargo run --quiet --example tutorial -- --html` and open `target/tutorial/README.html` for the offline tour.
 
 - [Language specification](docs/specification.md) and [implementation status](docs/language/implementation.md)
 - [Types and modules](docs/language/types-and-modules.md), [keywords and symbols](docs/keywords.md)
