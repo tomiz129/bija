@@ -51,7 +51,7 @@ fn main():
 
 ## Bindings
 
-Choose the narrowest permission. Reserve var for mutation, let for a value that may acquire a new type and const for a stable name. Avoid cycling between types.
+Choose the narrowest permission. Reserve var for mutation, let for a value that may acquire a new type and const for a stable name. Returning to a previous type under the same name is a compile-time error (`E_LET_REUSE`). Use a new name for the result.
 
 ```text
 let input String = read_input()

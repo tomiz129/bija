@@ -63,6 +63,7 @@ impl<'a> Compiler<'a> {
         self.locals.insert(
             name.text.into(),
             Binding {
+                prior_types: vec![],
                 slot,
                 ty: Type::Slice(item, mutable),
                 constant: None,
@@ -351,6 +352,7 @@ impl<'a> Compiler<'a> {
         self.locals.insert(
             name.text.into(),
             Binding {
+                prior_types: vec![],
                 roots: vec![],
                 slot: slot + 2,
                 ty: element.ty(),

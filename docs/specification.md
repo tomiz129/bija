@@ -31,7 +31,9 @@ print("売上は${total}円です")
 <a id="names"></a>
 ## 2. Names and types
 
-Declare immutable bindings with `let`, mutable ones with `var` and names that cannot be reassigned or redeclared with `const`. Only let permits redeclaration with a different type. Returning to a previous type in the same scope triggers W_LET_REUSE. A local const may hold a runtime value. File-level bindings alongside functions require constant initializers in this implementation.
+Declare immutable bindings with `let`, mutable ones with `var` and names that cannot be reassigned or redeclared with `const`. Only `let` can redeclare a local name. Each new declaration must use a type not yet used in that name’s active chain of declarations. Repeating the current type gives `E_DUP`. Returning to an earlier type, such as `Int` → `String` → `Int`, gives the compile-time error `E_LET_REUSE`. Type aliases count as their underlying type. Leaving a block discards the declarations made inside it. The REPL keeps the history across successful entries.
+
+Use a fresh name when returning to an earlier type so readers can tell which value is in use. A local const may hold a runtime value. File-level bindings alongside functions require constant initializers in this implementation.
 
 Write a type after its name or let the initializer determine it. A typed let without an initializer must be initialized exactly once along every path reaching a use. See [initialization tests](../tests/initialization.rs).
 

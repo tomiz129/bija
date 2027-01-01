@@ -277,6 +277,7 @@ impl<'a> Compiler<'a> {
                 self.locals.insert(
                     name.into(),
                     Binding {
+                        prior_types: vec![],
                         roots: if self.env.carries_view(ty) {
                             subject_roots.clone()
                         } else {

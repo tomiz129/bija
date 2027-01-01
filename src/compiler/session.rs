@@ -330,7 +330,6 @@ impl Session {
                 .error("E_DUP", "既存の関数または型と名前が重複しています"));
         }
         let mut compiler = Compiler {
-            declarations: HashMap::new(),
             loops: vec![],
             resource_target: None,
             cleanups: vec![],

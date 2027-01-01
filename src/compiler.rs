@@ -35,6 +35,8 @@ struct Signature {
 }
 #[derive(Clone)]
 struct Binding {
+    // Follow lexical scope and REPL rollback with the binding, not the VM slot.
+    prior_types: Vec<Type>,
     roots: Vec<usize>,
     slot: usize,
     mode: Mode,
@@ -223,7 +225,6 @@ enum Deferred<'a> {
     Destructor(usize, usize),
 }
 struct Compiler<'a> {
-    declarations: HashMap<usize, (Type, Pos, Option<usize>)>,
     resource_target: Option<Pos>,
     cleanups: Vec<Deferred<'a>>,
     permission: Option<&'a str>,
@@ -1267,12 +1268,25 @@ impl<'a> Compiler<'a> {
                     } else {
                         (annotation.expect("typed let"), None)
                     };
-                    if let Some(old) = self.locals.get(name.text)
-                        && !(old.mode == Mode::Let && *mode == Mode::Let && old.ty != ty)
-                    {
-                        return Err(name
-                            .pos
-                            .error("E_DUP", "異なる型の let 同士だけ再宣言できます"));
+                    let mut prior_types = Vec::new();
+                    if let Some(old) = self.locals.get(name.text) {
+                        if old.mode != Mode::Let || *mode != Mode::Let || old.ty == ty {
+                            return Err(name
+                                .pos
+                                .error("E_DUP", "異なる型の let 同士だけ再宣言できます"));
+                        }
+                        if old.prior_types.contains(&ty) {
+                            return Err(name.pos.error(
+                                "E_LET_REUSE",
+                                format!(
+                                    "{} は以前の型 {} に戻せません。別の名前を使ってください",
+                                    name.text,
+                                    self.env.type_name(ty)
+                                ),
+                            ));
+                        }
+                        prior_types.clone_from(&old.prior_types);
+                        prior_types.push(old.ty);
                     }
                     let roots = if self.env.carries_view(ty) {
                         if let Some(init) = init {
@@ -1307,26 +1321,6 @@ impl<'a> Compiler<'a> {
                     }
                     let slot = self.code.slots;
                     self.code.slots += 1;
-                    if *mode == Mode::Let {
-                        let previous = self.locals.get(name.text).map(|b| b.slot);
-                        let mut cursor = previous;
-                        let mut first = None;
-                        while let Some((prior, pos, parent)) =
-                            cursor.and_then(|i| self.declarations.get(&i))
-                        {
-                            if *prior == ty {
-                                first = Some(*pos);
-                            }
-                            cursor = *parent;
-                        }
-                        if let Some(origin) = first
-                            && let Some((_, last, _)) =
-                                previous.and_then(|i| self.declarations.get(&i))
-                        {
-                            self.code.warnings.push(name.pos.error("W_LET_REUSE",format!("{} が以前の型に戻ります（{}行前、直前の宣言は{}行前）。段階ごとに別の名前を検討してください", name.text, name.pos.line.saturating_sub(origin.line), name.pos.line.saturating_sub(last.line))));
-                        }
-                        self.declarations.insert(slot, (ty, name.pos, previous));
-                    }
                     if let ([owner], Some(init)) = (roots.as_slice(), init) {
                         let key = (init.at.line, init.at.column);
                         let source = if let Kind::Method(base, name, _) = &init.kind
@@ -1357,6 +1351,7 @@ impl<'a> Compiler<'a> {
                     self.locals.insert(
                         name.text.to_owned(),
                         Binding {
+                            prior_types,
                             slot,
                             roots,
                             ty: if alias { ty.target() } else { ty },
@@ -1501,6 +1496,7 @@ impl<'a> Compiler<'a> {
                     self.locals.insert(
                         name.text.into(),
                         Binding {
+                            prior_types: vec![],
                             slot,
                             roots: vec![],
                             ty: Type::Int,
@@ -1702,7 +1698,6 @@ fn constant(env: &Environment, expr: &Expr<'_>, expected: Option<Type>) -> Resul
     let at = expr.at;
     let empty = HashMap::new();
     let mut evaluator = Compiler {
-        declarations: HashMap::new(),
         loops: vec![],
         resource_target: None,
         cleanups: vec![],
@@ -2126,6 +2121,7 @@ fn compile_body(
     for (slot, param) in f.params.iter().enumerate() {
         let name = param.name;
         let b = Binding {
+            prior_types: vec![],
             roots: vec![],
             slot,
             ty: param.ty,
@@ -2156,7 +2152,6 @@ fn compile_body(
         ops: vec![],
     };
     let mut c = Compiler {
-        declarations: HashMap::new(),
         loops: vec![],
         resource_target: None,
         cleanups: vec![],

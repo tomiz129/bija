@@ -82,6 +82,7 @@ impl Compiler<'_> {
             self.locals.insert(
                 name.text.into(),
                 Binding {
+                    prior_types: vec![],
                     slot,
                     mode,
                     ty,
