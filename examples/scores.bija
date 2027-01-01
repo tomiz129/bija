@@ -1,0 +1,38 @@
+alias Grade = Result{String, String}
+
+struct Exam:
+	pass_mark Int
+
+	fn grade(self, score Int) Grade:
+		if score < 0 or score > 100:
+			return Err("範囲外")
+		.
+		let label String
+		when:
+			score >= self.pass_mark:
+				label = "合格"
+			default:
+				label = "不合格"
+		.
+		return Ok(#label)
+	.
+.
+
+fn main():
+	let exam = Exam(pass_mark = 80)
+	let scores = [92, 79, 80, 101]
+	var passed List{Int} = []
+
+	for n in scores:
+		match exam.grade(n):
+			Ok(label):
+				print("${n}点　${label}")
+				if label == "合格":
+					!passed.append(n)
+				.
+			Err(reason):
+				print("${n}点　${reason}")
+		.
+	.
+	print("合格者は${passed.length()}名です")
+.

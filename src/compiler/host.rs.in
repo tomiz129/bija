@@ -1,0 +1,76 @@
+#![allow(dead_code, unused_imports, unused_variables, unused_mut)]
+include!("types.rs");
+mod runtime;
+use runtime::{Measure, Text, Value};
+mod compiler {
+    use super::Value;
+    include!("operations.rs");
+}
+use compiler::{Case, WriteBack};
+use std::sync::Arc;
+
+struct Program {
+    identity: Arc<()>,
+}
+impl Program {
+    fn identity(&self) -> &Arc<()> {
+        &self.identity
+    }
+}
+
+// Each block executes a straight-line stretch of native code. Returning its
+// successor keeps loops and recursive calls off the host call stack.
+struct Next(fn(&mut State<'_>) -> Result<Option<Next>>);
+struct Caller {
+    base: usize,
+    resume: Next,
+    commit: fn(&mut [Value], usize, usize),
+}
+struct State<'a> {
+    program: Program,
+    stack: Vec<Value>,
+    base: usize,
+    callers: Vec<Caller>,
+    values: Vec<std::ffi::OsString>,
+    input: &'a mut dyn std::io::BufRead,
+    output: &'a mut dyn std::io::Write,
+}
+impl State<'_> {
+    fn finish(&mut self) -> Result<Option<Next>> {
+        let Some(caller) = self.callers.pop() else {
+            return Ok(None);
+        };
+        let result = self.stack.pop().unwrap();
+        (caller.commit)(&mut self.stack, caller.base, self.base);
+        self.stack.truncate(self.base);
+        self.stack.push(result);
+        self.base = caller.base;
+        Ok(Some(caller.resume))
+    }
+}
+fn main() {
+    let identity = Arc::new(());
+    let mut stack = defaults(&identity);
+    stack.resize(SLOTS, Value::Unit);
+    let mut state = State {
+        program: Program { identity },
+        stack,
+        base: 0,
+        callers: vec![],
+        values: std::env::args_os().skip(1).collect(),
+        input: &mut std::io::stdin().lock(),
+        output: &mut std::io::stdout().lock(),
+    };
+    let mut block = Some(ENTRY);
+    while let Some(Next(run)) = block {
+        block = run(&mut state).unwrap_or_else(|mut e| {
+            if let Some((start, name)) = FILES.iter().rev().find(|(start, _)| *start < e.line) {
+                e.line -= *start;
+                eprintln!("{name}:{e}");
+            } else {
+                eprintln!("{e}");
+            }
+            std::process::exit(2);
+        });
+    }
+}

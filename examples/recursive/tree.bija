@@ -1,0 +1,28 @@
+enum Tree:
+	Leaf(value Int)
+	Branch(left Box{Tree}, right Box{Tree})
+.
+
+fn sum_nodes(tree Tree) Int:
+	match tree:
+		Tree.Leaf(value):
+			return value
+		Tree.Branch(left, right):
+			return sum_nodes(left.get()) + sum_nodes(right.get())
+	.
+.
+
+fn make_tree() Result{Tree, AllocError}:
+	let left = try box(Tree.Leaf(18))
+	let right = try box(Tree.Leaf(24))
+	return Ok(Tree.Branch(#left, #right))
+.
+
+fn main():
+	match make_tree():
+		Ok(tree):
+			print(sum_nodes(tree))
+		Err(error):
+			print(0)
+	.
+.

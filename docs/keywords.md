@@ -1,0 +1,32 @@
+# Keywords and symbols
+
+**English** · [日本語](予約語と記号.md)
+
+Use this design index with the [language specification](specification.md). Library names and concepts under discussion do not automatically reserve identifiers.
+
+| Form | Meaning |
+|---|---|
+| `fn`, `return` | Define a function and return a result |
+| `let`, `var`, `const` | Immutable binding, mutable binding, fixed binding |
+| `struct`, `enum`, `alias` | Record, variants, alternative type name |
+| `pub`, `import` | Visibility and modules |
+| `if`, `when`, `match`, `default` | Guard, ordered branches, patterns and fallback arms |
+| `for`, `in`, `break`, `continue` | Loop, source, exit and next iteration |
+| `true`, `false`, `and`, `or`, `not` | Boolean literals and logic |
+| `try`, `defer` | Propagate failure and schedule cleanup |
+| `as`, `from` | Conversion and borrow origin |
+| `unsafe` | Restricted System operations |
+| `:`, `.` | Open a block or introduce an arm, close a block on a separate line |
+| `x.y`, `x.y()` | Field and method |
+| `()`, `,` | Calls, grouping, Unit, tuples and list separators |
+| `{}`, `[]` | Type parameters, collection literals and indexing |
+| `&`, `!`, `#` | Read view, permission to modify, ownership transfer |
+| `=`, `==`, `!=` | Assignment or named argument, equality, inequality |
+| `<`, `<=`, `>`, `>=` | Ordered comparisons |
+| `+`, `-`, `*`, `/`, `%`, `**` | Sum, difference, product, division, remainder, power |
+| `..` | Inclusive literal range with inferred direction |
+| `\|>` | Pass the preceding result as the first input |
+| `"…"`, `${…}` | String and interpolation |
+| `//`, `/* */`, `///` | Line, nested block and documentation comments |
+
+Use parentheses to disambiguate mixed logic and negative bases. A backtick delimits raw text. A dollar sign begins interpolation only in the braced form. Consult the [original symbol inventory](予約語と記号.md) for unassigned punctuation and tentative uses.

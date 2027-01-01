@@ -1,0 +1,30 @@
+*{box-sizing:border-box}
+body{margin:0;background:#fcfbf7;color:#1a3039;font:16px/1.95 system-ui,sans-serif}
+nav{position:fixed;inset:0 auto 0 0;overflow:auto;width:294px;padding:22px 15px;background:#edf2ef;border-right:1px solid #d7e1dd}
+nav a{display:block;border-radius:5px;padding:7px 10px;font-size:13px;line-height:1.65;text-decoration:none;color:#3f585c}
+nav a:first-child{font-weight:650;margin-bottom:12px;color:#155b54;border-bottom:1px solid #c9dcd5}
+nav a:first-child img{display:block;margin:0 0 6px -6px}
+nav a:first-child[aria-current]{background:#deebe5}
+nav a:hover{background:#dbe7e4}
+nav [aria-current]{color:white;background:#155b54}
+main{margin-left:294px;padding:40px max(5vw,calc((100vw - 1110px)/2)) 96px;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.45;letter-spacing:.02em}
+h1{font-size:clamp(24px,3vw,34px)}
+h2{font-size:22px;margin-top:2.2em;border-bottom:1px solid #d7e1dd;padding-bottom:.5em}
+a{color:#006a63;text-underline-offset:4px}
+.doc-anchor{display:none}
+code,pre{font-family:Menlo,Consolas,monospace;tab-size:4}
+code{font-size:.91em;background:#e9eeeb;padding:2px 5px;border-radius:4px}
+pre{margin:1.1em 0;padding:18px 22px;overflow:auto;background:#edf2ef;border-radius:9px;line-height:1.7}
+pre code{background:none;padding:0}
+.language-bija{background:#142932;color:#edf6f8}
+.language-bija:before{content:'BIJA';display:block;color:#9bbac6;font:600 11px/1 system-ui;letter-spacing:2px;margin-bottom:14px;user-select:none}
+.language-error{background:#fff0e9;color:#9c3509}
+.keyword{color:#ffa3bb}.function{color:#91d7ff}.type{color:#bcb5ff}.string{color:#a9e6bc}.constant{color:#ffce88}.mark{color:#ffdd6c;font-weight:bold}.comment{color:#a2b9c3}
+table{width:100%;border-collapse:collapse;font-size:.93em}td,th{padding:9px 12px;border-bottom:1px solid #d7e1dd;text-align:left}th{background:#edf2ef}
+details{border-left:3px solid #247a70;padding:8px 14px;margin:1em 0;min-width:0}
+summary{cursor:pointer;font-weight:600}
+hr{border:0;border-top:1px solid #d7e1dd;margin-top:3em}
+@media(max-width:900px){nav{position:static;width:100%;white-space:nowrap;padding:8px}nav a{display:inline-block}nav a:first-child{margin:0;border:0}nav a:first-child img{display:inline-block;vertical-align:middle;width:99px;height:33px;margin:0 10px 0 0}main{margin:0;padding:14px 5vw 60px}pre{padding:14px}}
+@media print{nav{display:none}main{margin:0;padding:0}pre{white-space:pre-wrap;break-inside:avoid;print-color-adjust:exact}}
+*,*::before,*::after{font-variant-ligatures:none!important}

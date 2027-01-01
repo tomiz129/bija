@@ -1,0 +1,24 @@
+struct Rectangle:
+	width Int
+	height Int
+
+	fn area(self) Int:
+		return self.width * self.height
+	.
+
+	fn resize(!self, width Int, height Int):
+		self.width = width
+		self.height = height
+	.
+
+	fn finish(#self) Int:
+		return self.area()
+	.
+.
+
+fn main():
+	var rect = Rectangle(width = 12, height = 8)
+	print(rect.area())
+	!rect.resize(height = 4, width = 5)
+	print(#rect.finish())
+.

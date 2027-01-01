@@ -1,0 +1,15 @@
+[package]
+name = "bija"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+publish = false
+
+[dependencies]
+unicode-segmentation = "=1.14.0"
+rustyline = { version = "17", default-features = false, features = ["custom-bindings"] }
+
+[[example]]
+name = "tutorial"
+path = "tools/tutorial.rs"
+test = true

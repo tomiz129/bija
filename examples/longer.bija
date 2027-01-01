@@ -1,0 +1,15 @@
+fn longer(a String, b String) &String:
+	if a.length() >= b.length():
+		return a
+	.
+	return b
+.
+
+fn main():
+	var left String = "春"
+	let right String = "秋の空"
+	let selected = longer(left, right)
+	print(selected)
+	left = "春の夕暮れ"
+	print(longer(left, right))
+.

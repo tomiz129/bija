@@ -1,0 +1,26 @@
+interface Counter:
+	fn add(!self, amount Int)
+	fn read(self) Int
+.
+
+struct Score:
+	points Int
+	fn add(!self, amount Int):
+		self.points += amount
+	.
+	fn read(self) Int:
+		return self.points
+	.
+.
+
+fn award{T Counter}(target !T) Int:
+	!target.add(amount = 5)
+	return target.read()
+.
+
+fn main():
+	var score = Score(points = 10)
+	let total = award(!score)
+	print(total)
+	print(score.read())
+.

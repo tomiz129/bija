@@ -1,0 +1,23 @@
+name: Bija compiler parity
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CXX: clang++
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify bootstrap snapshot
+        run: |
+          cargo run --quiet --locked -- run bootstrap/compiler.bija < bootstrap/compiler.bija > "$RUNNER_TEMP/seed.cpp"
+          cmp bootstrap/seed.cpp "$RUNNER_TEMP/seed.cpp"
+      - name: Compare diagnostics and runtime behavior
+        run: cargo test --locked --test parity -- --include-ignored

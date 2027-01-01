@@ -1,0 +1,26 @@
+alias Total = Result{Int, String}
+
+fn total(rows List{String}) Total:
+	var sum = 0
+	for row in rows:
+		for field in row.split(","):
+			let amount = try parse_int(field.trim())
+			match checked_add(sum, amount):
+				Some(next):
+					sum = next
+				None:
+					return Err("合計が Int の範囲外です")
+			.
+		.
+	.
+	return Ok(sum)
+.
+
+fn main():
+	match total(args()):
+		Ok(sum):
+			print("合計 ${sum}")
+		Err(reason):
+			print("入力エラー　${reason}")
+	.
+.

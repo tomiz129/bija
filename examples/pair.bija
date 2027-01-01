@@ -1,0 +1,15 @@
+struct Pair{T}:
+	first T
+	second T
+.
+
+fn same{T}(pair Pair{T}) Bool:
+	return pair.first == pair.second
+.
+
+fn main():
+	let scores = Pair{Int}(first = 80, second = 92)
+	let names = Pair{String}(first = "海", second = "海")
+	print(same{Int}(scores))
+	print(same{String}(names))
+.

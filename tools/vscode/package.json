@@ -1,0 +1,63 @@
+{
+  "name": "bija-language",
+  "displayName": "Bija",
+  "description": "Bija (.bija) syntax highlighting and formatting",
+  "version": "0.1.0",
+  "publisher": "bija-local",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Formatters"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:bija"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "bija",
+        "aliases": [
+          "Bija",
+          "bija"
+        ],
+        "extensions": [
+          ".bija"
+        ],
+        "configuration": "./language.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "bija",
+        "scopeName": "source.bija",
+        "path": "./bija.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "Bija",
+      "properties": {
+        "bija.compilerPath": {
+          "type": "string",
+          "default": "bija",
+          "scope": "machine",
+          "description": "Path to the Bija executable used to format Bija source."
+        }
+      }
+    },
+    "configurationDefaults": {
+      "[bija]": {
+        "editor.tabSize": 4,
+        "editor.insertSpaces": false,
+        "editor.detectIndentation": false
+      }
+    }
+  }
+}

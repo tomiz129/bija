@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bija — 数行のスクリプトから、オペレーティングシステムまで。</title>
+<meta name="description" content="Bija は書き手の意図が読み手に伝わることを大切にした静的型付けのプログラミング言語です。">
+<link rel="stylesheet" href="site.css">
+</head>
+<body id="top">
+<header><a href="./"><img src="logo.png" width="150" height="50" alt="Bija"></a>
+<nav><a href="#design">設計思想</a><!--nav--></nav></header>
+<main>
+<section class="hero">
+<div>
+<p class="eyebrow">BIJA &nbsp; / &nbsp; プログラミング言語</p>
+<h1>数行のスクリプトから、<br>オペレーティング<br>システムまで<span>。</span></h1>
+<p class="intro">Bija（ビージャ）は、書き手の意図を一つずつ読み取れるように設計した静的型付け言語です。日々の作業を自動化する短いコードから、OS のカーネルまでを同じ文法で書けることを目指しています。</p>
+<!--start-->
+</div>
+<div class="demo" role="group" aria-label="コード例を切り替える">
+<!--samples-->
+</div>
+</section>
+<section id="design">
+<p class="eyebrow">DESIGN &nbsp; / &nbsp; 設計思想</p>
+<h2>書きやすさのために、<wbr>間違いやすさを許容しない。</h2>
+<div class="principles">
+<article><b>01</b><h3>一つずつ、名前を付ける</h3><p>値引き前の小計を <code>subtotal</code>、支払額を <code>total</code> として残します。途中の結果に名前があれば、計算の順序を追えて、明細にも使えます。</p></article>
+<article><b>02</b><h3>処理の範囲を見せる</h3><p>ブロックは <code>:</code> で始まり、単独の <code>.</code> で閉じます。コピーで字下げが崩れても、処理の範囲は変わりません。整形は <code>bija fmt</code> に任せられます。</p></article>
+<article><b>03</b><h3>変更の可能性を伝える</h3><p><code>deactivate(!user)</code> の <code>!</code> は、関数に変更を許す印です。呼び出し先を開く前に、どの値が書き換わり得るか分かります。</p></article>
+</div></section>
+<!--guide-->
+</main>
+<footer><a href="./">Bija</a><a href="#top">ページ上部へ ↑</a></footer>
+</body></html>

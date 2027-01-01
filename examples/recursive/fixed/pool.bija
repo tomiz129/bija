@@ -1,0 +1,89 @@
+// A pool number must be unique while any of its handles are in use.
+pub struct NodeId:
+	pool Int
+	epoch Int
+	slot Int
+.
+
+struct Node:
+	value Int = 0
+	left Int = -1
+	right Int = -1
+.
+
+fn store(nodes !Array{Node, 8}, slot Int, node #Node):
+	nodes[slot] = #node
+.
+
+pub struct Pool:
+	id Int
+	epoch Int = 0
+	count Int = 0
+	nodes Array{Node, 8}
+
+	fn valid(self, key NodeId) Bool:
+		return key.pool == self.id and key.epoch == self.epoch and key.slot >= 0 and key.slot < self.count
+	.
+
+	fn key(self, slot Int) NodeId:
+		return NodeId(pool = self.id, epoch = self.epoch, slot = slot)
+	.
+
+	fn insert(!self, node #Node) Option{NodeId}:
+		if self.count == self.nodes.length():
+			return None
+		.
+		let slot = self.count
+		store(!self.nodes, slot, #node)
+		self.count += 1
+		return Some(self.key(slot))
+	.
+
+	pub fn leaf(!self, value Int) Option{NodeId}:
+		return !self.insert(Node(value = value))
+	.
+
+	pub fn link(!self, value Int, next NodeId) Option{NodeId}:
+		if not self.valid(next):
+			return None
+		.
+		return !self.insert(Node(value = value, left = next.slot))
+	.
+
+	pub fn branch(!self, left NodeId, right NodeId) Option{NodeId}:
+		if not self.valid(left) or not self.valid(right):
+			return None
+		.
+		return !self.insert(Node(left = left.slot, right = right.slot))
+	.
+
+	pub fn value(self, key NodeId) Option{Int}:
+		if not self.valid(key):
+			return None
+		.
+		return Some(self.nodes[key.slot].value)
+	.
+
+	pub fn child(self, key NodeId, right Bool) Option{NodeId}:
+		if not self.valid(key):
+			return None
+		.
+		var slot = self.nodes[key.slot].left
+		if right:
+			slot = self.nodes[key.slot].right
+		.
+		if slot < 0:
+			return None
+		.
+		return Some(self.key(slot))
+	.
+
+	pub fn clear(!self):
+		self.epoch += 1
+		self.count = 0
+	.
+.
+
+pub fn create(id Int) Pool:
+	return Pool(id = id, nodes = [Node(), Node(), Node(), Node(), Node(), Node(), Node(), Node()])
+.

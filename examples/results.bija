@@ -1,0 +1,24 @@
+alias Score = Result{Int, String}
+
+fn validate(n Int) Score:
+	if n < 0 or n > 100:
+		return Err("点数は0から100までです")
+	.
+	return Ok(n)
+.
+
+fn describe(n Int) Result{String, String}:
+	let score = try validate(n)
+	return Ok("${score}点")
+.
+
+fn main():
+	for n in 100..101:
+		match describe(n):
+			Ok(message):
+				print(message)
+			Err(reason):
+				print(reason)
+		.
+	.
+.

@@ -1,0 +1,30 @@
+fn sum_sales() Result{Int, String}:
+	var total = 0
+	for:
+		let row = try read_csv_row()
+		match #row:
+			Some(fields):
+				if fields.length() != 2:
+					return Err("商品名と金額の2列が必要です")
+				.
+				let amount = try parse_int(fields[1].trim())
+				match checked_add(total, amount):
+					Some(next):
+						total = next
+					None:
+						return Err("合計が Int の範囲外です")
+				.
+			None:
+				return Ok(total)
+		.
+	.
+.
+
+fn main():
+	match sum_sales():
+		Ok(total):
+			print("合計 ${total}")
+		Err(message):
+			print("入力エラー　${message}")
+	.
+.

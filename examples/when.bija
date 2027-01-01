@@ -1,0 +1,16 @@
+fn grade(score Int) Int:
+	when:
+		score >= 90:
+			return 3
+		score >= 80:
+			return 2
+		default:
+			return 1
+	.
+.
+
+fn main():
+	print(grade(90))
+	print(grade(80))
+	print(grade(79))
+.

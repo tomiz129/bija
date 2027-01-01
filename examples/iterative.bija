@@ -1,0 +1,20 @@
+fn fibonacci(n Int) Int:
+	if n <= 1:
+		return n
+	.
+	var previous = 0
+	var current = 1
+	var i = 1
+	for i < n:
+		let next = previous + current
+		previous = current
+		current = next
+		i += 1
+	.
+	return current
+.
+
+fn main():
+	const index = 10
+	print(fibonacci(index))
+.

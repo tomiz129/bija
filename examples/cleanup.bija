@@ -1,0 +1,30 @@
+struct Ticket:
+	id Int
+	fn drop(!self):
+		print(self.id)
+	.
+.
+
+struct Bundle:
+	first Ticket
+	second Ticket
+	count Int
+	fn drop(!self):
+		print(self.count)
+	.
+.
+
+fn process(text String) Result{Int, String}:
+	let first = Ticket(id = 1)
+	let bundle = Bundle(
+		second = Ticket(id = 2)
+		first = #first
+		count = try parse_int(text)
+	)
+	return Ok(bundle.count)
+.
+
+fn main():
+	let failed = process("x")
+	let passed = process("42")
+.

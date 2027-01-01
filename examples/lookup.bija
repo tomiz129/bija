@@ -1,0 +1,28 @@
+alias Checked{T} = Result{T, String}
+alias Lookup{T} = Checked{Option{T}}
+
+fn lookup(id Int) Lookup{String}:
+	if id < 0:
+		return Err("IDは0以上です")
+	.
+	if id == 1:
+		return Ok(Some("Bija"))
+	.
+	return Ok(None)
+.
+
+fn main():
+	for id in -1..1:
+		match lookup(id):
+			Ok(found):
+				match found:
+					Some(name):
+						print(name)
+					None:
+						print("該当なし")
+				.
+			Err(reason):
+				print(reason)
+		.
+	.
+.

@@ -1,0 +1,15 @@
+fn grade(score Int) String:
+	let label String
+	when:
+		score >= 80:
+			label = "合格"
+		default:
+			label = "不合格"
+	.
+	return "${score}点　${label}"
+.
+
+fn main():
+	print(grade(80))
+	print(grade(79))
+.

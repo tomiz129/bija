@@ -1,0 +1,6 @@
+import geometry
+fn main():
+	for side in 2..4:
+		print(geometry.square_area(side))
+	.
+.

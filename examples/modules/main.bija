@@ -1,0 +1,12 @@
+import geometry
+
+fn main():
+	let side = geometry.larger(3, 5)
+	let shape geometry.Square = geometry.Square(side = side)
+	match shape.area():
+		geometry.Area.Zero:
+			print(0)
+		geometry.Area.Value(size):
+			print(size)
+	.
+.

@@ -1,0 +1,24 @@
+fn clamp_value(
+	value Int
+	lower_bound Int = 0
+	upper_bound Int = 10 * 10
+) Int:
+	if value < lower_bound:
+		return lower_bound
+	.
+	if value > upper_bound:
+		return upper_bound
+	.
+	return value
+.
+
+fn main():
+	print(clamp_value(120))
+	print(clamp_value(5, 10))
+	let result = clamp_value(
+		upper_bound = 150
+		value = 100 +
+			20
+	)
+	print(result)
+.

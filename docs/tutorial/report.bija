@@ -1,0 +1,46 @@
+struct Report:
+	rows Int = 0
+	total Int = 0
+	products Int = 0
+.
+
+alias Summary = Result{Report, String}
+
+fn summarize() Summary:
+	var report = Report()
+	var ids Set{Int} = []
+	for:
+		let row = try read_csv_row()
+		match #row:
+			None:
+				report.products = ids.length()
+				return Ok(#report)
+			Some(fields):
+				report.rows += 1
+				if fields.length() != 2:
+					return Err("列数")
+				.
+				let id = try parse_int(fields[0].trim())
+				if id <= 0:
+					return Err("商品番号")
+				.
+				let amount = try parse_int(fields[1].trim())
+				match checked_add(report.total, amount):
+					Some(next):
+						report.total = next
+					None:
+						return Err("範囲超過")
+				.
+				!ids.add(id)
+		.
+	.
+.
+
+fn main():
+	match summarize():
+		Ok(report):
+			print("明細 ${report.rows}件 / 商品 ${report.products}種 / 合計 ${report.total}円")
+		Err(reason):
+			print("エラー ${reason}")
+	.
+.

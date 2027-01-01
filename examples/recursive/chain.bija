@@ -1,0 +1,34 @@
+enum Chain:
+	End
+	Link(value Int, tail Box{Chain})
+.
+
+fn build_chain(n Int) Result{Chain, AllocError}:
+	var chain = Chain.End
+	for i in range(1, n):
+		let tail = try box(#chain)
+		chain = Chain.Link(i, #tail)
+	.
+	return Ok(#chain)
+.
+
+fn main():
+	match build_chain(100000):
+		Ok(chain):
+			match #chain:
+				Chain.End:
+					print(0)
+				Chain.Link(value, tail):
+					print(value)
+					let rest = unbox(#tail)
+					match rest:
+						Chain.End:
+							print(0)
+						Chain.Link(next, other):
+							print(next)
+					.
+			.
+		Err(error):
+			print(-1)
+	.
+.

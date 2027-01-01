@@ -1,0 +1,20 @@
+let text = "A👨‍👦雪"
+print("書記素 ${text.length()}、スカラー値 ${text.char_count()}、バイト ${text.byte_count()}")
+match text.at(1):
+	Some(part):
+		print(part)
+	None:
+		print("範囲外")
+.
+match text.char_at(1):
+	Some(ch):
+		print(ch)
+	None:
+		print("範囲外")
+.
+match text.byte_at(1):
+	Some(b):
+		print(b)
+	None:
+		print("範囲外")
+.

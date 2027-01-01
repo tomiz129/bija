@@ -1,0 +1,18 @@
+fn sum_through(limit Int) Int:
+	var total = 0
+	for i in range(1, limit):
+		total += i
+	.
+	return total
+.
+
+fn describe(total Int, label String) String:
+	return "${label}は${total}です"
+.
+
+fn main():
+	10
+		|> sum_through
+		|> describe(label = "1から10までの合計")
+		|> print
+.

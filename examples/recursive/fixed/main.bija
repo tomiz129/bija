@@ -1,0 +1,49 @@
+import pool
+
+fn show(nodes pool.Pool, root pool.NodeId):
+	match nodes.child(root, false):
+		Some(key):
+			match nodes.value(key):
+				Some(value):
+					print(value)
+				None:
+					print(-1)
+			.
+		None:
+			print(-1)
+	.
+.
+
+fn main():
+	var nodes = pool.create(1)
+	let other = pool.create(2)
+	match !nodes.leaf(18):
+		Some(first):
+			match !nodes.link(24, first):
+				Some(second):
+					show(nodes, second)
+					match !nodes.branch(first, second):
+						Some(root):
+							show(nodes, root)
+							show(other, root)
+							!nodes.clear()
+							for i in 1..8:
+								!nodes.leaf(i)
+							.
+							show(nodes, root)
+							match !nodes.leaf(9):
+								Some(extra):
+									print(-2)
+								None:
+									print(8)
+							.
+						None:
+							print(-2)
+					.
+				None:
+					print(-2)
+			.
+		None:
+			print(-2)
+	.
+.

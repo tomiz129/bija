@@ -1,0 +1,136 @@
+{
+  "name": "Bija",
+  "scopeName": "source.bija",
+  "patterns": [
+    {
+      "name": "comment.line.double-slash.bija",
+      "match": "//.*$"
+    },
+    {
+      "include": "#comment"
+    },
+    {
+      "name": "string.quoted.double.bija",
+      "begin": "\"\"\"",
+      "end": "\"\"\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape.bija",
+          "match": "\\\\(?:u\\{[\\da-fA-F]+\\}|.)"
+        },
+        {
+          "name": "meta.interpolation.bija",
+          "begin": "\\$\\{",
+          "end": "\\}",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.interpolation.begin.bija"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.interpolation.end.bija"
+            }
+          },
+          "patterns": [
+            {
+              "include": "$self"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "string.quoted.double.bija",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape.bija",
+          "match": "\\\\(?:u\\{[\\da-fA-F]+\\}|.)"
+        },
+        {
+          "name": "meta.interpolation.bija",
+          "begin": "\\$\\{",
+          "end": "\\}",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.interpolation.begin.bija"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.interpolation.end.bija"
+            }
+          },
+          "patterns": [
+            {
+              "include": "$self"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "string.quoted.single.bija",
+      "begin": "'",
+      "end": "'",
+      "patterns": [
+        {
+          "name": "constant.character.escape.bija",
+          "match": "\\\\(?:u\\{[\\da-fA-F]+\\}|.)"
+        }
+      ]
+    },
+    {
+      "name": "string.quoted.other.raw.bija",
+      "begin": "`",
+      "end": "`",
+      "patterns": []
+    },
+    {
+      "name": "keyword.control.bija",
+      "match": "\\b(?:if|when|match|default|for|in|break|continue|return|defer|try|unsafe|from|as)\\b"
+    },
+    {
+      "name": "storage.type.bija",
+      "match": "\\b(?:fn|struct|enum|alias|interface|let|var|const|pub|import)\\b"
+    },
+    {
+      "name": "constant.language.bija",
+      "match": "\\b(?:true|false|Ok|Err|Some|None)\\b"
+    },
+    {
+      "name": "entity.name.type.bija",
+      "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+    },
+    {
+      "name": "entity.name.function.bija",
+      "match": "\\b[a-z_][a-zA-Z_0-9]*(?=\\s*[({])"
+    },
+    {
+      "name": "constant.numeric.bija",
+      "match": "\\b[0-9]+\\b"
+    },
+    {
+      "name": "punctuation.section.block.end.bija",
+      "match": "^\\s*\\.(?=\\s*(?://.*)?$)"
+    },
+    {
+      "name": "keyword.operator.bija",
+      "match": "\\b(?:and|or|not)\\b|\\|>|\\.\\.|\\*\\*|!=|[!#&~+*/%<>=|^-]"
+    }
+  ],
+  "repository": {
+    "comment": {
+      "name": "comment.block.bija",
+      "begin": "/\\*",
+      "end": "\\*/",
+      "patterns": [
+        {
+          "include": "#comment"
+        }
+      ]
+    }
+  }
+}

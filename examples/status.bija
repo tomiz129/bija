@@ -1,0 +1,10 @@
+for status in [200, 404, 503]:
+	match status:
+		200:
+			print("成功")
+		404:
+			print("見つかりません")
+		default:
+			print("その他の応答 ${status}")
+	.
+.

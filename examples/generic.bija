@@ -1,0 +1,22 @@
+fn identity{T}(value #T) T:
+	return #value
+.
+
+fn first{T}(items List{T}) Option{T}:
+	if items.length() == 0:
+		return None
+	.
+	return Some(items[0])
+.
+
+fn main():
+	let numbers List{Int} = [42, 12]
+	match first{Int}(numbers):
+		Some(n):
+			print(identity{Int}(n))
+		None:
+			print("空")
+	.
+	let title String = "Bija"
+	print(identity{String}(#title))
+.

@@ -1,0 +1,21 @@
+struct Rectangle:
+	width Int
+	height Int
+	visible Bool = true
+.
+
+fn area(rect Rectangle) Int:
+	return rect.width * rect.height
+.
+
+fn main():
+	var panel = Rectangle(
+		height = 8
+		width = 12
+	)
+	if panel.visible:
+		print(area(panel))
+	.
+	panel.width += 3
+	print(area(rect = panel))
+.

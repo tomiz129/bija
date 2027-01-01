@@ -1,0 +1,29 @@
+pub fn larger{T Integer}(a T, b T) T:
+	if a > b:
+		return a
+	.
+	return b
+.
+
+pub enum Area:
+	Zero
+	Value(size Int)
+.
+
+pub struct Square:
+	pub side Int
+	pub fn area(self) Area:
+		if self.side == 0:
+			return Area.Zero
+		.
+		return Area.Value(square_area(self.side))
+	.
+.
+
+fn square(n Int) Int:
+	return n * n
+.
+
+pub fn square_area(side Int) Int:
+	return square(side)
+.

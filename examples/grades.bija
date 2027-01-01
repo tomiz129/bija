@@ -1,0 +1,25 @@
+fn main():
+	var scores Map{Int, Int} = [
+		101 = 80
+		102 = 90
+	]
+	!scores.add(103, 75)
+	scores[101] = 95
+	var passed Set{Int} = []
+	for id in scores:
+		if scores[id] >= 80:
+			!passed.add(id)
+		.
+	.
+	let submitted Set{Int} = [101, 102, 103]
+	let remaining = submitted.difference(passed)
+	for id in remaining:
+		print(id)
+	.
+	match scores.get(104):
+		Some(score):
+			print(score)
+		None:
+			print("未登録")
+	.
+.

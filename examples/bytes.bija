@@ -1,0 +1,22 @@
+fn pack(high Byte, low Byte) U16:
+	let upper = high as U16
+	let lower = low as U16
+	return (upper << 8) | lower
+.
+
+fn main():
+	let port = pack(1, 187)
+	print("ポート番号")
+	print(port)
+	let bytes Array{U8, 3} = [0, 128, 255]
+	for b in bytes:
+		match b:
+			0..127:
+				print("ASCII")
+				print(b)
+			128..255:
+				print("上位ビットあり")
+				print(b)
+		.
+	.
+.

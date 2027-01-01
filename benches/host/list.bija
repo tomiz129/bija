@@ -1,0 +1,6 @@
+let data List{Int} = [2, 7, 1, 8, 2, 8, 1, 8]
+var total = 0
+for i in 0..19999999:
+	total += data[i % 8]
+.
+print(total)

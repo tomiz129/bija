@@ -1,0 +1,17 @@
+fn main():
+	var names List{String} = ["春", "夏"]
+	print(names.contains("春"))
+	match names.get(0):
+		Some(first):
+			print(first)
+		None:
+			print("空")
+	.
+	match !names.pop():
+		Some(last):
+			print(last)
+		None:
+			print("空")
+	.
+	print(names.length())
+.

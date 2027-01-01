@@ -1,0 +1,22 @@
+unsafe fn uart_send(byte Byte) Bool:
+	unsafe(mmio, "virt の UART の状態とデータに32ビット幅でアクセスする"):
+		let data U64 = 150994944  // 0x09000000
+		let flags U64 = 150994968 // 0x09000018
+		let full U32 = 32
+		for attempt in 1..100000:
+			let status = mmio_read_u32(flags)
+			if (status & full) == 0:
+				mmio_write_u32(data, byte as U32)
+				return true
+			.
+		.
+	.
+	return false
+.
+
+fn main():
+	unsafe(call, "virt UART is initialized and exclusively owned at boot"):
+		let sent = uart_send(65)
+		print(sent)
+	.
+.

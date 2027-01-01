@@ -1,0 +1,18 @@
+enum Delivery:
+	Pickup
+	Shipping(fee Int)
+.
+
+fn cost(method Delivery) Int:
+	match method:
+		Delivery.Pickup:
+			return 0
+		Delivery.Shipping(fee):
+			return fee
+	.
+.
+
+fn main():
+	print(cost(Delivery.Pickup))
+	print(cost(Delivery.Shipping(fee = 450)))
+.

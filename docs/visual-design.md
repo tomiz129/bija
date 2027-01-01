@@ -1,0 +1,106 @@
+# Designing Bija as a user interface
+
+**English** · [日本語](視覚設計の原則.md)
+
+A reader should be able to follow a program from top to bottom and spot consequential operations. Count the rules the reader has to recall as well as characters on screen. These criteria guide proposals. The [specification](specification.md) defines the implemented language.
+
+## Seven questions
+
+| Principle | Test |
+|---|---|
+| Brevity | Does removing repetition introduce an exception? |
+| Visibility | Can you locate a function, branch, loop and closing line at a glance? |
+| Alignment | Can you compare conditions vertically? |
+| Consistency | Will the spelling work in a script, a system module and the REPL? |
+| Distinction | Can you distinguish access from execution and assignment from comparison? |
+| Predictability | Can you anticipate mutation, transfer and failure propagation at a call? |
+| Locality | Can you answer the question without opening a distant declaration or enabling hints? |
+
+## Compare two designs
+
+Give readers identical tasks. Check six things in each version.
+
+1. Visual weight. Find the mutable receiver and moved argument in `!users.append(#user)`.
+2. Eye travel. Add a long parameter and check how far short names move from their types. Limit optional editor alignment to eight columns.
+3. Vertical alignment. Scan a `when` from condition to condition.
+4. Information density. Identify permissions before expanding an alias.
+5. Reading order. Explain a pipeline one stage at a time.
+6. Authored and inferred information. Hide hints and check that explicit contracts remain visible.
+
+Try the same example with nested blocks, long names and errors. Compare formatted source and plain diffs. Prefer one spelling that keeps effects visible in both. Use [style examples](style.md) for the individual constructs.
+
+## Design examples
+
+```text
+fn calculate_total(items List{Item}, tax Float) Float:
+	var total = 0.0
+
+	for item in items:
+		if item.active and not item.deleted:
+			total += item.price * item.quantity
+		.
+	.
+
+	return total * (1.0 + tax)
+.
+```
+
+```text
+fn identity{T}(value #T) T:
+	return #value
+.
+```
+
+```text
+fn first_name(user User) &String:
+	return user.name
+.
+```
+
+```text
+fn select(a String, b String) &String:
+```
+
+```text
+fn select(a String, b String) &String from a, b:
+```
+
+```text
+alias UserSlice = Slice{User}
+alias LookupResult{T} = Result{Option{T}, DatabaseError}
+```
+
+```text
+struct User:
+	id       UInt
+	name     String
+	last_successful_login_at Timestamp
+	active   Bool
+.
+```
+
+```text
+let adults = read_file("users.csv")
+	|> parse_csv
+	|> filter_by_age(min_age = 18)
+```
+
+```text
+fn add(a Int, b Int) Int:
+	return a + b
+.
+
+fn create_window(
+	title String
+	size Size2D
+	visible Bool
+) Window:
+	...
+.
+
+create_window(
+	"Editor"
+	Size2D(width = 1200, height = 800)
+	true
+)
+```

@@ -1,0 +1,2363 @@
+// Bija bootstrap compiler. Input is one source file on stdin.
+// The host backend receives only checked identifiers and escaped literals.
+fn ch(s String, i Int) String:
+	match s.char_at(i):
+		Some(c):
+			return "${c}"
+		None:
+			return ""
+	.
+.
+
+fn has(chars String, c String) Bool:
+	var i = 0
+	for i < chars.char_count():
+		if ch(chars, i) == c:
+			return true
+		.
+		i += 1
+	.
+	return false
+.
+
+fn digit(c String) Bool:
+	return has("0123456789", c)
+.
+
+fn letter(c String) Bool:
+	return has("_abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ", c)
+.
+
+fn identifier(word String) Bool:
+	if word == "default" or not letter(ch(word, 0)):
+		return false
+	.
+	var i = 1
+	for i < word.char_count():
+		let c = ch(word, i)
+		if not letter(c) and not digit(c):
+			return false
+		.
+		i += 1
+	.
+	return true
+.
+
+fn lex(s String, start Int) List{String}:
+	var words List{String} = []
+	var i = start
+	for i < s.char_count():
+		let c = ch(s, i)
+		i += 1
+		if c == " " or c == "\t":
+			continue
+		.
+		if c == "/" and ch(s, i) == "/":
+			break
+		.
+		var word String = String(c)
+		if c == "\"":
+			for:
+				let part = ch(s, i)
+				if part == "":
+					!words.append("?")
+					return #words
+				.
+				word = "${word}${part}"
+				i += 1
+				if part == "\"":
+					break
+				.
+				if part == "\\":
+					let escaped = ch(s, i)
+					word = "${word}${escaped}"
+					i += 1
+				.
+			.
+			!words.append(#word)
+			continue
+		.
+		if letter(c) or digit(c):
+			for:
+				let part = ch(s, i)
+				if not letter(part) and not digit(part):
+					break
+				.
+				word = "${word}${part}"
+				i += 1
+			.
+			!words.append(#word)
+			continue
+		.
+		if has("<>*", c) and ch(s, i) == c:
+			word = "${c}${c}"
+			i += 1
+		.
+		if has("=!<>+-*/%", c) and ch(s, i) == "=":
+			word = "${c}="
+			i += 1
+		.
+		!words.append(#word)
+	.
+	return #words
+.
+
+fn literal(word String) String:
+	var code String = "(String(\""
+	var i = 1
+	for i < word.char_count() - 1:
+		let c = ch(word, i)
+		i += 1
+		if c == "\\":
+			let esc = ch(word, i)
+			if not has("nt\\\"r", esc):
+				return "INVALID_ESCAPE"
+			.
+			code = "${code}\\${esc}"
+			i += 1
+			continue
+		.
+		if c == "$" and ch(word, i) == "{":
+			i += 1
+			var name String = ""
+			for i < word.char_count() and ch(word, i) != "}":
+				let part = ch(word, i)
+				name = "${name}${part}"
+				i += 1
+			.
+			if ch(word, i) != "}":
+				return "INVALID_INTERPOLATION"
+			.
+			i += 1
+			let parts = lex(name, 0)
+			let value = expr(parts, 0, parts.length())
+			code = "${code}\") + text(${value}) + String(\""
+			continue
+		.
+		code = "${code}${c}"
+	.
+	return "${code}\"))"
+.
+
+fn comma(t List{String}, a Int, b Int) Int:
+	var depth = 0
+	var i = a
+	for i < b:
+		if t[i] == "(" or t[i] == "[" or t[i] == "{":
+			depth += 1
+		.
+		if t[i] == ")" or t[i] == "]" or t[i] == "}":
+			depth -= 1
+		.
+		if t[i] == "," and depth == 0:
+			return i
+		.
+		i += 1
+	.
+	return b
+.
+
+fn ty(t List{String}, a Int, b Int) String:
+	if b == a + 3 and t[a + 1] == "." and identifier(t[a]) and identifier(t[a + 2]):
+		let module String = String(t[a])
+		let name String = String(t[a + 2])
+		return "M_${module}::T_${name}"
+	.
+	if b >= a + 5 and t[a] == "(" and t[b - 1] == ")":
+		let split = comma(t, a + 1, b - 1)
+		if split < b - 1:
+			let left = ty(t, a + 1, split)
+			let right = ty(t, split + 1, b - 1)
+			return "std::pair<${left}, ${right}>"
+		.
+	.
+	if b == a + 1:
+		if t[a] == "Byte":
+			return "U8"
+		.
+		if t[a] == "UInt" or t[a] == "Size":
+			return "U64"
+		.
+		let width String = String(t[a])
+		if width == "U8" or width == "U16" or width == "U32" or width == "U64" or width == "I8" or width == "I16" or width == "I32":
+			return #width
+		.
+		if t[a] == "Int" or t[a] == "I64":
+			return "Int"
+		.
+		if t[a] == "String":
+			return "String"
+		.
+		if t[a] == "Bool":
+			return "bool"
+		.
+	.
+	if b == a + 1 and identifier(t[a]):
+		let name String = String(t[a])
+		return "T_${name}"
+	.
+	if b >= a + 4 and t[a + 1] == "{" and t[b - 1] == "}":
+		if t[a] == "Array" and b == a + 6 and t[a + 3] == ",":
+			let element = ty(t, a + 2, a + 3)
+			let length String = String(t[a + 4])
+			var i = 0
+			for i < length.char_count():
+				if not digit(ch(length, i)):
+					return "INVALID_LENGTH"
+				.
+				i += 1
+			.
+			return "Fixed<${element}, ${length}>"
+		.
+		if t[a] == "Set":
+			let key = ty(t, a + 2, b - 1)
+			return "Set<${key}>"
+		.
+		if t[a] == "Map":
+			let split = comma(t, a + 2, b - 1)
+			if split >= b - 1:
+				return "INVALID_MAP"
+			.
+			let key = ty(t, a + 2, split)
+			let value = ty(t, split + 1, b - 1)
+			return "Map<${key}, ${value}>"
+		.
+		if t[a] == "Option" or t[a] == "List":
+			let inner = ty(t, a + 2, b - 1)
+			if t[a] == "List":
+				return "Vec<${inner}>"
+			.
+			return "Option<${inner}>"
+		.
+		if t[a] == "Result":
+			var depth = 0
+			var i = a + 2
+			for i < b - 1:
+				if t[i] == "{":
+					depth += 1
+				.
+				if t[i] == "}":
+					depth -= 1
+				.
+				if t[i] == "," and depth == 0:
+					let ok = ty(t, a + 2, i)
+					let err = ty(t, i + 1, b - 1)
+					return "Result<${ok}, ${err}>"
+				.
+				i += 1
+			.
+		.
+		if identifier(t[a]) and t[a] != "Result":
+			let name String = String(t[a])
+			let inner = ty(t, a + 2, b - 1)
+			return "T_${name}<${inner}>"
+		.
+	.
+	return "INVALID_TYPE"
+.
+
+fn precedence(op String) Int:
+	if op == "or":
+		return 1
+	.
+	if op == "and":
+		return 2
+	.
+	if op == "==" or op == "!=" or op == "<" or op == ">" or op == "<=" or op == ">=":
+		return 3
+	.
+	if op == "|":
+		return 4
+	.
+	if op == "^":
+		return 5
+	.
+	if op == "&":
+		return 6
+	.
+	if op == "<<" or op == ">>":
+		return 7
+	.
+	if op == "+" or op == "-":
+		return 8
+	.
+	if op == "*" or op == "/" or op == "%":
+		return 9
+	.
+	if op == "**":
+		return 10
+	.
+	if op == "as":
+		return 11
+	.
+	return 0
+.
+
+fn argument(t List{String}, a Int, b Int) String:
+	if b > a + 2 and t[a + 1] == "=" and identifier(t[a]):
+		let name String = String(t[a])
+		let value = expr(t, a + 2, b)
+		return ".v_${name} = ${value}"
+	.
+	return expr(t, a, b)
+.
+
+fn arguments(t List{String}, a Int, b Int) String:
+	// A mutable argument cannot also be read by a sibling argument.
+	var i = a
+	for i + 1 < b:
+		if t[i] == "!" and identifier(t[i + 1]):
+			var j = a
+			for j < b:
+				if j != i + 1 and t[j] == t[i + 1]:
+					return "CONFLICTING_ARGUMENTS"
+				.
+				j += 1
+			.
+		.
+		i += 1
+	.
+	var out String = ""
+	var start = a
+	for start < b:
+		let stop = comma(t, start, b)
+		let value = argument(t, start, stop)
+		if start > a:
+			out = "${out},"
+		.
+		out = "${out}${value}"
+		start = stop + 1
+	.
+	return #out
+.
+
+fn named_fields(t List{String}, a Int, b Int) String:
+	var output String = ""
+	var i = a
+	for i < b:
+		let stop = comma(t, i, b)
+		if stop <= i + 2 or t[i + 1] != "=" or not identifier(t[i]):
+			return "MIXED_ARGUMENTS"
+		.
+		let key String = String(t[i])
+		let value = expr(t, i + 2, stop)
+		output = "${output}field<\"${key}\">(${value}),"
+		i = stop + 1
+	.
+	return #output
+.
+
+fn pipeline(t List{String}, a Int, bar Int, b Int) String:
+	if bar + 2 >= b or not identifier(t[bar + 2]):
+		return "INVALID_PIPE"
+	.
+	let input = expr(t, a, bar)
+	let name String = String(t[bar + 2])
+	if b == bar + 3:
+		return "f_${name}(${input})"
+	.
+	if b <= bar + 5 or t[bar + 3] != "(" or t[b - 1] != ")":
+		return "INVALID_PIPE"
+	.
+	if t[bar + 5] == "=":
+		let fields = named_fields(t, bar + 4, b - 1)
+		return "named_${name}(Pack{std::tuple{field<\"\">(${input}),${fields}}})"
+	.
+	let args = arguments(t, bar + 4, b - 1)
+	return "f_${name}(${input},${args})"
+.
+
+fn atom(word String) String:
+	if ch(word, 0) == "\"":
+		return literal(word)
+	.
+	if word == "self":
+		return "(*this)"
+	.
+	if word == "true" or word == "false" or word == "None":
+		return String(word)
+	.
+	if identifier(word):
+		return "v_${word}"
+	.
+	var i = 0
+	for i < word.char_count():
+		if not digit(ch(word, i)):
+			return "INVALID_ATOM"
+		.
+		i += 1
+	.
+	var start = 0
+	for start + 1 < word.char_count() and ch(word, start) == "0":
+		start += 1
+	.
+	var decimal String = ""
+	for start < word.char_count():
+		let c = ch(word, start)
+		decimal = "${decimal}${c}"
+		start += 1
+	.
+	return "Int{${decimal}}"
+.
+
+// Parse a half-open interval of tokens. The rightmost weakest operator
+// splits a left-associative expression into its two operands.
+fn expr(t List{String}, a Int, b Int) String:
+	if a >= b:
+		return "MISSING_EXPRESSION"
+	.
+	let first String = String(t[a])
+	if b == a + 1:
+		return atom(first)
+	.
+	var depth = 0
+	var bar = a
+	var cut = a
+	var best = 12
+	var open = a
+	var i = a
+	for i < b:
+		let token String = String(t[i])
+		if token == "(" or token == "[":
+			if depth == 0:
+				open = i
+			.
+			depth += 1
+		.
+		if token == ")" or token == "]":
+			depth -= 1
+			if depth < 0:
+				return "UNBALANCED"
+			.
+		.
+		if depth == 0 and i > a:
+			if token == "|" and i + 1 < b and t[i + 1] == ">":
+				bar = i
+			.
+			var rank = precedence(token)
+			if token == "-" and precedence(t[i - 1]) > 0:
+				rank = 0
+			.
+			if (rank == 1 and best == 2) or (rank == 2 and best == 1):
+				return "MIXED_LOGIC"
+			.
+			if rank > 0 and rank <= best:
+				if token == "**" and (first == "-" or best == 10 or (i + 1 < b and t[i + 1] == "-")):
+					return "AMBIGUOUS_POWER"
+				.
+				best = rank
+				cut = i
+			.
+		.
+		i += 1
+	.
+	if depth != 0:
+		return "UNBALANCED"
+	.
+	if bar > a:
+		return pipeline(t, a, bar, b)
+	.
+	if cut > a:
+		var op String = String(t[cut])
+		if op == "and":
+			op = "&&"
+		.
+		if op == "or":
+			op = "||"
+		.
+		let left = expr(t, a, cut)
+		if op == "as":
+			let kind = ty(t, cut + 1, b)
+			return "convert<${kind}>(${left})"
+		.
+		let right = expr(t, cut + 1, b)
+		if op == "**":
+			return "power(${left}, ${right})"
+		.
+		return "(${left} ${op} ${right})"
+	.
+	if first == "try":
+		let value = expr(t, a + 1, b)
+		return "({ auto checked = ${value}; if (checked.is_Err()) return Err{checked.get_Err()}; checked.get_Ok(); })"
+	.
+	if first == "~":
+		let operand = expr(t, a + 1, b)
+		return "(~${operand})"
+	.
+	if first == "not" or first == "-":
+		let inner = expr(t, a + 1, b)
+		if first == "not":
+			return "bija_not(${inner})"
+		.
+		// The magnitude of Int's minimum cannot be constructed as a positive Int.
+		if b == a + 2 and inner == "Int{9223372036854775808}":
+			return "Int{std::numeric_limits<std::int64_t>::min()}"
+		.
+		return "(-${inner})"
+	.
+	if b == a + 4 and first == "!" and t[a + 1] == "self" and t[a + 2] == "." and identifier(t[a + 3]):
+		let target String = String(t[a + 3])
+		return "change(this->v_${target})"
+	.
+	if first == "!" and b == a + 2 and identifier(t[a + 1]):
+		let target String = String(t[a + 1])
+		return "change(v_${target})"
+	.
+	if first == "#" and b == a + 2:
+		let name String = String(t[a + 1])
+		if identifier(name):
+			return "std::move(own_${name})"
+		.
+	.
+	if first == "[" and open == a and t[b - 1] == "]":
+		let values = arguments(t, a + 1, b - 1)
+		if values == "":
+			return "{}"
+		.
+		return "array_of(${values})"
+	.
+	if t[b - 1] == "]" and open > a and t[open] == "[":
+		let items = expr(t, a, open)
+		let index = expr(t, open + 1, b - 1)
+		return "${items}.at(${index})"
+	.
+	var owner = a
+	if b >= a + 5 and t[a + 1] == "." and t[a + 3] == ".":
+		owner += 2
+	.
+	if b >= owner + 3 and t[owner + 1] == "." and has("ABCDEFGHIJKLMNOPQRSTUVWXYZ", ch(t[owner], 0)) and identifier(t[owner + 2]):
+		let kind = ty(t, a, owner + 1)
+		let tag String = String(t[owner + 2])
+		if b == owner + 3:
+			return "${kind}::make_${tag}()"
+		.
+		if open == owner + 3 and t[b - 1] == ")":
+			if open + 2 < b and t[open + 2] == "=":
+				let fields = named_fields(t, open + 1, b - 1)
+				return "${kind}::named_${tag}(Pack{std::tuple{${fields}}})"
+			.
+			let payload = arguments(t, open + 1, b - 1)
+			return "${kind}::make_${tag}(${payload})"
+		.
+	.
+	if b >= a + 3 and t[b - 2] == "." and identifier(t[b - 1]):
+		let base = expr(t, a, b - 2)
+		let field String = String(t[b - 1])
+		return "${base}.v_${field}"
+	.
+	if t[b - 1] != ")" or t[open] != "(":
+		return "INVALID_EXPRESSION"
+	.
+	if open == a:
+		if comma(t, a + 1, b - 1) < b - 1:
+			let pair = arguments(t, a + 1, b - 1)
+			return "std::pair{${pair}}"
+		.
+		return expr(t, a + 1, b - 1)
+	.
+	let args = arguments(t, open + 1, b - 1)
+	if open >= a + 4 and identifier(first) and t[a + 1] == "{" and t[open - 1] == "}":
+		let item = ty(t, a + 2, open - 1)
+		if has("ABCDEFGHIJKLMNOPQRSTUVWXYZ", ch(first, 0)):
+			return "(T_${first}<${item}> { ${args} })"
+		.
+		return "f_${first}<${item}>(${args})"
+	.
+	if open == a + 1 and identifier(first):
+		if first == "Ok" or first == "Err" or first == "Some":
+			return "${first}{${args}}"
+		.
+		if first == "String":
+			return "text(${args})"
+		.
+		if has("ABCDEFGHIJKLMNOPQRSTUVWXYZ", ch(first, 0)):
+			let fields = named_fields(t, open + 1, b - 1)
+			return "make_${first}(Pack{std::tuple{${fields}}})"
+		.
+		if open + 2 < b and t[open + 2] == "=":
+			let fields = named_fields(t, open + 1, b - 1)
+			return "named_${first}(Pack{std::tuple{${fields}}})"
+		.
+		return "f_${first}(${args})"
+	.
+	if open >= a + 3 and t[open - 2] == ".":
+		let method String = String(t[open - 1])
+		if not identifier(method):
+			return "INVALID_METHOD"
+		.
+		if first == "!" and open == a + 4 and identifier(t[a + 1]) and method == "pop" and args == "":
+			let name String = String(t[a + 1])
+			return "v_${name}.pop()"
+		.
+		if open == a + 3 and identifier(first) and has("ABCDEFGHIJKLMNOPQRSTUVWXYZ", ch(method, 0)):
+			let fields = named_fields(t, open + 1, b - 1)
+			return "v_${first}.make_${method}(Pack{std::tuple{${fields}}})"
+		.
+		if method == "slice" and open == a + 4 and identifier(t[a + 1]):
+			var function String = "read_slice"
+			if first == "!":
+				function = "edit_slice"
+			.
+			if first != "!" and first != "&":
+				return "MISSING_SLICE_MARKER"
+			.
+			let name String = String(t[a + 1])
+			if open + 2 < b and t[open + 2] == "=":
+				let fields = named_fields(t, open + 1, b - 1)
+				return "${function}(v_${name}, Pack{std::tuple{${fields}}})"
+			.
+			return "${function}(v_${name}, ${args})"
+		.
+		if method == "drop":
+			return "INVALID_DROP"
+		.
+		if (first == "!" or first == "#") and open == a + 4 and identifier(t[a + 1]):
+			let receiver String = String(t[a + 1])
+			if first == "#":
+				return "std::move(own_${receiver}).take_${method}(${args})"
+			.
+			if open + 2 < b and t[open + 2] == "=":
+				let fields = named_fields(t, open + 1, b - 1)
+				return "v_${receiver}.named_mut_${method}(Pack{std::tuple{${fields}}})"
+			.
+			return "v_${receiver}.mut_${method}(${args})"
+		.
+		let recv = expr(t, a, open - 2)
+		if open + 2 < b and t[open + 2] == "=":
+			let fields = named_fields(t, open + 1, b - 1)
+			return "${recv}.named_${method}(Pack{std::tuple{${fields}}})"
+		.
+		if method == "contains":
+			return "${recv}.contains(${args})"
+		.
+		if method == "get":
+			return "${recv}.get(${args})"
+		.
+		if method == "length" and args == "":
+			return "bija_length(${recv})"
+		.
+		if method == "trim" and args == "":
+			return "bija_trim(${recv})"
+		.
+		if method == "split" or method == "at":
+			return "bija_${method}(${recv}, ${args})"
+		.
+		if method == "byte_count" and args == "":
+			return "byte_count(${recv})"
+		.
+		if method == "byte_at":
+			return "byte_at(${recv}, ${args})"
+		.
+		if method == "char_count" and args == "":
+			return "char_count(${recv})"
+		.
+		if method == "char_at":
+			return "char_at(${recv}, ${args})"
+		.
+		return "${recv}.f_${method}(${args})"
+	.
+	return "INVALID_CALL"
+.
+
+// A generic declaration binds one type name before its parameters.
+fn type_prefix(t List{String}, end Int) String:
+	if end == 2:
+		return ""
+	.
+	if end < 5 or t[2] != "{" or not identifier(t[3]) or t[end - 1] != "}":
+		return "INVALID_GENERIC"
+	.
+	let name String = String(t[3])
+	if end == 5:
+		return "template<class T_${name}> "
+	.
+	if end == 6 and t[4] == "Equatable":
+		return "template<Equatable T_${name}> "
+	.
+	if end == 6 and t[4] == "Integer":
+		return "template<Integer T_${name}> "
+	.
+	if end == 6 and identifier(t[4]):
+		let constraint String = String(t[4])
+		return "template<class T_${name}> requires (is_${constraint}<T_${name}>) "
+	.
+	return "INVALID_CONSTRAINT"
+.
+
+fn requirement(t List{String}, n Int) String:
+	if n < 5 or t[0] != "fn" or not identifier(t[1]) or t[2] != "(":
+		return "INVALID_REQUIREMENT"
+	.
+	let name String = String(t[1])
+	var i = 3
+	var receiver String = "std::as_const(obj).f_"
+	if t[i] == "!":
+		receiver = "obj.mut_"
+		i += 1
+	.
+	if i >= n or t[i] != "self":
+		return "MISSING_SELF"
+	.
+	i += 1
+	var args String = ""
+	for i < n and t[i] == ",":
+		i += 2
+		let start = i
+		for i < n and t[i] != "," and t[i] != ")":
+			i += 1
+		.
+		let kind = ty(t, start, i)
+		if args != "":
+			args = "${args},"
+		.
+		args = "${args}std::declval<const ${kind}&>()"
+	.
+	if i >= n or t[i] != ")":
+		return "INVALID_REQUIREMENT"
+	.
+	var result String = "void"
+	if i + 1 < n:
+		result = ty(t, i + 1, n)
+	.
+	return "{ ${receiver}${name}(${args}) } -> std::same_as<${result}>;"
+.
+
+fn signature(t List{String}, n Int) String:
+	if n < 5 or not identifier(t[1]):
+		return "INVALID_FUNCTION"
+	.
+	var name String = String(t[1])
+	var open = 2
+	for open < n and t[open] != "(":
+		open += 1
+	.
+	if open >= n - 2:
+		return "INVALID_FUNCTION"
+	.
+	let prefix = type_prefix(t, open)
+	var code String = "${prefix}static auto f_${name}("
+	var separator String = ""
+	var qualifier String = ""
+	var call_prefix String = "f_"
+	var setup String = " CallDepth bija_depth;"
+	var keys String = "\"\""
+	var unpack String = ""
+	var named = open == 2
+	var storage String = "static "
+	var i = open + 1
+	if i + 1 < n and (t[i] == "!" or t[i] == "#") and t[i + 1] == "self":
+		if t[i] == "!":
+			name = "mut_${name}"
+		.
+		if t[i] == "#":
+			name = "take_${name}"
+			qualifier = " &&"
+			named = false
+		.
+		storage = ""
+		call_prefix = ""
+		code = "${prefix}auto ${name}("
+		i += 2
+		if t[i] == ",":
+			i += 1
+		.
+	.
+	if t[i] == "self":
+		code = "${prefix}auto f_${name}("
+		storage = ""
+		qualifier = " const"
+		i += 1
+		if t[i] == ",":
+			i += 1
+		.
+	.
+	for i < n - 1 and t[i] != ")":
+		let arg String = String(t[i])
+		if not identifier(arg):
+			return "INVALID_PARAMETER"
+		.
+		i += 1
+		let start = i
+		var depth = 0
+		for i < n - 1 and t[i] != ")":
+			if t[i] == "," and depth == 0:
+				break
+			.
+			if t[i] == "{":
+				depth += 1
+			.
+			if t[i] == "}":
+				depth -= 1
+			.
+			i += 1
+		.
+		if start == i:
+			return "MISSING_TYPE"
+		.
+		let stop = i
+		i = start
+		for i < stop and t[i] != "=":
+			i += 1
+		.
+		var fallback String = ""
+		if i < stop:
+			fallback = expr(t, i + 1, stop)
+		.
+		var offset = start
+		var mode String = "const "
+		var reference String = "&"
+		if t[start] == "#":
+			offset += 1
+			mode = ""
+			reference = ""
+			setup = "${setup} auto& own_${arg} = v_${arg};"
+		.
+		let slice_type = start + 5 == i and t[start + 1] == "Slice" and t[start + 2] == "{" and t[start + 4] == "}"
+		if slice_type and (t[start] == "!" or t[start] == "&"):
+			let item = ty(t, start + 3, start + 4)
+			if t[start] == "!":
+				code = "${code}${separator}Mutable<Slice<${item},true>> p_${arg}"
+				setup = "${setup} auto& v_${arg} = p_${arg}.ref;"
+			.
+			if t[start] == "&":
+				code = "${code}${separator}const Slice<${item},false>& v_${arg}"
+			.
+		.
+		if t[start] == "!" and not slice_type:
+			let target = ty(t, start + 1, i)
+			code = "${code}${separator}Mutable<${target}> p_${arg}"
+			setup = "${setup} auto& v_${arg} = p_${arg}.ref;"
+		.
+		if t[start] != "!" and not slice_type:
+			let kind = ty(t, offset, i)
+			code = "${code}${separator}${mode}${kind}${reference} v_${arg}"
+		.
+		if i < stop:
+			code = "${code} = ${fallback}"
+		.
+		var getter String = "take"
+		if separator == "":
+			getter = "first"
+		.
+		unpack = "${unpack}${separator}p.template ${getter}<\"${arg}\">(${fallback})"
+		keys = "${keys},\"${arg}\""
+		i = stop
+		separator = ", "
+		if i < n - 1 and t[i] == ",":
+			i += 1
+		.
+	.
+	if i >= n - 1:
+		return "MISSING_PAREN"
+	.
+	if named and unpack != "":
+		code = "template<class P> ${storage}auto named_${name}(P p)${qualifier} { static_assert(P::template valid<${keys}>()); return ${call_prefix}${name}(${unpack}); } ${code}"
+	.
+	if i == n - 2:
+		return "${code})${qualifier} -> void {${setup}"
+	.
+	if i + 7 == n and t[i + 2] == "Slice" and t[i + 3] == "{" and t[i + 5] == "}":
+		let item = ty(t, i + 4, i + 5)
+		let write = t[i + 1] == "!"
+		return "${code})${qualifier} -> Slice<${item},${write}> {${setup}"
+	.
+	if i + 2 < n and t[i + 1] == "!":
+		if t[open + 1] != "!" or t[open + 2] != "self":
+			return "INVALID_MUTABLE_SOURCE"
+		.
+		let inner = ty(t, i + 2, n - 1)
+		return "${code}) -> Mutable<${inner}> {${setup}"
+	.
+	if i + 2 < n and t[i + 1] == "&":
+		let inner = ty(t, i + 2, n - 1)
+		return "${code})${qualifier} -> ${inner} {${setup}"
+	.
+	let result = ty(t, i + 1, n - 1)
+	return "${code})${qualifier} -> ${result} {${setup}"
+.
+
+fn collection(t List{String}, a Int, b Int, mapping Bool) String:
+	var i = a
+	var items String = ""
+	for i < b:
+		let stop = comma(t, i, b)
+		if mapping:
+			var eq = i
+			for eq < stop and t[eq] != "=":
+				eq += 1
+			.
+			if eq >= stop:
+				return "MISSING_KEY"
+			.
+			let key = expr(t, i, eq)
+			let value = expr(t, eq + 1, stop)
+			items = "${items}{${key}, ${value}},"
+		.
+		if not mapping:
+			let item = expr(t, i, stop)
+			items = "${items}${item},"
+		.
+		i = stop + 1
+	.
+	return "{${items}}"
+.
+
+fn statement(t List{String}, n Int, line Int) String:
+	let head String = String(t[0])
+	if head == "defer":
+		if n < 4 or t.contains("try") or t[n - 1] != ")":
+			return "INVALID_DEFER"
+		.
+		let action = expr(t, 1, n)
+		return "Cleanup cleanup_${line}{[&]() -> void { return ${action}; }};"
+	.
+	if head == "let" and n >= 8 and t[1] == "(" and t[3] == "," and t[5] == ")" and t[6] == "=":
+		if not identifier(t[2]) or not identifier(t[4]):
+			return "INVALID_PAIR"
+		.
+		let left String = String(t[2])
+		let right String = String(t[4])
+		let value = expr(t, 7, n)
+		return "const auto [v_${left}, v_${right}] = ${value};"
+	.
+	if head == "let" or head == "var" or head == "const":
+		if n < 3 or not identifier(t[1]):
+			return "INVALID_BINDING"
+		.
+		let name String = String(t[1])
+		var i = 2
+		for i < n and t[i] != "=":
+			i += 1
+		.
+		var code String = "auto own_${name}"
+		if i > 2:
+			let kind = ty(t, 2, i)
+			code = "${kind} own_${name}"
+			if i == n and head == "let":
+				return "${kind} own_${name}; auto& v_${name} = own_${name};"
+			.
+		.
+		if i == n and head == "let":
+			return "${code};"
+		.
+		let init String
+		when:
+			(t[2] == "Map" or t[2] == "Set" or t[2] == "Array" or t[2] == "List") and i + 2 < n and t[i + 1] == "[" and t[n - 1] == "]":
+				init = collection(t, i + 2, n - 1, t[2] == "Map")
+			default:
+				init = expr(t, i + 1, n)
+		.
+		if head == "var":
+			return "${code} = ${init}; auto& v_${name} = own_${name};"
+		.
+		return "${code} = ${init}; auto& v_${name} = read_binding(own_${name});"
+	.
+	if head == "return":
+		if n == 1:
+			return "return;"
+		.
+		let result = expr(t, 1, n)
+		return "return ${result};"
+	.
+	if n == 1 and (head == "break" or head == "continue"):
+		return "${head};"
+	.
+	if n > 5 and identifier(head) and t[1] == "[":
+		var end = 2
+		var depth = 1
+		for end < n:
+			if t[end] == "[":
+				depth += 1
+			.
+			if t[end] == "]":
+				depth -= 1
+				if depth == 0:
+					break
+				.
+			.
+			end += 1
+		.
+		var cursor = end + 1
+		var path String = ""
+		for cursor + 1 < n and t[cursor] == "." and identifier(t[cursor + 1]):
+			let field String = String(t[cursor + 1])
+			path = "${path}.v_${field}"
+			cursor += 2
+		.
+		if path != "" and cursor + 1 < n and t[cursor] == "=":
+			let key = expr(t, 2, end)
+			let value = expr(t, cursor + 1, n)
+			return "{ auto bija_index = ${key}; v_${head}.edit(bija_index)${path} = ${value}; }"
+		.
+		if end + 2 < n and t[end + 1] == "=":
+			let key = expr(t, 2, end)
+			let value = expr(t, end + 2, n)
+			return "v_${head}.update(${key}, ${value});"
+		.
+	.
+	if n > 4 and identifier(head) and t[1] == "." and identifier(t[2]):
+		let op String = String(t[3])
+		if op == "=" or op == "+=" or op == "-=" or op == "*=" or op == "/=" or op == "%=":
+			let target = expr(t, 0, 3)
+			let value = expr(t, 4, n)
+			return "${target} ${op} ${value};"
+		.
+	.
+	if n > 2 and identifier(head):
+		let op String = String(t[1])
+		if op == "=" or op == "+=" or op == "-=":
+			let value = expr(t, 2, n)
+			return "v_${head} ${op} ${value};"
+		.
+	.
+	if head == "!" and n >= 6 and identifier(t[1]) and t[2] == "." and t[4] == "(" and t[n - 1] == ")":
+		let name String = String(t[1])
+		if t[3] == "append":
+			let value = expr(t, 5, n - 1)
+			return "v_${name}.push(${value});"
+		.
+		if t[3] == "pop" and n == 6:
+			return "v_${name}.pop();"
+		.
+	.
+	let code = expr(t, 0, n)
+	return "${code};"
+.
+
+fn missing_arm(tag String) String:
+	if tag == "Some":
+		return "None"
+	.
+	if tag == "None":
+		return "Some"
+	.
+	if tag == "Err":
+		return "Ok"
+	.
+	if tag == "Ok":
+		return "Err"
+	.
+	return ""
+.
+
+fn pattern(t List{String}, n Int) String:
+	let tag String = String(t[0])
+	if n == 2 and tag == "None":
+		return "if (matched.is_None()) {"
+	.
+	if n == 5 and t[1] == "(" and t[3] == ")" and identifier(t[2]):
+		if tag == "Some" or tag == "Ok" or tag == "Err":
+			let name String = String(t[2])
+			return "if (matched.is_${tag}()) { auto own_${name} = matched.get_${tag}(); const auto& v_${name} = own_${name};"
+		.
+	.
+	return "INVALID_PATTERN"
+.
+
+fn iteration(t List{String}, n Int) String:
+	let name String = String(t[1])
+	if not identifier(name):
+		return "INVALID_ITERATOR"
+	.
+	var dot = 4
+	if t[3] == "-":
+		dot += 1
+	.
+	if dot + 3 < n and t[dot] == "." and t[dot + 1] == ".":
+		var last = dot + 2
+		if t[last] == "-":
+			last += 1
+		.
+		if last != n - 2 or not digit(ch(t[dot - 1], 0)) or not digit(ch(t[last], 0)):
+			return "INVALID_RANGE"
+		.
+		let low = expr(t, 3, dot)
+		let high = expr(t, dot + 2, n - 1)
+		return "for (const auto v_${name} : bija_range(${low}, ${high})) {"
+	.
+	let values = expr(t, 3, n - 1)
+	return "for (const auto v_${name} : snapshot(${values})) {"
+.
+
+fn variant(t List{String}, n Int, record String) String:
+	let tag String = String(t[0])
+	if n == 1:
+		return "static T_${record} make_${tag}() { T_${record} x{}; x.tag = Tag::k_${tag}; return x; }"
+	.
+	if n < 5 or t[1] != "(" or not identifier(t[2]) or t[n - 1] != ")":
+		return "INVALID_VARIANT"
+	.
+	let name String = String(t[2])
+	let kind = ty(t, 3, n - 1)
+	let data = "std::optional<${kind}> data_${tag};"
+	let make = "static T_${record} make_${tag}(${kind} v) { T_${record} x{}; x.tag = Tag::k_${tag}; x.data_${tag} = std::move(v); return x; }"
+	let named = "template<class P> static T_${record} named_${tag}(P p) { static_assert(P::template valid<\"${name}\">()); return make_${tag}(p.template take<\"${name}\">()); }"
+	return "${data} ${make} ${named}"
+.
+
+fn variant_case(t List{String}, n Int) String:
+	if digit(ch(t[0], 0)):
+		let low = atom(t[0])
+		if n == 2:
+			return "case ${low}.n: {"
+		.
+		if n == 5 and t[1] == "." and t[2] == "." and digit(ch(t[3], 0)):
+			let high = atom(t[3])
+			return "case ${low}.n ... ${high}.n: {"
+		.
+		return "INVALID_RANGE"
+	.
+	var i = 2
+	if n >= 6 and t[3] == ".":
+		i = 4
+	.
+	if n <= i or t[i - 1] != "." or not identifier(t[i]):
+		return "INVALID_PATTERN"
+	.
+	let kind = ty(t, 0, i - 1)
+	let tag String = String(t[i])
+	let label = "case ${kind}::Tag::k_${tag}: {"
+	if n == i + 2:
+		return "${label} static_assert(requires { ${kind}::make_${tag}(); });"
+	.
+	if n == i + 5 and t[i + 1] == "(" and identifier(t[i + 2]) and t[i + 3] == ")":
+		let arg String = String(t[i + 2])
+		return "${label} auto own_${arg} = matched.data_${tag}.value(); const auto& v_${arg} = own_${arg};"
+	.
+	return "INVALID_PATTERN"
+.
+
+fn prelude():
+	print("#include \"runtime.hpp\"")
+	print("struct Program {")
+.
+
+fn finish():
+	print("};")
+	print("int main(int argc, char **argv) { try { bija_args(argc,argv); Program{}.f_main(); }")
+	print("catch (const std::exception& e) { std::cerr << e.what() << '\\n'; return 1; } }")
+.
+
+fn indent_of(s String) Int:
+	var i = 0
+	for ch(s, i) == "\t":
+		i += 1
+	.
+	return i
+.
+
+fn source_lines() Result{List{String}, String}:
+	var lines List{String} = []
+	for:
+		let row = try read_line()
+		match #row:
+			Some(data):
+				!lines.append(#data)
+			None:
+				return Ok(#lines)
+		.
+	.
+.
+
+fn balance(tokens List{String}) Int:
+	var count = 0
+	for item in tokens:
+		if item == "(" or item == "[":
+			count += 1
+		.
+		if item == ")" or item == "]":
+			count -= 1
+		.
+	.
+	return count
+.
+
+// Inspect uses of a local name, excluding field names and argument labels.
+fn uses(t List{String}, name String) Bool:
+	var i = 0
+	for i < t.length():
+		if t[i] == name and (i == 0 or t[i - 1] != "."):
+			if i == 0 or i + 1 == t.length() or t[i + 1] != "=":
+				return true
+			.
+		.
+		i += 1
+	.
+	return false
+.
+
+fn after_move(lines List{String}, line Int, depth Int, name String) Int:
+	var i = line
+	for i < lines.length():
+		let level = indent_of(lines[i])
+		let tokens = lex(lines[i], level)
+		i += 1
+		if tokens.length() == 0:
+			continue
+		.
+		if tokens[0] == "fn" or tokens[0] == "pub":
+			break
+		.
+		if tokens.length() >= 2 and tokens[0] == name and tokens[1] == "=" and level <= depth:
+			var j = 2
+			for j < tokens.length():
+				if tokens[j] == name:
+					return i
+				.
+				j += 1
+			.
+			break
+		.
+		if uses(tokens, name):
+			return i
+		.
+		if level == depth and (tokens[0] == "return" or tokens[0] == "continue" or tokens[0] == "break"):
+			break
+		.
+	.
+	return 0
+.
+
+fn writes(t List{String}, name String) Bool:
+	var i = 0
+	for i < t.length():
+		if t[i] == name:
+			if i > 0 and (t[i - 1] == "!" or t[i - 1] == "#"):
+				return true
+			.
+			if i == 0 and t.length() > 1:
+				let op String = String(t[1])
+				if op == "=" or op == "+=" or op == "-=" or op == "*=" or op == "/=" or op == "%=":
+					return true
+				.
+				if (op == "." or op == "[") and t.contains("="):
+					return true
+				.
+			.
+		.
+		i += 1
+	.
+	return false
+.
+
+// An owner access only conflicts if a later use keeps the view alive.
+fn view_conflict(lines List{String}, line Int, depth Int, owner String, alias_name String, exclusive Bool) Int:
+	var i = line
+	var conflict = 0
+	var deferred = false
+	for i < lines.length():
+		let level = indent_of(lines[i])
+		let tokens = lex(lines[i], level)
+		i += 1
+		if tokens.length() == 0:
+			continue
+		.
+		if level < depth:
+			break
+		.
+		if uses(tokens, alias_name) and tokens[0] == "defer":
+			deferred = true
+		.
+		if conflict == 0 and uses(tokens, owner) and (exclusive or writes(tokens, owner)):
+			conflict = i
+		.
+		if conflict != 0 and (deferred or uses(tokens, alias_name)):
+			return conflict
+		.
+	.
+	return 0
+.
+
+fn invalid_access(lines List{String}, t List{String}, line Int, indent Int, views List{String}) Int:
+	let n = t.length()
+	if t[0] == "fn" or t[0] == "return":
+		return 0
+	.
+	var i = 0
+	for i + 1 < n:
+		if t[i] == "#" and identifier(t[i + 1]):
+			let name String = String(t[i + 1])
+			var j = i + 2
+			for j < n:
+				if t[j] == name and t[j - 1] != ".":
+					return line
+				.
+				j += 1
+			.
+			let bad = after_move(lines, line, indent, name)
+			if bad != 0:
+				return bad
+			.
+		.
+		if t[i] == "!" and (t[0] == "if" or t[0] == "for"):
+			return line
+		.
+		i += 1
+	.
+	if n > 7 and t[0] == "let" and t[2] == "=":
+		if (t[3] == "!" or t[3] == "&") and t[5] == "." and (t[6] == "slice" or views.contains(t[6])):
+			return view_conflict(lines, line, indent, t[4], t[1], t[3] == "!")
+		.
+		if views.contains(t[3]) and t[4] == "(" and t[5] == "!":
+			return view_conflict(lines, line, indent, t[6], t[1], true)
+		.
+	.
+	return 0
+.
+
+
+// Return one slot per argument. Empty slots cannot be a source of this loan.
+fn loan_slots(t List{String}, close Int, write Bool) List{String}:
+	var names List{String} = []
+	var i = 2
+	for i < close and t[i] != "(":
+		i += 1
+	.
+	i += 1
+	for i < close:
+		let end = comma(t, i, close)
+		var eligible = true
+		var mutable = false
+		var key = i
+		if t[i] == "!" or t[i] == "#":
+			key += 1
+		.
+		var pos = i
+		for pos < end:
+			if t[pos] == "#":
+				eligible = false
+			.
+			if t[pos] == "!":
+				mutable = true
+			.
+			pos += 1
+		.
+		when:
+			eligible and key < end and (not write or mutable):
+				!names.append(String(t[key]))
+			default:
+				!names.append("")
+		.
+		i = end + 1
+	.
+	return #names
+.
+
+fn loan_contract(t List{String}, close Int, mark Int, lines List{String}, line Int, depth Int, exported Bool) Result{String, String}:
+	let write = t[close + 1] == "!"
+	let names = loan_slots(t, close, write)
+	var eligible = 0
+	for name in names:
+		if name != "":
+			eligible += 1
+		.
+	.
+	let explicit = mark < t.length() - 1
+	if exported and not explicit and eligible > 1:
+		return Err("E_FROM")
+	.
+	var declared List{String} = []
+	if explicit:
+		var j = mark + 1
+		for j < t.length() - 1:
+			let key String = String(t[j])
+			if not names.contains(key) or declared.contains(key):
+				return Err("E_FROM")
+			.
+			!declared.append(#key)
+			j += 1
+			if j == t.length() - 1:
+				break
+			.
+			if t[j] != "," or j + 2 >= t.length():
+				return Err("E_FROM")
+			.
+			j += 1
+		.
+		if declared.length() == 0:
+			return Err("E_FROM")
+		.
+	.
+	var found List{String} = []
+	var aliases List{String} = []
+	var origins List{String} = []
+	var i = line
+	for i < lines.length():
+		let level = indent_of(lines[i])
+		let body = lex(lines[i], level)
+		i += 1
+		let count = body.length()
+		if count == 0:
+			continue
+		.
+		if level <= depth:
+			break
+		.
+		if count >= 8 and body[0] == "let" and body[2] == "=" and (body[3] == "!" or body[3] == "&") and body[5] == "." and body[6] == "slice":
+			!aliases.append(String(body[1]))
+			!origins.append(String(body[4]))
+		.
+		if body[0] != "return":
+			continue
+		.
+		var start = 1
+		if count > 1 and body[1] == "!":
+			start += 1
+		.
+		if start >= count:
+			return Err("E_LIFETIME")
+		.
+		var source String = String(body[start])
+		if count > start + 1 and body[start + 1] == "(":
+			return Err("E_INFER_FROM")
+		.
+		var j = 0
+		for j < aliases.length():
+			if source == aliases[j]:
+				source = String(origins[j])
+				break
+			.
+			j += 1
+		.
+		if not names.contains(source):
+			return Err("E_LIFETIME")
+		.
+		if explicit and not declared.contains(source):
+			return Err("E_FROM")
+		.
+		if not found.contains(source):
+			!found.append(String(source))
+		.
+	.
+	if found.length() == 0 or (write and (found.length() > 1 or declared.length() > 1)):
+		return Err("E_FROM")
+	.
+	var label String = ""
+	for key in names:
+		if (explicit and declared.contains(key)) or (not explicit and found.contains(key)):
+			if label != "":
+				label = "${label}, "
+			.
+			label = "${label}${key}"
+		.
+	.
+	return Ok(#label)
+.
+
+fn call_conflict(t List{String}, lines List{String}, line Int, depth Int, contracts List{String}) Int:
+	if t.length() < 7 or t[0] != "let" or t[2] != "=" or t[4] != "(":
+		return 0
+	.
+	for contract in contracts:
+		let slots = contract.split(":")
+		if t[3] != slots[0]:
+			continue
+		.
+		let roots = slots[1].split(", ")
+		var start = 5
+		var index = 2
+		for start < t.length() - 1 and index < slots.length():
+			let end = comma(t, start, t.length() - 1)
+			var key String = String(slots[index])
+			if start + 2 < end and t[start + 1] == "=":
+				key = String(t[start])
+				start += 2
+			.
+			if end == start + 1 and roots.contains(key) and identifier(t[start]):
+				let bad = view_conflict(lines, line, depth, t[start], t[1], false)
+				if bad != 0:
+					return bad
+				.
+			.
+			index += 1
+			start = end + 1
+		.
+	.
+	return 0
+.
+
+fn translate() Result{Int, String}:
+	// Keep declaration names in sync with Cursor::name in the Rust parser.
+	let reserved = ["struct", "interface", "pub", "import", "from", "Some", "None", "Ok", "Err", "Array", "List", "Box", "AllocError", "Option", "Result", "try", "enum", "unsafe", "fn", "defer", "return", "let", "var", "const", "if", "default", "when", "match", "break", "continue", "for", "in", "alias", "as", "and", "or", "not", "true", "false", "Int", "UInt", "I64", "I8", "I16", "I32", "U16", "U32", "U64", "Bool", "String", "Char", "Byte", "U8", "Unit"]
+	let library = args().contains("--module")
+	if not library:
+		prelude()
+	.
+	var blocks List{String} = ["top"]
+	var line = 0
+	var script = false
+	var record String = ""
+	var generic_record = false
+	var field_keys String = ""
+	var field_init String = ""
+	var field_args String = ""
+	var declarations = false
+	var tags String = ""
+	var variants String = ""
+	var views List{String} = []
+	var contracts List{String} = []
+	let physical = try source_lines()
+	let lines = try fmt_pass(physical, false, true)
+	for:
+		if line == lines.length():
+			if blocks.length() != 1:
+				print("#error E_END ${line + 1} 1 ブロックの開始行に揃えて終端の . を書いてください")
+				return Ok(0)
+			.
+			if script:
+				print("}")
+			.
+			if not library:
+				if args().contains("--contracts"):
+					print("};")
+					return Ok(0)
+				.
+				finish()
+			.
+			return Ok(0)
+		.
+		let text String = String(lines[line])
+		line += 1
+		let begin = line
+		let indent = indent_of(text)
+		var t = lex(text, indent)
+		if t.length() == 0:
+			continue
+		.
+		let original String = String(physical[begin - 1])
+		var offset = 0
+		for ch(original, offset) == " " or ch(original, offset) == "\t":
+			offset += 1
+		.
+		let exported = t[0] == "pub"
+		if exported:
+			t = lex(text, indent + 3)
+			if t.length() == 0:
+				return Ok(line)
+			.
+		.
+		var depth_open = balance(t)
+		for line < lines.length():
+			let next_line String = String(lines[line])
+			let next_indent = indent_of(next_line)
+			let pipe = ch(next_line, next_indent) == "|" and ch(next_line, next_indent + 1) == ">"
+			let last String = String(t[t.length() - 1])
+			let continued = precedence(last) > 0
+			if depth_open == 0 and not pipe and not continued:
+				break
+			.
+			if depth_open < 0:
+				return Ok(line)
+			.
+			let extra = lex(next_line, next_indent)
+			line += 1
+			if extra.length() == 0:
+				continue
+			.
+			let closing = extra[0] == ")" or extra[0] == "]"
+			if last == ",":
+				return Ok(line)
+			.
+			if depth_open > 0 and not closing and not continued and last != "(" and last != "[":
+				!t.append(",")
+			.
+			for part in extra:
+				!t.append(String(part))
+			.
+			depth_open += balance(extra)
+		.
+		if depth_open != 0:
+			print("#error E_SYNTAX ${begin} ${offset + 1} 丸括弧と角括弧の対応を確認してください")
+			return Ok(0)
+		.
+		var n = t.length()
+		let depth = blocks.length() - 1
+		let kind String = String(blocks[depth])
+		let head String = String(t[0])
+		let header = t[n - 1] == ":"
+		if n >= 2 and (head == "let" or head == "var" or head == "const" or head == "fn") and t[1] != "(":
+			let name String = String(t[1])
+			if reserved.contains(name) or not identifier(name):
+				var start = offset
+				if exported:
+					start += 3
+				.
+				for ch(original, start) == " " or ch(original, start) == "\t":
+					start += 1
+				.
+				start += head.char_count()
+				for ch(original, start) == " " or ch(original, start) == "\t":
+					start += 1
+				.
+				if name == "default":
+					print("#error E_RESERVED ${begin} ${start + 1} default は when と match の末尾の分岐に使います。名前には fallback などを使ってください")
+					return Ok(0)
+				.
+				if not identifier(name):
+					print("#error E_NAME ${begin} ${start + 1} 名前は英字または _ で始めてください")
+					return Ok(0)
+				.
+				print("#error E_RESERVED ${begin} ${start + 1} ${name} は名前に使えません。例えば ${name}_value に変更してください")
+				return Ok(0)
+			.
+		.
+		if head == "fn" and n >= 6:
+			var pos = n - 2
+			for pos > 1 and t[pos] != ")":
+				pos -= 1
+			.
+			var mark = n - 1
+			for mark > pos and t[mark] != "from":
+				mark -= 1
+			.
+			if mark == pos:
+				mark = n - 1
+			.
+			if pos + 1 < n and (t[pos + 1] == "!" or t[pos + 1] == "&") and kind != "interface":
+				let name String = String(t[1])
+				var qualified String = String(name)
+				if indent > 0:
+					qualified = "${record}.${name}"
+				.
+				var mode String = "推論"
+				var column = offset + 4
+				if exported:
+					column += 4
+				.
+				if mark < n - 1:
+					mode = "明記"
+				.
+				match loan_contract(t, pos, mark, lines, line, indent, exported):
+					Err(code):
+						if code == "E_LIFETIME":
+							print("#error E_LIFETIME ${begin} ${column} 戻り値の借用元は関数を抜けた後も使える引数にしてください")
+							return Ok(0)
+						.
+						print("#error ${code} ${begin} ${column} 戻り値の借用元を確認し、from に対応する引数名を書いてください")
+						return Ok(0)
+					Ok(label):
+						print("// bija_borrow ${begin}:${column} ${qualified}  from ${label} (${mode})")
+						if t[pos + 1] == "!":
+							!views.append(String(name))
+						.
+						if indent == 0 and t[pos + 1] == "&":
+							var contract = "${name}:${label}"
+							for slot in loan_slots(t, pos, false):
+								contract = "${contract}:${slot}"
+							.
+							!contracts.append(#contract)
+						.
+				.
+				if mark < n - 1:
+					for t.length() > mark:
+						!t.pop()
+					.
+					!t.append(":")
+					n = t.length()
+				.
+			.
+			if mark < n - 1:
+				print("#error E_FROM ${begin} ${offset + 1} from は借用を返す関数だけに指定できます")
+				return Ok(0)
+			.
+		.
+		if kind == "fn" or kind == "if" or kind == "for" or kind == "branch" or kind == "arm" or kind == "cases" or kind == "fallback" or kind == "fallback_case" or script:
+			var bad = invalid_access(lines, t, line, indent, views)
+			if bad == 0:
+				bad = call_conflict(t, lines, line, indent, contracts)
+			.
+			if bad != 0:
+				print("#error E_BORROW ${bad} 1 移動後の使用や借用の重なりを確認してください")
+				return Ok(0)
+			.
+		.
+		if n == 1 and head == ".":
+			if depth == 0 or kind == "match" or kind == "when" or missing_arm(kind) != "":
+				return Ok(line)
+			.
+			if kind == "cases" or kind == "fallback_case":
+				if indent != depth - 2:
+					return Ok(line)
+				.
+				print("break; } } }")
+				!blocks.pop()
+				!blocks.pop()
+				continue
+			.
+			if kind == "enum":
+				if indent != depth - 1 or tags == "":
+					return Ok(line)
+				.
+				print("struct T_${record} { enum class Tag { ${tags} }; Tag tag; ${variants} };")
+				!blocks.pop()
+				continue
+			.
+			if kind == "arm" or kind == "branch" or kind == "fallback":
+				if kind == "arm":
+					print("} else { trap(\"incomplete match\"); } }")
+				.
+				if kind == "branch" or kind == "fallback":
+					print("}")
+					if blocks[depth - 1] == "match":
+						print("}")
+					.
+				.
+				!blocks.pop()
+				if indent != depth - 2:
+					return Ok(line)
+				.
+				!blocks.pop()
+				continue
+			.
+			if indent != depth - 1:
+				return Ok(line)
+			.
+			!blocks.pop()
+			if kind == "interface":
+				print("};")
+				continue
+			.
+			if kind == "struct" or kind == "methods":
+				if not generic_record and field_keys != "":
+					print("template<class... A> explicit T_${record}(Pack<A...> p) : ${field_init} {}")
+				.
+				print("};")
+				print("template<class P> static auto make_${record}(P p) { static_assert(P::template valid<${field_keys}>());")
+				if generic_record or field_keys == "":
+					print("return T_${record}{${field_args}}; }")
+				.
+				if not generic_record and field_keys != "":
+					print("return T_${record}{std::move(p)}; }")
+				.
+				continue
+			.
+			print("}")
+			continue
+		.
+		if header and head == "else" and n == 2:
+			print("#error E_DEFAULT_ARM ${begin} ${offset + 1} 末尾の分岐には else: の代わりに default: を使ってください")
+			return Ok(0)
+		.
+		if header and indent == depth - 1 and (kind == "fallback" or kind == "fallback_case"):
+			print("#error E_DEFAULT_ARM ${begin} ${offset + 1} default: は分岐の最後に一度だけ書けます")
+			return Ok(0)
+		.
+		if header and head == "default":
+			if kind == "when" or kind == "match":
+				print("#error E_DEFAULT_ARM ${begin} ${offset + 1} default: の前に条件または候補が必要です")
+				return Ok(0)
+			.
+			if n != 2 or indent != depth - 1:
+				return Ok(line)
+			.
+			if kind == "cases":
+				print("break; } default: {")
+				!blocks.pop()
+				!blocks.append("fallback_case")
+				continue
+			.
+			if kind == "branch" or missing_arm(kind) != "":
+				print("} else {")
+				!blocks.pop()
+				!blocks.append("fallback")
+				continue
+			.
+			return Ok(line)
+		.
+		if kind == "cases" and indent == depth - 1 and header:
+			let label = variant_case(t, n)
+			print("break; } ${label}")
+			continue
+		.
+		if missing_arm(kind) != "" and indent == depth - 1 and header:
+			if head != kind:
+				return Ok(line)
+			.
+			!blocks.pop()
+			!blocks.append("arm")
+			let next = pattern(t, n)
+			print("} else ${next}")
+			continue
+		.
+		if kind == "branch" and indent == depth - 1 and header:
+			let test = expr(t, 0, n - 1)
+			print("} else if (${test}) {")
+			continue
+		.
+		if indent != depth:
+			print("#error E_SYNTAX ${begin} ${offset + 1} ブロックの構造を確認してください")
+			return Ok(0)
+		.
+		if kind == "enum":
+			if not identifier(head):
+				return Ok(line)
+			.
+			let entry = variant(t, n, record)
+			tags = "${tags}k_${head},"
+			variants = "${variants} ${entry}"
+			continue
+		.
+		if depth == 0 and head == "import" and n == 2 and identifier(t[1]) and not declarations and not script:
+			let module String = String(t[1])
+			print("// bija_import ${module}")
+			print("private: using M_${module} = Unit_${module}; static inline M_${module} v_${module};")
+			print("public:")
+			continue
+		.
+		if library and (depth == 0 or kind == "struct" or kind == "methods"):
+			if exported:
+				print("public:")
+			.
+			if not exported:
+				print("private:")
+			.
+		.
+		if kind == "exclusive":
+			if n != 5 or head != "return" or t[1] != "!" or t[2] != "self" or t[3] != "." or not identifier(t[4]):
+				return Ok(line)
+			.
+		.
+		if kind == "interface":
+			print(requirement(t, n))
+			continue
+		.
+		if kind == "struct" or kind == "methods":
+			if head == "fn" and header:
+				if kind == "struct":
+					print("")
+					!blocks.pop()
+					!blocks.append("methods")
+				.
+				if t[1] == "drop":
+					if n != 7 or t[3] != "!" or t[4] != "self" or generic_record:
+						return Ok(line)
+					.
+					print("Live live; T_${record}(T_${record}&&) = default;")
+					print("~T_${record}() noexcept(false) { if (live.active && !std::uncaught_exceptions()) mut_drop(); }")
+				.
+				print(signature(t, n))
+				if n >= 8 and t[n - 3] == "!":
+					!blocks.append("exclusive")
+					continue
+				.
+				!blocks.append("fn")
+				continue
+			.
+			if kind == "struct" and identifier(head) and n > 1:
+				var eq = 1
+				for eq < n and t[eq] != "=":
+					eq += 1
+				.
+				let field = ty(t, 1, eq)
+				var fallback String = ""
+				if eq < n:
+					fallback = expr(t, eq + 1, n)
+				.
+				if field_keys != "":
+					field_keys = "${field_keys},"
+					field_init = "${field_init},"
+					field_args = "${field_args},"
+				.
+				let item = "p.template take<\"${head}\">(${fallback})"
+				field_keys = "${field_keys}\"${head}\""
+				field_init = "${field_init}v_${head}(${item})"
+				field_args = "${field_args}${item}"
+				print("${field} v_${head};")
+				continue
+			.
+			return Ok(line)
+		.
+		if kind == "match" and header:
+			if (n >= 4 and t[1] == ".") or digit(ch(head, 0)):
+				if digit(ch(head, 0)):
+					print("switch (matched.n) {")
+				.
+				if not digit(ch(head, 0)):
+					print("switch (matched.tag) {")
+				.
+				print(variant_case(t, n))
+				!blocks.append("cases")
+				continue
+			.
+			let missing = missing_arm(head)
+			if missing == "":
+				return Ok(line)
+			.
+			print(pattern(t, n))
+			!blocks.append(#missing)
+			continue
+		.
+		if kind == "when" and header:
+			let test = expr(t, 0, n - 1)
+			print("if (${test}) {")
+			!blocks.append("branch")
+			continue
+		.
+		if depth == 0 and not script and head != "fn" and head != "alias" and head != "struct" and head != "enum" and head != "interface" and not declarations:
+			if library:
+				return Ok(line)
+			.
+			script = true
+			print("void f_main() { CallDepth bija_depth;")
+		.
+		if depth == 0 and not script:
+			declarations = true
+			if head == "enum" and n == 3 and header and identifier(t[1]):
+				record = String(t[1])
+				tags = ""
+				variants = ""
+				!blocks.append("enum")
+				continue
+			.
+			if head == "interface" and n == 3 and header and identifier(t[1]):
+				let name String = String(t[1])
+				print("template<class Subject> static constexpr bool is_${name} = requires(Subject& obj) {")
+				!blocks.append("interface")
+				continue
+			.
+			if head == "struct" and n >= 3 and header and identifier(t[1]):
+				record = String(t[1])
+				generic_record = n != 3
+				field_keys = ""
+				field_init = ""
+				field_args = ""
+				let prefix = type_prefix(t, n - 1)
+				print("${prefix}struct T_${record} {")
+				!blocks.append("struct")
+				continue
+			.
+			if head == "alias" and n > 3 and identifier(t[1]):
+				var eq = 2
+				for eq < n and t[eq] != "=":
+					eq += 1
+				.
+				if eq >= n - 1:
+					return Ok(line)
+				.
+				let prefix = type_prefix(t, eq)
+				let name String = String(t[1])
+				let target = ty(t, eq + 1, n)
+				print("${prefix}using T_${name} = ${target};")
+				continue
+			.
+			if not header or head != "fn":
+				return Ok(line)
+			.
+			print(signature(t, n))
+			!blocks.append("fn")
+			continue
+		.
+		if not header:
+			print(statement(t, n, line))
+			continue
+		.
+		if head == "when" and n == 2:
+			print("")
+			!blocks.append("when")
+			continue
+		.
+		if head == "for" and n > 4 and t[2] == "in":
+			print(iteration(t, n))
+			!blocks.append("for")
+			continue
+		.
+		if head == "for" and n == 2:
+			print("for (;;) {")
+			!blocks.append("for")
+			continue
+		.
+		let condition = expr(t, 1, n - 1)
+		if head == "for":
+			print("while (${condition}) {")
+			!blocks.append("for")
+			continue
+		.
+		if head == "if" or head == "match":
+			if head == "match":
+				print("{ auto matched = ${condition};")
+			.
+			if head == "if":
+				print("if (${condition}) {")
+			.
+			!blocks.append(#head)
+			continue
+		.
+		return Ok(line)
+	.
+.
+
+// Format a physical line at a time. Quoted text and comment gaps are opaque.
+fn fmt_space(prev String, word String, prefix Bool, signature Bool) Bool:
+	if prev == "" or prefix:
+		return false
+	.
+	if signature and prev == ")" and word == "(":
+		return true
+	.
+	if has(",:)]}.", word) or word == ".." or has("([{.", prev) or prev == "..":
+		return false
+	.
+	if has("([{", word):
+		if precedence(prev) > 0 or prev == "=" or prev == "," or prev == "|>":
+			return true
+		.
+		return prev == "return" or prev == "if" or prev == "for" or prev == "in" or prev == "not" or prev == "let" or prev == "var" or prev == "const" or prev == "match" or prev == "try"
+	.
+	return true
+.
+
+fn fmt_prefix(prev String, word String, signature Bool) Bool:
+	if has("!#~", word) or (signature and word == "&"):
+		return true
+	.
+	if word != "-" and word != "&":
+		return false
+	.
+	return prev == "" or has("([{,=", prev) or prev == "return" or prev == "if" or prev == "in" or prev == "not" or prev == "try" or precedence(prev) > 0
+.
+
+fn fmt_token(s String, pos Int) String:
+	let first = ch(s, pos)
+	let second = ch(s, pos + 1)
+	if (has("<>.*", first) and second == first) or (first == "|" and second == ">") or (has("<>=!+-*/%", first) and second == "="):
+		return "${first}${second}"
+	.
+	let name = letter(first)
+	if not name and not digit(first):
+		return String(first)
+	.
+	var word String = String(first)
+	var i = pos + 1
+	for:
+		let c = ch(s, i)
+		if not digit(c) and not (name and letter(c)):
+			break
+		.
+		word = "${word}${c}"
+		i += 1
+	.
+	return #word
+.
+
+fn fmt_definition(word String) Bool:
+	return word == "pub" or word == "fn" or word == "enum" or word == "struct" or word == "interface"
+.
+
+// A multi-line case may only reveal its colon on its final line.
+// Remove exactly the extra tab we emitted, never a literal's contents.
+fn remove_level(text String) String:
+	var result String = ""
+	var i = 1
+	for i < text.char_count():
+		let part = ch(text, i)
+		result = "${result}${part}"
+		i += 1
+	.
+	return #result
+.
+
+// Translation preserves physical lines for diagnostics. Trace compares
+// tokens only, since the formatter intentionally changes indentation.
+fn fmt_pass(lines List{String}, trace Bool, prepare Bool) Result{List{String}, String}:
+	var output List{String} = []
+	var comments = 0
+	var quote String = ""
+	var spaces = 0
+	var after_end = false
+	var brackets List{String} = []
+	var levels List{Int} = []
+	var signature = false
+	var continuation = false
+	var number = 0
+	// A branch heading shares its parent's closing dot.
+	var parents List{Int} = []
+	var selections List{Bool} = []
+	var next_depth = 0
+	var head String = ""
+	var base = 0
+	var adjustable List{Int} = []
+	for s in lines:
+		number += 1
+		let width = s.char_count()
+		var i = 0
+		var line String = ""
+		var gap String = ""
+		var prev String = ""
+		var prefix = false
+		var comment_gap = comments > 0
+		var started = quote != "" or comment_gap
+		var depth = next_depth
+		let protected = started
+		if not started:
+			for ch(s, i) == " " or ch(s, i) == "\t":
+				i += 1
+			.
+			if levels.length() > 0:
+				depth = levels[levels.length() - 1] + 1
+			.
+			if not continuation and brackets.length() == 0:
+				signature = false
+			.
+		.
+		var initial = i
+		for i < width:
+			let c = ch(s, i)
+			let next = ch(s, i + 1)
+			if quote == "":
+				if c == "/" and next == "*":
+					comments += 1
+					comment_gap = true
+					line = "${line}${gap}/*"
+					gap = ""
+					i += 2
+					continue
+				.
+				if comments > 0:
+					if c == "*" and next == "/":
+						comments -= 1
+						line = "${line}*/"
+						i += 2
+						continue
+					.
+					line = "${line}${c}"
+					i += 1
+					continue
+				.
+				if c == "/" and next == "/":
+					line = "${line}${gap}"
+					for i < width:
+						let part = ch(s, i)
+						line = "${line}${part}"
+						i += 1
+					.
+					comment_gap = true
+					break
+				.
+				if c == " " or c == "\t":
+					gap = "${gap}${c}"
+					i += 1
+					continue
+				.
+			.
+			let continuing = quote != ""
+			var word String = ""
+			if not continuing and has("\"'`", c):
+				quote = String(c)
+				if c == "\"" and next == c and ch(s, i + 2) == c:
+					quote = "\"\"\""
+				.
+				word = String(quote)
+				i += quote.char_count()
+			.
+			if quote != "":
+				for i < width:
+					let part = ch(s, i)
+					i += 1
+					word = "${word}${part}"
+					if part == "\\" and quote != "`":
+						let escaped = ch(s, i)
+						word = "${word}${escaped}"
+						i += 1
+						continue
+					.
+					if part == quote:
+						quote = ""
+						break
+					.
+					if quote == "\"\"\"" and part == "\"" and ch(s, i) == part and ch(s, i + 1) == part:
+						word = "${word}\"\""
+						i += 2
+						quote = ""
+						break
+					.
+				.
+				if quote == "\"" or quote == "'":
+					return Err("E_STRING line ${number}")
+				.
+			.
+			if word == "":
+				word = fmt_token(s, i)
+				i += word.char_count()
+			.
+			if not started:
+				if levels.length() > 0:
+					if word == ")" or word == "]":
+						depth -= 1
+					.
+					if continuation or word == "|>":
+						depth += 1
+					.
+				.
+				if levels.length() == 0:
+					if continuation or word == "|>":
+						depth = base + 1
+					.
+					if not continuation and word != "|>":
+						head = String(word)
+						if word == "." and parents.length() > 0:
+							depth = parents[parents.length() - 1]
+							!parents.pop()
+							!selections.pop()
+							next_depth = depth
+						.
+						base = depth
+						adjustable = []
+					.
+				.
+				if not prepare and after_end and depth == 0 and fmt_definition(word) and not comment_gap:
+					spaces = 1
+				.
+				if word == "fn" or word == "pub":
+					signature = true
+				.
+				started = true
+			.
+			if word == "(" or word == "[":
+				!brackets.append(String(word))
+				!levels.append(depth)
+			.
+			if word == ")" or word == "]":
+				match !brackets.pop():
+					None:
+						return Err("E_SYNTAX line ${number}")
+					Some(open):
+						!levels.pop()
+						if (open == "(") != (word == ")"):
+							return Err("E_SYNTAX line ${number}")
+						.
+				.
+			.
+			if comment_gap:
+				line = "${line}${gap}"
+			.
+			if not comment_gap and not continuing and fmt_space(prev, word, prefix, signature):
+				line = "${line} "
+			.
+			prefix = fmt_prefix(prev, word, signature)
+			line = "${line}${word}"
+			if trace:
+				let size = word.char_count()
+				!output.append("${size}:${word}")
+			.
+			prev = String(word)
+			gap = ""
+			comment_gap = false
+		.
+		if prev == ":" and brackets.length() == 0:
+			let branch = selections.length() > 0 and selections[selections.length() - 1]
+			let arm = branch and head != "if" and head != "for" and head != "when" and head != "match" and head != "unsafe"
+			if arm:
+				let parent = parents[parents.length() - 1]
+				if base > parent + 1:
+					depth -= 1
+					for index in adjustable:
+						let shorter = remove_level(output[index])
+						output[index] = #shorter
+					.
+				.
+				next_depth = parent + 2
+			.
+			if not arm:
+				!parents.append(base)
+				!selections.append(head == "match" or head == "when")
+				next_depth = base + 1
+			.
+		.
+		if depth > 128:
+			return Err("E_FORMAT")
+		.
+		if not started and not comment_gap and not prepare:
+			spaces += 1
+			continue
+		.
+		if not trace:
+			for spaces > 0:
+				!output.append("")
+				spaces -= 1
+			.
+			if prepare:
+				line = ""
+				for initial < width:
+					let part = ch(s, initial)
+					line = "${line}${part}"
+					initial += 1
+				.
+			.
+			if not protected and line != "":
+				!adjustable.append(output.length())
+				for k in range(1, depth):
+					line = "\t${line}"
+				.
+			.
+			!output.append(#line)
+		.
+		if prev != "":
+			continuation = precedence(prev) > 0 and prev != "as"
+			if prev == "|>":
+				return Err("E_PIPE line ${number}")
+			.
+		.
+		after_end = depth == 0 and prev == "." and not comment_gap
+	.
+	if quote != "":
+		return Err("E_STRING line ${number}")
+	.
+	if comments != 0:
+		return Err("E_COMMENT line ${number}")
+	.
+	if brackets.length() != 0 or continuation:
+		return Err("E_SYNTAX line ${number}")
+	.
+	return Ok(#output)
+.
+
+fn format_file() Result{List{String}, String}:
+	let physical = try source_lines()
+	var input List{String} = []
+	for row in physical:
+		for part in row.split("\r"):
+			!input.append(String(part))
+		.
+	.
+	let formatted = try fmt_pass(input, false, false)
+	let before = try fmt_pass(input, true, false)
+	let after = try fmt_pass(formatted, true, false)
+	if before.length() != after.length():
+		return Err("E_FORMAT")
+	.
+	var i = 0
+	for i < before.length():
+		if before[i] != after[i]:
+			return Err("E_FORMAT")
+		.
+		i += 1
+	.
+	return Ok(#formatted)
+.
+
+fn emit_format():
+	match format_file():
+		Ok(lines):
+			print("OK")
+			for line in lines:
+				print(line)
+			.
+		Err(reason):
+			print(reason)
+	.
+.
+
+fn main():
+	if args().contains("--fmt"):
+		emit_format()
+		return
+	.
+	match translate():
+		Ok(line):
+			if line != 0:
+				print("#error E_SYNTAX ${line} 1 構文、ブロックの終端を確認してください")
+			.
+		Err(reason):
+			print("#error E_INPUT 1 1 UTF-8 のソースを読み取れません")
+	.
+.
