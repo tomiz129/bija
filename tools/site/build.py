@@ -22,6 +22,13 @@ def sample(chapter, label, selected):
             f'<div class="output"><small>実行結果</small><pre><code>{block("output")}</code></pre></div></div>')
 
 
+def with_icon(html, prefix=""):
+    # Keep paths relative so the site also works under the repository subdirectory.
+    icons = (f'<link rel="icon" href="{prefix}favicon.png" type="image/png" sizes="64x64">\n'
+             f'<link rel="icon" href="{prefix}favicon.svg" type="image/svg+xml" sizes="any">\n')
+    return html.replace("</head>", icons + "</head>", 1)
+
+
 def build(dest, intro):
     if dest.exists() and any(dest.iterdir()):
         raise SystemExit(f"空の出力先を指定してください: {dest}")
@@ -31,6 +38,8 @@ def build(dest, intro):
     (dest / ".nojekyll").touch()
     shutil.copyfile(BOOK / "logo.png", dest / "logo.png")
     shutil.copyfile(HERE / "site.css", dest / "site.css")
+    for asset in ("favicon.png", "favicon.svg"):
+        shutil.copyfile(HERE / asset, dest / asset)
     home = (HERE / "index.html").read_text(encoding="utf-8")
     home = home.replace("<!--samples-->", "".join([
         sample("01", "挨拶", ""), sample("02", "レシート", " checked"), sample("04", "繰り返し", "")]))
@@ -56,13 +65,13 @@ def build(dest, intro):
             page = page.replace('src="logo.png"', 'src="../logo.png"')
             if not name.endswith(".ja"):
                 page = page.replace("<main>", '<main><a href="../index.html">← Bija</a>'
-                                    '<p>Running exercises requires the development repository.</p>')
+                                    '<p>Running exercises requires the <a href="https://github.com/unhurriedhelix129/bija">development repository</a>.</p>')
             else:
                 page = page.replace("<main>", '<main><a href="../index.html">← Bija ホーム</a>'
                                 '<p><small>試作版の入門ガイドです。コードと実行結果はこのまま読めます。'
-                                '手元での実行や演習の採点には、非公開の開発リポジトリが必要です。</small></p>')
-            (guide / f"{name}.html").write_text(page, encoding="utf-8")
-    (dest / "index.html").write_text(home, encoding="utf-8")
+                                '手元での実行や演習の採点には、<a href="https://github.com/unhurriedhelix129/bija">開発リポジトリ</a>が必要です。</small></p>')
+            (guide / f"{name}.html").write_text(with_icon(page, "../"), encoding="utf-8")
+    (dest / "index.html").write_text(with_icon(home), encoding="utf-8")
     for path in dest.rglob("*.html"):
         text = path.read_text(encoding="utf-8")
         for url in re.findall(r'(?:href|src)="([^"]+)"', text):
