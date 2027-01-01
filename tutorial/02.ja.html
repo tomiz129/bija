@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="generator" content="rustdoc">
-    <title>02　レシートに値を印字する</title>
+    <title>02　変数と定数</title>
 
     
     
@@ -38,10 +38,27 @@ hr{border:0;border-top:1px solid #d7e1dd;margin-top:3em}
 @media(max-width:900px){nav{position:static;width:100%;white-space:nowrap;padding:8px}nav a{display:inline-block}nav a:first-child{margin:0;border:0}nav a:first-child img{display:inline-block;vertical-align:middle;width:99px;height:33px;margin:0 10px 0 0}main{margin:0;padding:14px 5vw 60px}pre{padding:14px}}
 @media print{nav{display:none}main{margin:0;padding:0}pre{white-space:pre-wrap;break-inside:avoid;print-color-adjust:exact}}
 *,*::before,*::after{font-variant-ligatures:none!important}
+
+/* Keep each example adjacent to its result so both fit on a laptop screen. */
+main{max-width:1320px;padding-top:26px}
+main h1{margin:0 0 .25em}
+main h1+p{margin:0 0 1.25em;font-size:.9em}
+main pre{margin:12px 0;padding:14px 20px;line-height:1.55}
+main pre code{padding:0}
+.language-output:before,.language-error:before{display:block;font:600 12px/1.2 system-ui,sans-serif;letter-spacing:.08em;margin-bottom:8px;user-select:none}
+.language-output:before{content:"Output";color:#176457}
+.language-error:before{content:"Diagnostic"}
+:lang(ja).language-output:before{content:"実行結果"}
+:lang(ja).language-error:before{content:"診断"}
+main hr{margin-top:1.75em}
+main hr+p{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;font-size:.93em}
+main hr+p a:last-child{background:#155b54;color:white;border-radius:6px;text-decoration:none;padding:6px 14px}
+main hr+p a:last-child:hover{background:#0b413e}
+@media(max-width:900px){main{padding-top:16px}main hr+p{font-size:.86em}main pre{padding:12px}}
 </style><link rel="icon" href="../favicon.png" type="image/png" sizes="64x64">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml" sizes="any">
 </head>
-<body><nav><a href="README.ja.html"><img src="../logo.png" alt="Bija" width="150" height="50">入門ガイド</a><a href="01.ja.html">01　Hello, World!</a><a aria-current="page" href="02.ja.html">02　レシートに値を印字する</a><a href="03.ja.html">03　境界で送料を切り替える</a><a href="04.ja.html">04　何度でも繰り返す</a><a href="05.ja.html">05　制作①　送料込みの見積もり</a><a href="06.ja.html">06　日本語の「1文字」を測る</a><a href="07.ja.html">07　配列とリストで明細を持つ</a><a href="08.ja.html">08　キーで探し、集合で比べる</a><a href="09.ja.html">09　商品と操作をひとまとまりにする</a><a href="10.ja.html">10　読み取る、書き換える、引き取る</a><a href="11.ja.html">11　借りた値はいつまで使えるか</a><a href="12.ja.html">12　配送方法と失敗を型で表す</a><a href="13.ja.html">13　桁あふれを設計する</a><a href="14.ja.html">14　型を変えて同じ処理を使う</a><a href="15.ja.html">15　二つのファイルに分ける</a><a href="16.ja.html">16　引数と標準入力で受け取る</a><a href="17.ja.html">17　制作②　CSVの売上集計ツール</a><a href="18.ja.html">18　関数から出るときの後始末</a><a href="19.ja.html">19　再帰で木をたどる</a><a href="20.ja.html">20　制作③　UARTに1文字送る</a><a href="21.ja.html">21　修了制作　日次売上レポート</a><a href="reference.ja.html">復習と索引</a></nav><main><a href="../index.html">← Bija ホーム</a><p><small>試作版の入門ガイドです。コードと実行結果はこのまま読めます。手元での実行や演習の採点には、<a href="https://github.com/unhurriedhelix129/bija">開発リポジトリ</a>が必要です。</small></p>
+<body><nav><a href="README.ja.html"><img src="../logo.png" alt="Bija" width="150" height="50">Bija ツアー</a><a href="01.ja.html">01　Hello, World!</a><a aria-current="page" href="02.ja.html">02　変数と定数</a><a href="03.ja.html">03　型と型推論</a><a href="04.ja.html">04　算術演算</a><a href="05.ja.html">05　比較と論理演算</a><a href="06.ja.html">06　関数</a><a href="07.ja.html">07　名前付き引数と既定値</a><a href="08.ja.html">08　if</a><a href="09.ja.html">09　when</a><a href="10.ja.html">10　match</a><a href="11.ja.html">11　for と範囲</a><a href="12.ja.html">12　繰り返しの制御</a><a href="13.ja.html">13　文字列と補間</a><a href="14.ja.html">14　文字列の長さ</a><a href="15.ja.html">15　配列</a><a href="16.ja.html">16　リスト</a><a href="17.ja.html">17　スライス</a><a href="18.ja.html">18　タプル</a><a href="19.ja.html">19　マップ</a><a href="20.ja.html">20　集合</a><a href="21.ja.html">21　構造体</a><a href="22.ja.html">22　メソッド</a><a href="23.ja.html">23　読み取りと変更</a><a href="24.ja.html">24　所有権の移動</a><a href="25.ja.html">25　借用の寿命</a><a href="26.ja.html">26　列挙型</a><a href="27.ja.html">27　Option</a><a href="28.ja.html">28　Result</a><a href="29.ja.html">29　try</a><a href="30.ja.html">30　defer</a><a href="31.ja.html">31　型エイリアス</a><a href="32.ja.html">32　ジェネリクスと型制約</a><a href="33.ja.html">33　パイプライン</a><a href="34.ja.html">34　型変換</a><a href="35.ja.html">35　モジュール</a><a href="36.ja.html">36　実行プロファイル</a><a href="reference.ja.html">早見表</a><a href="../index.html">← Bija</a></nav><main>
     <!--[if lte IE 8]>
     <div class="warning">
         This old browser is unsupported and will most likely display funky
@@ -50,62 +67,28 @@ hr{border:0;border-top:1px solid #d7e1dd;margin-top:3em}
     <![endif]-->
 
     
-    <h1 class="title">02　レシートに値を印字する</h1>
+    <h1 class="title">02　変数と定数</h1>
     <p><a href="02.html">English</a> · <strong>日本語</strong></p>
-<p>← <a href="01.ja.html">01 Hello, World!</a>　·　<a href="README.ja.html">目次</a>　·　<a href="03.ja.html">03 境界で送料を切り替える</a> →</p>
-<p><strong>この章の目標</strong>　名前・型・変更の可否を選び、式の結果を文章に埋め込む。</p>
-<p>120円の商品を3個買い、10円引きの券を使います。値引き前の金額も後で印字するには、どの値を残す必要があるでしょう。</p>
-<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">const</span> unit_price <span class="type">Int</span> = <span class="constant">120</span>
-<span class="keyword">let</span> count = <span class="constant">3</span>
-<span class="keyword">let</span> subtotal = unit_price * count
-<span class="keyword">var</span> total = subtotal
-total -= <span class="constant">10</span> <span class="comment">// クーポン</span>
-<span class="function">print</span>(<span class="string">"小計 </span><span class="mark">${subtotal}</span><span class="string">円"</span>)
-<span class="function">print</span>(<span class="string">"お支払い </span><span class="mark">${total}</span><span class="string">円"</span>)</code></pre></div>
-<p>実行結果</p>
-<div class="example-wrap"><pre class="language-output"><code>小計 360円
-お支払い 350円</code></pre></div>
-<p><code>Int</code> は符号付き64ビット整数です。<code>count</code> は初期値から同じ型と分かります。<code>Int</code> はコピーできるので <code>total</code> を変えても <code>subtotal</code> は360のままです。<code>${式}</code> を文字列補間と呼びます。単独の名前にも波括弧を付けます。</p>
-<div class="table"><table><thead><tr><th>宣言</th><th>同じ名前への再代入</th><th>同じ名前の再宣言</th></tr></thead><tbody>
-<tr><td><code>let</code></td><td>不可</td><td>型の変わる <code>let</code> のみ。以前の型に戻ると <code>W_LET_REUSE</code></td></tr>
-<tr><td><code>var</code></td><td>可</td><td>不可</td></tr>
-<tr><td><code>const</code></td><td>不可</td><td>不可</td></tr>
-</tbody></table>
-</div>
-<p>まず <code>let</code> を選び、変化を追跡する値に <code>var</code>、名前を固定したい値に <code>const</code> を使います。関数内の <code>const</code> には実行中に決まる値も入ります。関数と並べて定義するファイル定数は定数式に限ります。</p>
-<h2 id="端数を予想する"><a class="doc-anchor" href="#%E7%AB%AF%E6%95%B0%E3%82%92%E4%BA%88%E6%83%B3%E3%81%99%E3%82%8B">§</a>端数を予想する</h2><div class="example-wrap"><pre class="language-bija"><code><span class="comment">/* 7枚を3人に配る
-   /* 余りは箱に残す */ */</span>
-<span class="function">print</span>(<span class="constant">7</span> / <span class="constant">3</span>)
-<span class="function">print</span>(<span class="constant">7</span> % <span class="constant">3</span>)
-<span class="function">print</span>((-<span class="constant">2</span>) <span class="mark">**</span> <span class="constant">2</span>)
-<span class="function">print</span>(-(<span class="constant">2</span> <span class="mark">**</span> <span class="constant">2</span>))</code></pre></div>
-<p>実行結果</p>
-<div class="example-wrap"><pre class="language-output"><code>2
-1
-4
--4</code></pre></div>
-<p><code>/</code> は整数の商をゼロ方向に丸め、<code>%</code> は余りを返します。<code>**</code> は累乗です。<code>-2 ** 2</code> や連続する累乗は括弧で順序を示します。行末の <code>//</code> 以降と <code>/* … */</code> はコメントです。</p>
-<h2 id="値の変更と名前の再利用"><a class="doc-anchor" href="#%E5%80%A4%E3%81%AE%E5%A4%89%E6%9B%B4%E3%81%A8%E5%90%8D%E5%89%8D%E3%81%AE%E5%86%8D%E5%88%A9%E7%94%A8">§</a>値の変更と名前の再利用</h2><div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">main</span>():
-	<span class="keyword">let</span> price = <span class="constant">120</span>
-	<span class="keyword">let</span> price = <span class="string">"</span><span class="mark">${price}</span><span class="string">円"</span>
-	<span class="function">print</span>(price)
-.</code></pre></div>
-<p>実行結果</p>
-<div class="example-wrap"><pre class="language-output"><code>120円</code></pre></div>
-<p>2行目の右辺では古い整数を読み、行を終えると同じ名前が文字列を指します。これをシャドーイングと呼びます。このあと同じ名前で整数に戻すと <code>W_LET_REUSE</code> が出ます。両方を後で使うなら <code>price</code> と <code>label</code> に分けましょう。</p>
-<h2 id="腕試し"><a class="doc-anchor" href="#%E8%85%95%E8%A9%A6%E3%81%97">§</a>腕試し</h2>
-<p>90円の商品を4点、袋を5円で買います。合計と500円からのお釣りを <code>合計365円、お釣り135円</code> の形で表示してください。</p>
-<p>自分の解答を <code>answer.bija</code> に保存して確認します。</p>
-<div class="example-wrap"><pre class="language-sh"><code>cargo run --quiet --example tutorial -- 02 answer.bija</code></pre></div><details>
-<summary>ヒントと解答例を開く</summary>
-<p>合計を一度計算し、表示と引き算で使い回します。</p>
-<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">let</span> total = <span class="constant">90</span> * <span class="constant">4</span> + <span class="constant">5</span>
-<span class="function">print</span>(<span class="string">"合計</span><span class="mark">${total}</span><span class="string">円、お釣り</span><span class="mark">${500 - total}</span><span class="string">円"</span>)</code></pre></div>
-<p>実行結果</p>
-<div class="example-wrap"><pre class="language-output"><code>合計365円、お釣り135円</code></pre></div></details>
+<p><code>let</code> は再代入できない名前を、<code>var</code> は再代入できる名前を宣言します。<code>const</code> は再代入も再宣言も禁止します。</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">let</span> x = <span class="constant">2</span>
+<span class="keyword">var</span> y = <span class="constant">3</span>
+y += x
+<span class="keyword">const</span> z = y
+<span class="function">print</span>(z)</code></pre></div><div class="example-wrap"><pre class="language-output"><code>5</code></pre></div>
+<p><code>y += x</code> は <code>y</code> に <code>x</code> を加えます。<code>const</code> には実行時に決まる値も使えます。</p>
 <hr />
-<p>← <a href="01.ja.html">01 Hello, World!</a>　·　<a href="README.ja.html">目次</a>　·　<a href="03.ja.html">03 境界で送料を切り替える</a> →</p>
+<p><a href="01.ja.html">← Hello, World!</a> <a href="README.ja.html">目次</a> <a href="03.ja.html">型と型推論 →</a></p>
 
     
-</main></body>
+</main><script>
+const active = document.querySelector('nav [aria-current]');
+if (active) {
+    const menu = active.parentElement;
+    if (menu.scrollWidth > menu.clientWidth) {
+        menu.scrollLeft = active.offsetLeft - (menu.clientWidth - active.offsetWidth) / 2;
+    } else if (menu.scrollHeight > menu.clientHeight) {
+        menu.scrollTop = active.offsetTop - menu.clientHeight / 2;
+    }
+}
+</script></body>
 </html>

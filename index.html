@@ -11,36 +11,27 @@
 </head>
 <body id="top">
 <header><a href="./"><img src="logo.png" width="150" height="50" alt="Bija"></a>
-<nav><a href="#design">設計思想</a><a href="tutorial/README.ja.html">入門ガイド</a><a href="tutorial/README.html" lang="en">English</a></nav></header>
+<nav><a href="#design">設計思想</a><a href="tutorial/README.ja.html">ツアー</a><a href="tutorial/README.html" lang="en">English</a></nav></header>
 <main>
 <section class="hero">
 <div>
 <p class="eyebrow">BIJA &nbsp; / &nbsp; プログラミング言語</p>
 <h1>数行のスクリプトから、<br>オペレーティング<br>システムまで<span>。</span></h1>
 <p class="intro">Bija（ビージャ）は、書き手の意図を一つずつ読み取れるように設計した静的型付け言語です。日々の作業を自動化する短いコードから、OS のカーネルまでを同じ文法で書けることを目指しています。</p>
-<a class="cta" href="tutorial/01.ja.html">最初の1行を書く →</a>
+<a class="cta" href="tutorial/01.ja.html">ツアーを始める →</a>
 </div>
 <div class="demo" role="group" aria-label="コード例を切り替える">
-<input type="radio" name="sample" id="ch01"><label for="ch01">挨拶</label><div class="sample"><pre><code><span class="function">print</span>(<span class="string">"Hello, World!"</span>)</code></pre><div class="output"><small>実行結果</small><pre><code>Hello, World!</code></pre></div></div><input type="radio" name="sample" id="ch02" checked><label for="ch02">レシート</label><div class="sample"><pre><code><span class="keyword">const</span> unit_price <span class="type">Int</span> = <span class="constant">120</span>
-<span class="keyword">let</span> count = <span class="constant">3</span>
-<span class="keyword">let</span> subtotal = unit_price * count
-<span class="keyword">var</span> total = subtotal
-total -= <span class="constant">10</span> <span class="comment">// クーポン</span>
-<span class="function">print</span>(<span class="string">"小計 </span><span class="mark">${subtotal}</span><span class="string">円"</span>)
-<span class="function">print</span>(<span class="string">"お支払い </span><span class="mark">${total}</span><span class="string">円"</span>)</code></pre><div class="output"><small>実行結果</small><pre><code>小計 360円
-お支払い 350円</code></pre></div></div><input type="radio" name="sample" id="ch04"><label for="ch04">繰り返し</label><div class="sample"><pre><code><span class="keyword">for</span> amount <span class="keyword">in</span> [<span class="constant">0</span>, <span class="constant">2999</span>, <span class="constant">3000</span>, <span class="constant">5000</span>]:
-	<span class="keyword">if</span> amount == <span class="constant">0</span>:
-		<span class="keyword">continue</span>
-	.
-	<span class="keyword">when</span>:
-		amount &gt;= <span class="constant">3000</span>:
-			<span class="function">print</span>(<span class="string">"</span><span class="mark">${amount}</span><span class="string"> 送料無料"</span>)
-		<span class="keyword">default</span>:
-			<span class="function">print</span>(<span class="string">"</span><span class="mark">${amount}</span><span class="string"> 送料400"</span>)
-	.
-.</code></pre><div class="output"><small>実行結果</small><pre><code>2999 送料400
-3000 送料無料
-5000 送料無料</code></pre></div></div>
+<input type="radio" name="sample" id="ch01"><label for="ch01">Hello</label><div class="sample"><pre><code><span class="function">print</span>(<span class="string">"Hello, World!"</span>)</code></pre><div class="output"><small>実行結果</small><pre><code>Hello, World!</code></pre></div></div><input type="radio" name="sample" id="ch06" checked><label for="ch06">関数</label><div class="sample"><pre><code><span class="keyword">fn</span> <span class="function">add</span>(a <span class="type">Int</span>, b <span class="type">Int</span>) <span class="type">Int</span>:
+	<span class="keyword">return</span> a + b
+.
+
+<span class="keyword">fn</span> <span class="function">main</span>():
+	<span class="function">print</span>(<span class="function">add</span>(<span class="constant">2</span>, <span class="constant">3</span>))
+.</code></pre><div class="output"><small>実行結果</small><pre><code>5</code></pre></div></div><input type="radio" name="sample" id="ch11"><label for="ch11">for</label><div class="sample"><pre><code><span class="keyword">for</span> i <span class="keyword">in</span> <span class="constant">3</span><span class="mark">..</span><span class="constant">1</span>:
+	<span class="function">print</span>(i)
+.</code></pre><div class="output"><small>実行結果</small><pre><code>3
+2
+1</code></pre></div></div>
 </div>
 </section>
 <section id="design">
@@ -51,7 +42,7 @@ total -= <span class="constant">10</span> <span class="comment">// クーポン<
 <article><b>02</b><h3>処理の範囲を見せる</h3><p>ブロックは <code>:</code> で始まり、単独の <code>.</code> で閉じます。コピーで字下げが崩れても、処理の範囲は変わりません。整形は <code>bija fmt</code> に任せられます。</p></article>
 <article><b>03</b><h3>変更の可能性を伝える</h3><p><code>deactivate(!user)</code> の <code>!</code> は、関数に変更を許す印です。呼び出し先を開く前に、どの値が書き換わり得るか分かります。</p></article>
 </div></section>
-<section id="guide"><p class="eyebrow">LEARN　/　全21章</p><h2>コードを読み、結果を確かめる。</h2><a class="line" href="tutorial/01.ja.html"><span>01　Hello, World!</span>→</a><a class="line" href="tutorial/05.ja.html"><span>05　送料込みの見積もり</span>→</a><a class="line" href="tutorial/10.ja.html"><span>10　値の持ち主と借用</span>→</a><a class="line" href="tutorial/17.ja.html"><span>17　CSVの売上集計</span>→</a><a class="line" href="tutorial/20.ja.html"><span>20　仮想ボードに出力する</span>→</a><a class="line" href="tutorial/README.ja.html">すべての章を見る →</a></section>
+<section id="guide"><p class="eyebrow">TOUR　/　全36ページ</p><h2>Bija の構文と動作</h2><a class="line" href="tutorial/01.ja.html"><span>01　Hello, World!</span>→</a><a class="line" href="tutorial/06.ja.html"><span>06　関数</span>→</a><a class="line" href="tutorial/09.ja.html"><span>09　when</span>→</a><a class="line" href="tutorial/17.ja.html"><span>17　スライス</span>→</a><a class="line" href="tutorial/24.ja.html"><span>24　所有権の移動</span>→</a><a class="line" href="tutorial/32.ja.html"><span>32　ジェネリクスと型制約</span>→</a><a class="line" href="tutorial/README.ja.html">ツアーの目次を見る →</a></section>
 </main>
 <footer><a href="https://github.com/unhurriedhelix129/bija">Bija on GitHub</a><a href="#top">ページ上部へ ↑</a></footer>
 </body></html>

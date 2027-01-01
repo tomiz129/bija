@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="generator" content="rustdoc">
-    <title>16　引数と標準入力で受け取る</title>
+    <title>16　リスト</title>
 
     
     
@@ -38,10 +38,27 @@ hr{border:0;border-top:1px solid #d7e1dd;margin-top:3em}
 @media(max-width:900px){nav{position:static;width:100%;white-space:nowrap;padding:8px}nav a{display:inline-block}nav a:first-child{margin:0;border:0}nav a:first-child img{display:inline-block;vertical-align:middle;width:99px;height:33px;margin:0 10px 0 0}main{margin:0;padding:14px 5vw 60px}pre{padding:14px}}
 @media print{nav{display:none}main{margin:0;padding:0}pre{white-space:pre-wrap;break-inside:avoid;print-color-adjust:exact}}
 *,*::before,*::after{font-variant-ligatures:none!important}
+
+/* Keep each example adjacent to its result so both fit on a laptop screen. */
+main{max-width:1320px;padding-top:26px}
+main h1{margin:0 0 .25em}
+main h1+p{margin:0 0 1.25em;font-size:.9em}
+main pre{margin:12px 0;padding:14px 20px;line-height:1.55}
+main pre code{padding:0}
+.language-output:before,.language-error:before{display:block;font:600 12px/1.2 system-ui,sans-serif;letter-spacing:.08em;margin-bottom:8px;user-select:none}
+.language-output:before{content:"Output";color:#176457}
+.language-error:before{content:"Diagnostic"}
+:lang(ja).language-output:before{content:"実行結果"}
+:lang(ja).language-error:before{content:"診断"}
+main hr{margin-top:1.75em}
+main hr+p{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;font-size:.93em}
+main hr+p a:last-child{background:#155b54;color:white;border-radius:6px;text-decoration:none;padding:6px 14px}
+main hr+p a:last-child:hover{background:#0b413e}
+@media(max-width:900px){main{padding-top:16px}main hr+p{font-size:.86em}main pre{padding:12px}}
 </style><link rel="icon" href="../favicon.png" type="image/png" sizes="64x64">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml" sizes="any">
 </head>
-<body><nav><a href="README.ja.html"><img src="../logo.png" alt="Bija" width="150" height="50">入門ガイド</a><a href="01.ja.html">01　Hello, World!</a><a href="02.ja.html">02　レシートに値を印字する</a><a href="03.ja.html">03　境界で送料を切り替える</a><a href="04.ja.html">04　何度でも繰り返す</a><a href="05.ja.html">05　制作①　送料込みの見積もり</a><a href="06.ja.html">06　日本語の「1文字」を測る</a><a href="07.ja.html">07　配列とリストで明細を持つ</a><a href="08.ja.html">08　キーで探し、集合で比べる</a><a href="09.ja.html">09　商品と操作をひとまとまりにする</a><a href="10.ja.html">10　読み取る、書き換える、引き取る</a><a href="11.ja.html">11　借りた値はいつまで使えるか</a><a href="12.ja.html">12　配送方法と失敗を型で表す</a><a href="13.ja.html">13　桁あふれを設計する</a><a href="14.ja.html">14　型を変えて同じ処理を使う</a><a href="15.ja.html">15　二つのファイルに分ける</a><a aria-current="page" href="16.ja.html">16　引数と標準入力で受け取る</a><a href="17.ja.html">17　制作②　CSVの売上集計ツール</a><a href="18.ja.html">18　関数から出るときの後始末</a><a href="19.ja.html">19　再帰で木をたどる</a><a href="20.ja.html">20　制作③　UARTに1文字送る</a><a href="21.ja.html">21　修了制作　日次売上レポート</a><a href="reference.ja.html">復習と索引</a></nav><main><a href="../index.html">← Bija ホーム</a><p><small>試作版の入門ガイドです。コードと実行結果はこのまま読めます。手元での実行や演習の採点には、<a href="https://github.com/unhurriedhelix129/bija">開発リポジトリ</a>が必要です。</small></p>
+<body><nav><a href="README.ja.html"><img src="../logo.png" alt="Bija" width="150" height="50">Bija ツアー</a><a href="01.ja.html">01　Hello, World!</a><a href="02.ja.html">02　変数と定数</a><a href="03.ja.html">03　型と型推論</a><a href="04.ja.html">04　算術演算</a><a href="05.ja.html">05　比較と論理演算</a><a href="06.ja.html">06　関数</a><a href="07.ja.html">07　名前付き引数と既定値</a><a href="08.ja.html">08　if</a><a href="09.ja.html">09　when</a><a href="10.ja.html">10　match</a><a href="11.ja.html">11　for と範囲</a><a href="12.ja.html">12　繰り返しの制御</a><a href="13.ja.html">13　文字列と補間</a><a href="14.ja.html">14　文字列の長さ</a><a href="15.ja.html">15　配列</a><a aria-current="page" href="16.ja.html">16　リスト</a><a href="17.ja.html">17　スライス</a><a href="18.ja.html">18　タプル</a><a href="19.ja.html">19　マップ</a><a href="20.ja.html">20　集合</a><a href="21.ja.html">21　構造体</a><a href="22.ja.html">22　メソッド</a><a href="23.ja.html">23　読み取りと変更</a><a href="24.ja.html">24　所有権の移動</a><a href="25.ja.html">25　借用の寿命</a><a href="26.ja.html">26　列挙型</a><a href="27.ja.html">27　Option</a><a href="28.ja.html">28　Result</a><a href="29.ja.html">29　try</a><a href="30.ja.html">30　defer</a><a href="31.ja.html">31　型エイリアス</a><a href="32.ja.html">32　ジェネリクスと型制約</a><a href="33.ja.html">33　パイプライン</a><a href="34.ja.html">34　型変換</a><a href="35.ja.html">35　モジュール</a><a href="36.ja.html">36　実行プロファイル</a><a href="reference.ja.html">早見表</a><a href="../index.html">← Bija</a></nav><main>
     <!--[if lte IE 8]>
     <div class="warning">
         This old browser is unsupported and will most likely display funky
@@ -50,80 +67,28 @@ hr{border:0;border-top:1px solid #d7e1dd;margin-top:3em}
     <![endif]-->
 
     
-    <h1 class="title">16　引数と標準入力で受け取る</h1>
+    <h1 class="title">16　リスト</h1>
     <p><a href="16.html">English</a> · <strong>日本語</strong></p>
-<p>← <a href="15.ja.html">15 二つのファイルに分ける</a>　·　<a href="README.ja.html">目次</a>　·　<a href="17.ja.html">17 制作②　CSVの売上集計ツール</a> →</p>
-<p><strong>この章の目標</strong>　実行時に値を与え、空行・入力終了・変換失敗を区別する。</p>
-<p>ここまでのプログラムはデータを変えるたびにソースを書き直していました。外から金額を渡しましょう。次のコードを <code>pay.bija</code> に保存します。</p>
-<div class="example-wrap"><pre class="language-sh"><code>bija run pay.bija -- 120 30 -10</code></pre></div><div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">main</span>():
-	<span class="keyword">for</span> text <span class="keyword">in</span> <span class="function">args</span>():
-		<span class="keyword">match</span> <span class="function">parse_int</span>(text):
-			<span class="constant">Ok</span>(n):
-				<span class="function">print</span>(n)
-			<span class="constant">Err</span>(reason):
-				<span class="function">print</span>(reason)
-		.
-	.
-.</code></pre></div>
-<p>実行結果</p>
-<div class="example-wrap"><pre class="language-output"><code>120
-30
--10</code></pre></div>
-<p><code>--</code> の後ろがプログラムの引数です。<code>args()</code> は実行ファイル名を含まない <code>List{String}</code> を返します。<code>"120"</code> と整数の120は別なので、<code>parse_int</code> で変換します。<code>as</code> は整数どうしの変換に使いました。</p>
-<h2 id="1行ずつ読む"><a class="doc-anchor" href="#1%E8%A1%8C%E3%81%9A%E3%81%A4%E8%AA%AD%E3%82%80">§</a>1行ずつ読む</h2>
-<p>以下の標準入力では2行目が空行です。<code>read_line</code> は改行を除きます。空行は <code>Some("")</code>、入力終了は <code>None</code>、読み取り失敗は <code>Err</code> です。REPL は標準入力をプログラムに渡さないためファイルで実行します。</p>
-<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">count_lines</span>() <span class="type">Result</span>{<span class="type">Int</span>, <span class="type">String</span>}:
-	<span class="keyword">var</span> count = <span class="constant">0</span>
-	<span class="keyword">for</span>:
-		<span class="keyword">let</span> row = <span class="keyword">try</span> <span class="function">read_line</span>()
-		<span class="keyword">match</span> <span class="mark">#</span>row:
-			<span class="constant">Some</span>(text):
-				<span class="keyword">if</span> text.<span class="function">trim</span>() != <span class="string">""</span>:
-					count += <span class="constant">1</span>
-				.
-			<span class="constant">None</span>:
-				<span class="keyword">return</span> <span class="constant">Ok</span>(count)
-		.
-	.
-.
-<span class="keyword">fn</span> <span class="function">main</span>():
-	<span class="keyword">match</span> <span class="function">count_lines</span>():
-		<span class="constant">Ok</span>(count):
-			<span class="function">print</span>(count)
-		<span class="constant">Err</span>(reason):
-			<span class="function">print</span>(reason)
-	.
-.</code></pre></div>
-<p>標準入力</p>
-<div class="example-wrap"><pre class="language-input"><code>雨
-
-晴</code></pre></div>
-<p>実行結果</p>
-<div class="example-wrap"><pre class="language-output"><code>2</code></pre></div>
-<p><code>count_lines</code> を含むコードを <code>lines.bija</code> に保存した場合、端末から次のように渡せます。</p>
-<div class="example-wrap"><pre class="language-sh"><code>printf &#39;雨\n\n晴\n&#39; | bija run lines.bija</code></pre></div><h2 id="腕試し"><a class="doc-anchor" href="#%E8%85%95%E8%A9%A6%E3%81%97">§</a>腕試し</h2>
-<p>コマンドライン引数 <code>10 x 20</code> を受け取り、整数に変換できた引数の個数だけを表示してください。</p>
-<p>自分の解答を <code>answer.bija</code> に保存して確認します。</p>
-<div class="example-wrap"><pre class="language-sh"><code>cargo run --quiet --example tutorial -- 16 answer.bija</code></pre></div><details>
-<summary>ヒントと解答例を開く</summary>
-<p>この課題は変換できた数を数えます。次章の売上計算では入力ミスを無視すると合計が変わるので、失敗を報告します。</p>
-<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">main</span>():
-	<span class="keyword">var</span> count = <span class="constant">0</span>
-	<span class="keyword">for</span> raw <span class="keyword">in</span> <span class="function">args</span>():
-		<span class="keyword">match</span> <span class="function">parse_int</span>(raw):
-			<span class="constant">Ok</span>(n):
-				count += <span class="constant">1</span>
-			<span class="constant">Err</span>(reason):
-				<span class="keyword">continue</span>
-		.
-	.
-	<span class="function">print</span>(count)
-.</code></pre></div>
-<p>実行結果</p>
-<div class="example-wrap"><pre class="language-output"><code>2</code></pre></div></details>
+<p>長さが変わるときは <code>List{要素の型}</code> を指定します。<code>append</code> は末尾に要素を追加します。</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">var</span> values <span class="type">List</span>{<span class="type">Int</span>} = [<span class="constant">2</span>, <span class="constant">4</span>]
+<span class="mark">!</span>values.<span class="function">append</span>(<span class="constant">6</span>)
+<span class="function">print</span>(values.<span class="function">length</span>())
+<span class="function">print</span>(values[<span class="constant">2</span>])</code></pre></div><div class="example-wrap"><pre class="language-output"><code>3
+6</code></pre></div>
+<p><code>!</code> は呼び出し先に変更を許す印です。長さを読むだけの <code>length()</code> には付きません。</p>
 <hr />
-<p>← <a href="15.ja.html">15 二つのファイルに分ける</a>　·　<a href="README.ja.html">目次</a>　·　<a href="17.ja.html">17 制作②　CSVの売上集計ツール</a> →</p>
+<p><a href="15.ja.html">← 配列</a> <a href="README.ja.html">目次</a> <a href="17.ja.html">スライス →</a></p>
 
     
-</main></body>
+</main><script>
+const active = document.querySelector('nav [aria-current]');
+if (active) {
+    const menu = active.parentElement;
+    if (menu.scrollWidth > menu.clientWidth) {
+        menu.scrollLeft = active.offsetLeft - (menu.clientWidth - active.offsetWidth) / 2;
+    } else if (menu.scrollHeight > menu.clientHeight) {
+        menu.scrollTop = active.offsetTop - menu.clientHeight / 2;
+    }
+}
+</script></body>
 </html>

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="generator" content="rustdoc">
-    <title>20  Project — Send one character over UART</title>
+    <title>20　Sets</title>
 
     
     
@@ -38,10 +38,27 @@ hr{border:0;border-top:1px solid #d7e1dd;margin-top:3em}
 @media(max-width:900px){nav{position:static;width:100%;white-space:nowrap;padding:8px}nav a{display:inline-block}nav a:first-child{margin:0;border:0}nav a:first-child img{display:inline-block;vertical-align:middle;width:99px;height:33px;margin:0 10px 0 0}main{margin:0;padding:14px 5vw 60px}pre{padding:14px}}
 @media print{nav{display:none}main{margin:0;padding:0}pre{white-space:pre-wrap;break-inside:avoid;print-color-adjust:exact}}
 *,*::before,*::after{font-variant-ligatures:none!important}
+
+/* Keep each example adjacent to its result so both fit on a laptop screen. */
+main{max-width:1320px;padding-top:26px}
+main h1{margin:0 0 .25em}
+main h1+p{margin:0 0 1.25em;font-size:.9em}
+main pre{margin:12px 0;padding:14px 20px;line-height:1.55}
+main pre code{padding:0}
+.language-output:before,.language-error:before{display:block;font:600 12px/1.2 system-ui,sans-serif;letter-spacing:.08em;margin-bottom:8px;user-select:none}
+.language-output:before{content:"Output";color:#176457}
+.language-error:before{content:"Diagnostic"}
+:lang(ja).language-output:before{content:"実行結果"}
+:lang(ja).language-error:before{content:"診断"}
+main hr{margin-top:1.75em}
+main hr+p{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;font-size:.93em}
+main hr+p a:last-child{background:#155b54;color:white;border-radius:6px;text-decoration:none;padding:6px 14px}
+main hr+p a:last-child:hover{background:#0b413e}
+@media(max-width:900px){main{padding-top:16px}main hr+p{font-size:.86em}main pre{padding:12px}}
 </style><link rel="icon" href="../favicon.png" type="image/png" sizes="64x64">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml" sizes="any">
 </head>
-<body><nav><a href="README.html"><img src="../logo.png" alt="Bija" width="150" height="50">Guide</a><a href="01.html">01  Hello, World!</a><a href="02.html">02  Print a receipt</a><a href="03.html">03  Choose the shipping fee</a><a href="04.html">04  Repeat a calculation</a><a href="05.html">05  Project — Quote a price including shipping</a><a href="06.html">06  Count characters in Unicode text</a><a href="07.html">07  Store line items in arrays and lists</a><a href="08.html">08  Look up keys and compare sets</a><a href="09.html">09  Give data its own operations</a><a href="10.html">10  Read, modify or take ownership</a><a href="11.html">11  How long does a borrow last?</a><a href="12.html">12  Model delivery and failure</a><a href="13.html">13  Plan for overflow</a><a href="14.html">14  Reuse code across types</a><a href="15.html">15  Split a program into modules</a><a href="16.html">16  Read arguments and standard input</a><a href="17.html">17  Project — Total a CSV file</a><a href="18.html">18  Clean up on exit</a><a href="19.html">19  Traverse recursive data</a><a aria-current="page" href="20.html">20  Project — Send one character over UART</a><a href="21.html">21  Final project — Daily sales report</a><a href="reference.html">Review and diagnostic index</a></nav><main><a href="../index.html">← Bija</a><p>Running exercises requires the <a href="https://github.com/unhurriedhelix129/bija">development repository</a>.</p>
+<body><nav><a href="README.html"><img src="../logo.png" alt="Bija" width="150" height="50">A Tour of Bija</a><a href="01.html">01　Hello, World!</a><a href="02.html">02　Bindings</a><a href="03.html">03　Types and inference</a><a href="04.html">04　Arithmetic</a><a href="05.html">05　Comparisons and logic</a><a href="06.html">06　Functions</a><a href="07.html">07　Named arguments and defaults</a><a href="08.html">08　if</a><a href="09.html">09　when</a><a href="10.html">10　match</a><a href="11.html">11　Ranges</a><a href="12.html">12　Loop control</a><a href="13.html">13　String interpolation</a><a href="14.html">14　String length</a><a href="15.html">15　Arrays</a><a href="16.html">16　Lists</a><a href="17.html">17　Slices</a><a href="18.html">18　Tuples</a><a href="19.html">19　Maps</a><a aria-current="page" href="20.html">20　Sets</a><a href="21.html">21　Structs</a><a href="22.html">22　Methods</a><a href="23.html">23　Reading and mutation</a><a href="24.html">24　Ownership transfer</a><a href="25.html">25　Borrow lifetimes</a><a href="26.html">26　Enums</a><a href="27.html">27　Option</a><a href="28.html">28　Result</a><a href="29.html">29　try</a><a href="30.html">30　defer</a><a href="31.html">31　Type aliases</a><a href="32.html">32　Generics and constraints</a><a href="33.html">33　Pipelines</a><a href="34.html">34　Type conversions</a><a href="35.html">35　Modules</a><a href="36.html">36　Execution profiles</a><a href="reference.html">Quick reference</a><a href="../index.html">← Bija</a></nav><main>
     <!--[if lte IE 8]>
     <div class="warning">
         This old browser is unsupported and will most likely display funky
@@ -50,63 +67,28 @@ hr{border:0;border-top:1px solid #d7e1dd;margin-top:3em}
     <![endif]-->
 
     
-    <h1 class="title">20  Project — Send one character over UART</h1>
+    <h1 class="title">20　Sets</h1>
     <p><strong>English</strong> · <a href="20.ja.html">日本語</a></p>
-<p><a href="README.html">Contents</a> · <a href="19.html">Previous</a> · <a href="21.html">Next</a></p>
-<p>Start with the Application profile. A reason inside an unsafe block does not grant permission to use MMIO in this profile.</p>
-<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">unsafe</span>(mmio, <span class="string">"送信状態を読む"</span>):
-	<span class="keyword">let</span> state = <span class="function">mmio_read_u32</span>(<span class="constant">150994968</span>)
-	<span class="function">print</span>(state)
-.</code></pre></div>
-<p>Expected diagnostic</p>
-<div class="example-wrap"><pre class="language-error"><code>E_SYSTEM</code></pre></div>
-<p>In System, follow the status read, the data write and the result. Each unsafe block states the operation and its reason. The host VM simulates the device.</p>
-<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">unsafe</span> <span class="keyword">fn</span> <span class="function">uart_send</span>(byte <span class="type">Byte</span>) <span class="type">Bool</span>:
-	<span class="keyword">unsafe</span>(mmio, <span class="string">"virt の UART の状態とデータに32ビット幅でアクセスする"</span>):
-		<span class="keyword">let</span> data <span class="type">U64</span> = <span class="constant">150994944</span>  <span class="comment">// 0x09000000</span>
-		<span class="keyword">let</span> flags <span class="type">U64</span> = <span class="constant">150994968</span> <span class="comment">// 0x09000018</span>
-		<span class="keyword">let</span> full <span class="type">U32</span> = <span class="constant">32</span>
-		<span class="keyword">for</span> attempt <span class="keyword">in</span> <span class="constant">1</span><span class="mark">..</span><span class="constant">100000</span>:
-			<span class="keyword">let</span> status = <span class="function">mmio_read_u32</span>(flags)
-			<span class="keyword">if</span> (status <span class="mark">&amp;</span> full) == <span class="constant">0</span>:
-				<span class="function">mmio_write_u32</span>(data, byte <span class="keyword">as</span> <span class="type">U32</span>)
-				<span class="keyword">return</span> <span class="constant">true</span>
-			.
-		.
-	.
-	<span class="keyword">return</span> <span class="constant">false</span>
-.
-
-<span class="keyword">fn</span> <span class="function">main</span>():
-	<span class="keyword">unsafe</span>(call, <span class="string">"virt UART is initialized and exclusively owned at boot"</span>):
-		<span class="keyword">let</span> sent = <span class="function">uart_send</span>(<span class="constant">65</span>)
-		<span class="function">print</span>(sent)
-	.
-.</code></pre></div>
-<p>Expected output</p>
-<div class="example-wrap"><pre class="language-output"><code>Atrue</code></pre></div>
-<p>Check, audit and run on the host. The final image build is optional and requires Clang and rust-lld. The target is a virtual ARM64 board. The audit lists operations for review but cannot validate a human explanation.</p>
-<div class="example-wrap"><pre class="language-sh"><code>bija check --profile system examples/virt/uart.bija
-bija audit examples/virt/uart.bija
-bija run --profile system examples/virt/uart.bija
-bija build --target aarch64-virt examples/virt/uart.bija -o target/lesson-uart.bin</code></pre></div><h2 id="exercise"><a class="doc-anchor" href="#exercise">§</a>Exercise</h2>
-<p>Read the simulated UART status once under System. Print ready if transmission is possible.</p>
-<p>Save your solution as <code>answer.bija</code> and run the checker from the repository root.</p>
-<div class="example-wrap"><pre class="language-sh"><code>cargo run --quiet --example tutorial -- 20 answer.bija</code></pre></div><details>
-<summary>Show the solution and test cases</summary>
-<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">main</span>():
-	<span class="keyword">let</span> flags <span class="type">U64</span> = <span class="constant">150994968</span>
-	<span class="keyword">unsafe</span>(mmio, <span class="string">"virt UART の状態だけを読み取る"</span>):
-		<span class="keyword">let</span> state = <span class="function">mmio_read_u32</span>(flags)
-		<span class="keyword">if</span> (state <span class="mark">&amp;</span> <span class="constant">32</span>) == <span class="constant">0</span>:
-			<span class="function">print</span>(<span class="string">"ready"</span>)
-		.
-	.
-.</code></pre></div>
-<p>Expected output</p>
-<div class="example-wrap"><pre class="language-output"><code>ready</code></pre></div></details>
-<p><a href="README.html">Contents</a> · <a href="19.html">Previous</a> · <a href="21.html">Next</a></p>
+<p>A <code>Set{T}</code> holds distinct elements. <code>a.difference(b)</code> selects elements present in <code>a</code> and absent from <code>b</code>.</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">let</span> a <span class="type">Set</span>{<span class="type">Int</span>} = [<span class="constant">1</span>, <span class="constant">2</span>, <span class="constant">3</span>]
+<span class="keyword">let</span> b <span class="type">Set</span>{<span class="type">Int</span>} = [<span class="constant">1</span>, <span class="constant">3</span>]
+<span class="keyword">for</span> n <span class="keyword">in</span> a.<span class="function">difference</span>(b):
+	<span class="function">print</span>(n)
+.</code></pre></div><div class="example-wrap"><pre class="language-output"><code>2</code></pre></div>
+<p>Both sets contain <code>1</code> and <code>3</code>. Only <code>2</code> remains.</p>
+<hr />
+<p><a href="19.html">← Maps</a> <a href="README.html">Contents</a> <a href="21.html">Structs →</a></p>
 
     
-</main></body>
+</main><script>
+const active = document.querySelector('nav [aria-current]');
+if (active) {
+    const menu = active.parentElement;
+    if (menu.scrollWidth > menu.clientWidth) {
+        menu.scrollLeft = active.offsetLeft - (menu.clientWidth - active.offsetWidth) / 2;
+    } else if (menu.scrollHeight > menu.clientHeight) {
+        menu.scrollTop = active.offsetTop - menu.clientHeight / 2;
+    }
+}
+</script></body>
 </html>

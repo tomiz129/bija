@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="generator" content="rustdoc">
-    <title>12  Model delivery and failure</title>
+    <title>12　Loop control</title>
 
     
     
@@ -38,10 +38,27 @@ hr{border:0;border-top:1px solid #d7e1dd;margin-top:3em}
 @media(max-width:900px){nav{position:static;width:100%;white-space:nowrap;padding:8px}nav a{display:inline-block}nav a:first-child{margin:0;border:0}nav a:first-child img{display:inline-block;vertical-align:middle;width:99px;height:33px;margin:0 10px 0 0}main{margin:0;padding:14px 5vw 60px}pre{padding:14px}}
 @media print{nav{display:none}main{margin:0;padding:0}pre{white-space:pre-wrap;break-inside:avoid;print-color-adjust:exact}}
 *,*::before,*::after{font-variant-ligatures:none!important}
+
+/* Keep each example adjacent to its result so both fit on a laptop screen. */
+main{max-width:1320px;padding-top:26px}
+main h1{margin:0 0 .25em}
+main h1+p{margin:0 0 1.25em;font-size:.9em}
+main pre{margin:12px 0;padding:14px 20px;line-height:1.55}
+main pre code{padding:0}
+.language-output:before,.language-error:before{display:block;font:600 12px/1.2 system-ui,sans-serif;letter-spacing:.08em;margin-bottom:8px;user-select:none}
+.language-output:before{content:"Output";color:#176457}
+.language-error:before{content:"Diagnostic"}
+:lang(ja).language-output:before{content:"実行結果"}
+:lang(ja).language-error:before{content:"診断"}
+main hr{margin-top:1.75em}
+main hr+p{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;font-size:.93em}
+main hr+p a:last-child{background:#155b54;color:white;border-radius:6px;text-decoration:none;padding:6px 14px}
+main hr+p a:last-child:hover{background:#0b413e}
+@media(max-width:900px){main{padding-top:16px}main hr+p{font-size:.86em}main pre{padding:12px}}
 </style><link rel="icon" href="../favicon.png" type="image/png" sizes="64x64">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml" sizes="any">
 </head>
-<body><nav><a href="README.html"><img src="../logo.png" alt="Bija" width="150" height="50">Guide</a><a href="01.html">01  Hello, World!</a><a href="02.html">02  Print a receipt</a><a href="03.html">03  Choose the shipping fee</a><a href="04.html">04  Repeat a calculation</a><a href="05.html">05  Project — Quote a price including shipping</a><a href="06.html">06  Count characters in Unicode text</a><a href="07.html">07  Store line items in arrays and lists</a><a href="08.html">08  Look up keys and compare sets</a><a href="09.html">09  Give data its own operations</a><a href="10.html">10  Read, modify or take ownership</a><a href="11.html">11  How long does a borrow last?</a><a aria-current="page" href="12.html">12  Model delivery and failure</a><a href="13.html">13  Plan for overflow</a><a href="14.html">14  Reuse code across types</a><a href="15.html">15  Split a program into modules</a><a href="16.html">16  Read arguments and standard input</a><a href="17.html">17  Project — Total a CSV file</a><a href="18.html">18  Clean up on exit</a><a href="19.html">19  Traverse recursive data</a><a href="20.html">20  Project — Send one character over UART</a><a href="21.html">21  Final project — Daily sales report</a><a href="reference.html">Review and diagnostic index</a></nav><main><a href="../index.html">← Bija</a><p>Running exercises requires the <a href="https://github.com/unhurriedhelix129/bija">development repository</a>.</p>
+<body><nav><a href="README.html"><img src="../logo.png" alt="Bija" width="150" height="50">A Tour of Bija</a><a href="01.html">01　Hello, World!</a><a href="02.html">02　Bindings</a><a href="03.html">03　Types and inference</a><a href="04.html">04　Arithmetic</a><a href="05.html">05　Comparisons and logic</a><a href="06.html">06　Functions</a><a href="07.html">07　Named arguments and defaults</a><a href="08.html">08　if</a><a href="09.html">09　when</a><a href="10.html">10　match</a><a href="11.html">11　Ranges</a><a aria-current="page" href="12.html">12　Loop control</a><a href="13.html">13　String interpolation</a><a href="14.html">14　String length</a><a href="15.html">15　Arrays</a><a href="16.html">16　Lists</a><a href="17.html">17　Slices</a><a href="18.html">18　Tuples</a><a href="19.html">19　Maps</a><a href="20.html">20　Sets</a><a href="21.html">21　Structs</a><a href="22.html">22　Methods</a><a href="23.html">23　Reading and mutation</a><a href="24.html">24　Ownership transfer</a><a href="25.html">25　Borrow lifetimes</a><a href="26.html">26　Enums</a><a href="27.html">27　Option</a><a href="28.html">28　Result</a><a href="29.html">29　try</a><a href="30.html">30　defer</a><a href="31.html">31　Type aliases</a><a href="32.html">32　Generics and constraints</a><a href="33.html">33　Pipelines</a><a href="34.html">34　Type conversions</a><a href="35.html">35　Modules</a><a href="36.html">36　Execution profiles</a><a href="reference.html">Quick reference</a><a href="../index.html">← Bija</a></nav><main>
     <!--[if lte IE 8]>
     <div class="warning">
         This old browser is unsupported and will most likely display funky
@@ -50,99 +67,35 @@ hr{border:0;border-top:1px solid #d7e1dd;margin-top:3em}
     <![endif]-->
 
     
-    <h1 class="title">12  Model delivery and failure</h1>
+    <h1 class="title">12　Loop control</h1>
     <p><strong>English</strong> · <a href="12.ja.html">日本語</a></p>
-<p><a href="README.html">Contents</a> · <a href="11.html">Previous</a> · <a href="13.html">Next</a></p>
-<p>An enum names the possible cases and can store different data in each. Follow the selected case through match.</p>
-<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">enum</span> <span class="type">Delivery</span>:
-	<span class="type">Pickup</span>
-	<span class="type">Shipping</span>(fee <span class="type">Int</span>)
-.
-
-<span class="keyword">fn</span> <span class="function">cost</span>(method <span class="type">Delivery</span>) <span class="type">Int</span>:
-	<span class="keyword">match</span> method:
-		<span class="type">Delivery</span>.<span class="type">Pickup</span>:
-			<span class="keyword">return</span> <span class="constant">0</span>
-		<span class="type">Delivery</span>.<span class="type">Shipping</span>(fee):
-			<span class="keyword">return</span> fee
+<p>A conditional <code>for</code> repeats while its condition holds. A bare <code>for:</code> repeats until control leaves the loop.</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">var</span> n = <span class="constant">0</span>
+<span class="keyword">for</span> n &lt; <span class="constant">5</span>:
+	n += <span class="constant">1</span>
+	<span class="keyword">if</span> n == <span class="constant">2</span>:
+		<span class="keyword">continue</span>
 	.
-.
-
-<span class="keyword">fn</span> <span class="function">main</span>():
-	<span class="function">print</span>(<span class="function">cost</span>(<span class="type">Delivery</span>.<span class="type">Pickup</span>))
-	<span class="function">print</span>(<span class="function">cost</span>(<span class="type">Delivery</span>.<span class="type">Shipping</span>(fee = <span class="constant">450</span>)))
-.</code></pre></div>
-<p>Expected output</p>
-<div class="example-wrap"><pre class="language-output"><code>0
-450</code></pre></div>
-<p>A blank amount and a malformed amount have different meanings. Use Option for absence and Result for failure. A type alias can name their combination. A failed try returns immediately with the same error type.</p>
-<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">alias</span> <span class="type">Amount</span> = <span class="type">Option</span>{<span class="type">Int</span>}
-<span class="keyword">alias</span> <span class="type">Entry</span> = <span class="type">Result</span>{<span class="type">Amount</span>, <span class="type">String</span>}
-
-<span class="keyword">fn</span> <span class="function">parse</span>(text <span class="type">String</span>) <span class="type">Entry</span>:
-	<span class="keyword">if</span> text == <span class="string">""</span>:
-		<span class="keyword">return</span> <span class="constant">Ok</span>(<span class="constant">None</span>)
+	<span class="keyword">if</span> n == <span class="constant">4</span>:
+		<span class="keyword">break</span>
 	.
-	<span class="keyword">let</span> value = <span class="keyword">try</span> <span class="function">parse_int</span>(text)
-	<span class="keyword">return</span> <span class="constant">Ok</span>(<span class="constant">Some</span>(value))
-.
-
-<span class="keyword">fn</span> <span class="function">main</span>():
-	<span class="keyword">for</span> text <span class="keyword">in</span> [<span class="string">""</span>, <span class="string">"0"</span>, <span class="string">"x"</span>]:
-		<span class="keyword">match</span> <span class="function">parse</span>(text):
-			<span class="constant">Ok</span>(amount):
-				<span class="keyword">match</span> amount:
-					<span class="constant">Some</span>(n):
-						<span class="function">print</span>(n)
-					<span class="constant">None</span>:
-						<span class="function">print</span>(<span class="string">"未入力"</span>)
-				.
-			<span class="constant">Err</span>(reason):
-				<span class="function">print</span>(reason)
-		.
-	.
-.</code></pre></div>
-<p>Expected output</p>
-<div class="example-wrap"><pre class="language-output"><code>未入力
-0
-10進整数が必要です</code></pre></div>
-<p>A missing case in an exhaustive match is a compile-time error. Identify the unhandled value.</p>
-<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">describe</span>(flag <span class="type">Bool</span>):
-	<span class="keyword">match</span> flag:
-		<span class="constant">true</span>:
-			<span class="function">print</span>(<span class="string">"有効"</span>)
-	.
-.
-<span class="keyword">fn</span> <span class="function">main</span>():
-	<span class="function">describe</span>(<span class="constant">false</span>)
-.</code></pre></div>
-<p>Expected diagnostic</p>
-<div class="example-wrap"><pre class="language-error"><code>E_EXHAUSTIVE</code></pre></div><h2 id="exercise"><a class="doc-anchor" href="#exercise">§</a>Exercise</h2>
-<p>Return Err(“負の送料”) for negative shipping fees. Accept zero. Try −1 and 0 in order.</p>
-<p>Save your solution as <code>answer.bija</code> and run the checker from the repository root.</p>
-<div class="example-wrap"><pre class="language-sh"><code>cargo run --quiet --example tutorial -- 12 answer.bija</code></pre></div><details>
-<summary>Show the solution and test cases</summary>
-<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">shipping</span>(fee <span class="type">Int</span>) <span class="type">Result</span>{<span class="type">Int</span>, <span class="type">String</span>}:
-	<span class="keyword">if</span> fee &lt; <span class="constant">0</span>:
-		<span class="keyword">return</span> <span class="constant">Err</span>(<span class="string">"負の送料"</span>)
-	.
-	<span class="keyword">return</span> <span class="constant">Ok</span>(fee)
-.
-<span class="keyword">fn</span> <span class="function">main</span>():
-	<span class="keyword">for</span> n <span class="keyword">in</span> -<span class="constant">1</span><span class="mark">..</span><span class="constant">0</span>:
-		<span class="keyword">match</span> <span class="function">shipping</span>(n):
-			<span class="constant">Ok</span>(fee):
-				<span class="function">print</span>(fee)
-			<span class="constant">Err</span>(reason):
-				<span class="function">print</span>(reason)
-		.
-	.
-.</code></pre></div>
-<p>Expected output</p>
-<div class="example-wrap"><pre class="language-output"><code>負の送料
-0</code></pre></div></details>
-<p><a href="README.html">Contents</a> · <a href="11.html">Previous</a> · <a href="13.html">Next</a></p>
+	<span class="function">print</span>(n)
+.</code></pre></div><div class="example-wrap"><pre class="language-output"><code>1
+3</code></pre></div>
+<p><code>continue</code> skips the rest of this iteration. <code>break</code> exits the loop.</p>
+<hr />
+<p><a href="11.html">← Ranges</a> <a href="README.html">Contents</a> <a href="13.html">String interpolation →</a></p>
 
     
-</main></body>
+</main><script>
+const active = document.querySelector('nav [aria-current]');
+if (active) {
+    const menu = active.parentElement;
+    if (menu.scrollWidth > menu.clientWidth) {
+        menu.scrollLeft = active.offsetLeft - (menu.clientWidth - active.offsetWidth) / 2;
+    } else if (menu.scrollHeight > menu.clientHeight) {
+        menu.scrollTop = active.offsetTop - menu.clientHeight / 2;
+    }
+}
+</script></body>
 </html>

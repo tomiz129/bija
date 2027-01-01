@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="generator" content="rustdoc">
-    <title>17  Project — Total a CSV file</title>
+    <title>17　Slices</title>
 
     
     
@@ -38,10 +38,27 @@ hr{border:0;border-top:1px solid #d7e1dd;margin-top:3em}
 @media(max-width:900px){nav{position:static;width:100%;white-space:nowrap;padding:8px}nav a{display:inline-block}nav a:first-child{margin:0;border:0}nav a:first-child img{display:inline-block;vertical-align:middle;width:99px;height:33px;margin:0 10px 0 0}main{margin:0;padding:14px 5vw 60px}pre{padding:14px}}
 @media print{nav{display:none}main{margin:0;padding:0}pre{white-space:pre-wrap;break-inside:avoid;print-color-adjust:exact}}
 *,*::before,*::after{font-variant-ligatures:none!important}
+
+/* Keep each example adjacent to its result so both fit on a laptop screen. */
+main{max-width:1320px;padding-top:26px}
+main h1{margin:0 0 .25em}
+main h1+p{margin:0 0 1.25em;font-size:.9em}
+main pre{margin:12px 0;padding:14px 20px;line-height:1.55}
+main pre code{padding:0}
+.language-output:before,.language-error:before{display:block;font:600 12px/1.2 system-ui,sans-serif;letter-spacing:.08em;margin-bottom:8px;user-select:none}
+.language-output:before{content:"Output";color:#176457}
+.language-error:before{content:"Diagnostic"}
+:lang(ja).language-output:before{content:"実行結果"}
+:lang(ja).language-error:before{content:"診断"}
+main hr{margin-top:1.75em}
+main hr+p{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;font-size:.93em}
+main hr+p a:last-child{background:#155b54;color:white;border-radius:6px;text-decoration:none;padding:6px 14px}
+main hr+p a:last-child:hover{background:#0b413e}
+@media(max-width:900px){main{padding-top:16px}main hr+p{font-size:.86em}main pre{padding:12px}}
 </style><link rel="icon" href="../favicon.png" type="image/png" sizes="64x64">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml" sizes="any">
 </head>
-<body><nav><a href="README.html"><img src="../logo.png" alt="Bija" width="150" height="50">Guide</a><a href="01.html">01  Hello, World!</a><a href="02.html">02  Print a receipt</a><a href="03.html">03  Choose the shipping fee</a><a href="04.html">04  Repeat a calculation</a><a href="05.html">05  Project — Quote a price including shipping</a><a href="06.html">06  Count characters in Unicode text</a><a href="07.html">07  Store line items in arrays and lists</a><a href="08.html">08  Look up keys and compare sets</a><a href="09.html">09  Give data its own operations</a><a href="10.html">10  Read, modify or take ownership</a><a href="11.html">11  How long does a borrow last?</a><a href="12.html">12  Model delivery and failure</a><a href="13.html">13  Plan for overflow</a><a href="14.html">14  Reuse code across types</a><a href="15.html">15  Split a program into modules</a><a href="16.html">16  Read arguments and standard input</a><a aria-current="page" href="17.html">17  Project — Total a CSV file</a><a href="18.html">18  Clean up on exit</a><a href="19.html">19  Traverse recursive data</a><a href="20.html">20  Project — Send one character over UART</a><a href="21.html">21  Final project — Daily sales report</a><a href="reference.html">Review and diagnostic index</a></nav><main><a href="../index.html">← Bija</a><p>Running exercises requires the <a href="https://github.com/unhurriedhelix129/bija">development repository</a>.</p>
+<body><nav><a href="README.html"><img src="../logo.png" alt="Bija" width="150" height="50">A Tour of Bija</a><a href="01.html">01　Hello, World!</a><a href="02.html">02　Bindings</a><a href="03.html">03　Types and inference</a><a href="04.html">04　Arithmetic</a><a href="05.html">05　Comparisons and logic</a><a href="06.html">06　Functions</a><a href="07.html">07　Named arguments and defaults</a><a href="08.html">08　if</a><a href="09.html">09　when</a><a href="10.html">10　match</a><a href="11.html">11　Ranges</a><a href="12.html">12　Loop control</a><a href="13.html">13　String interpolation</a><a href="14.html">14　String length</a><a href="15.html">15　Arrays</a><a href="16.html">16　Lists</a><a aria-current="page" href="17.html">17　Slices</a><a href="18.html">18　Tuples</a><a href="19.html">19　Maps</a><a href="20.html">20　Sets</a><a href="21.html">21　Structs</a><a href="22.html">22　Methods</a><a href="23.html">23　Reading and mutation</a><a href="24.html">24　Ownership transfer</a><a href="25.html">25　Borrow lifetimes</a><a href="26.html">26　Enums</a><a href="27.html">27　Option</a><a href="28.html">28　Result</a><a href="29.html">29　try</a><a href="30.html">30　defer</a><a href="31.html">31　Type aliases</a><a href="32.html">32　Generics and constraints</a><a href="33.html">33　Pipelines</a><a href="34.html">34　Type conversions</a><a href="35.html">35　Modules</a><a href="36.html">36　Execution profiles</a><a href="reference.html">Quick reference</a><a href="../index.html">← Bija</a></nav><main>
     <!--[if lte IE 8]>
     <div class="warning">
         This old browser is unsupported and will most likely display funky
@@ -50,122 +67,28 @@ hr{border:0;border-top:1px solid #d7e1dd;margin-top:3em}
     <![endif]-->
 
     
-    <h1 class="title">17  Project — Total a CSV file</h1>
+    <h1 class="title">17　Slices</h1>
     <p><strong>English</strong> · <a href="17.ja.html">日本語</a></p>
-<p><a href="README.html">Contents</a> · <a href="16.html">Previous</a> · <a href="18.html">Next</a></p>
-<p>Start with one record. A quoted comma belongs to the product name. Splitting the line at every comma would produce too many fields.</p>
-<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">main</span>():
-	<span class="keyword">match</span> <span class="function">read_csv_row</span>():
-		<span class="constant">Ok</span>(row):
-			<span class="keyword">match</span> <span class="mark">#</span>row:
-				<span class="constant">Some</span>(fields):
-					<span class="function">print</span>(fields.<span class="function">length</span>())
-					<span class="function">print</span>(fields[<span class="constant">0</span>])
-				<span class="constant">None</span>:
-					<span class="function">print</span>(<span class="string">"空"</span>)
-			.
-		<span class="constant">Err</span>(reason):
-			<span class="function">print</span>(reason)
-	.
-.</code></pre></div>
-<p>Standard input</p>
-<div class="example-wrap"><pre class="language-input"><code>&quot;りんご, 2個&quot;,120</code></pre></div>
-<p>Expected output</p>
-<div class="example-wrap"><pre class="language-output"><code>2
-りんご, 2個</code></pre></div>
-<p>Separate reading and calculation from display. Check the field count before indexing and the sum before accepting each new amount. Return the first error without printing a partial total.</p>
-<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">sum_sales</span>() <span class="type">Result</span>{<span class="type">Int</span>, <span class="type">String</span>}:
-	<span class="keyword">var</span> total = <span class="constant">0</span>
-	<span class="keyword">for</span>:
-		<span class="keyword">let</span> row = <span class="keyword">try</span> <span class="function">read_csv_row</span>()
-		<span class="keyword">match</span> <span class="mark">#</span>row:
-			<span class="constant">Some</span>(fields):
-				<span class="keyword">if</span> fields.<span class="function">length</span>() != <span class="constant">2</span>:
-					<span class="keyword">return</span> <span class="constant">Err</span>(<span class="string">"商品名と金額の2列が必要です"</span>)
-				.
-				<span class="keyword">let</span> amount = <span class="keyword">try</span> <span class="function">parse_int</span>(fields[<span class="constant">1</span>].<span class="function">trim</span>())
-				<span class="keyword">match</span> <span class="function">checked_add</span>(total, amount):
-					<span class="constant">Some</span>(next):
-						total = next
-					<span class="constant">None</span>:
-						<span class="keyword">return</span> <span class="constant">Err</span>(<span class="string">"合計が Int の範囲外です"</span>)
-				.
-			<span class="constant">None</span>:
-				<span class="keyword">return</span> <span class="constant">Ok</span>(total)
-		.
-	.
-.
-
-<span class="keyword">fn</span> <span class="function">main</span>():
-	<span class="keyword">match</span> <span class="function">sum_sales</span>():
-		<span class="constant">Ok</span>(total):
-			<span class="function">print</span>(<span class="string">"合計 </span><span class="mark">${total}</span><span class="string">"</span>)
-		<span class="constant">Err</span>(message):
-			<span class="function">print</span>(<span class="string">"入力エラー　</span><span class="mark">${message}</span><span class="string">"</span>)
-	.
-.</code></pre></div>
-<p>Standard input</p>
-<div class="example-wrap"><pre class="language-input"><code>&quot;りんご, 2個&quot;,120
-&quot;みかん&quot;,30
-値引き,-10</code></pre></div>
-<p>Expected output</p>
-<div class="example-wrap"><pre class="language-output"><code>合計 140</code></pre></div>
-<p>Compare valid input with a missing field and an overflowing sum.</p>
-<div class="example-wrap"><pre class="language-sh"><code>bija run examples/sales/main.bija &lt; examples/sales/sales.csv
-printf &#39;鉛筆,120\n消しゴム\n&#39; | bija run examples/sales/main.bija
-printf &#39;A,9223372036854775807\nB,1\n&#39; | bija run examples/sales/main.bija</code></pre></div><h2 id="exercise"><a class="doc-anchor" href="#exercise">§</a>Exercise</h2>
-<p>Report the one-based record number for a wrong column count. Use the form 2件目は列数が不正です. Handle a valid file and empty input as well.</p>
-<p>Save your solution as <code>answer.bija</code> and run the checker from the repository root.</p>
-<div class="example-wrap"><pre class="language-sh"><code>cargo run --quiet --example tutorial -- 17 answer.bija</code></pre></div><details>
-<summary>Show the solution and test cases</summary>
-<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">sum_sales</span>() <span class="type">Result</span>{<span class="type">Int</span>, <span class="type">String</span>}:
-	<span class="keyword">var</span> total = <span class="constant">0</span>
-	<span class="keyword">var</span> index = <span class="constant">0</span>
-	<span class="keyword">for</span>:
-		<span class="keyword">let</span> row = <span class="keyword">try</span> <span class="function">read_csv_row</span>()
-		<span class="keyword">match</span> <span class="mark">#</span>row:
-			<span class="constant">Some</span>(fields):
-				index += <span class="constant">1</span>
-				<span class="keyword">if</span> fields.<span class="function">length</span>() != <span class="constant">2</span>:
-					<span class="keyword">return</span> <span class="constant">Err</span>(<span class="string">"</span><span class="mark">${index}</span><span class="string">件目は列数が不正です"</span>)
-				.
-				<span class="keyword">let</span> amount = <span class="keyword">try</span> <span class="function">parse_int</span>(fields[<span class="constant">1</span>].<span class="function">trim</span>())
-				<span class="keyword">match</span> <span class="function">checked_add</span>(total, amount):
-					<span class="constant">Some</span>(next):
-						total = next
-					<span class="constant">None</span>:
-						<span class="keyword">return</span> <span class="constant">Err</span>(<span class="string">"合計が Int の範囲外です"</span>)
-				.
-			<span class="constant">None</span>:
-				<span class="keyword">return</span> <span class="constant">Ok</span>(total)
-		.
-	.
-.
-
-<span class="keyword">fn</span> <span class="function">main</span>():
-	<span class="keyword">match</span> <span class="function">sum_sales</span>():
-		<span class="constant">Ok</span>(total):
-			<span class="function">print</span>(<span class="string">"合計 </span><span class="mark">${total}</span><span class="string">"</span>)
-		<span class="constant">Err</span>(message):
-			<span class="function">print</span>(<span class="string">"入力エラー　</span><span class="mark">${message}</span><span class="string">"</span>)
-	.
-.</code></pre></div>
-<p>Standard input</p>
-<div class="example-wrap"><pre class="language-input"><code>鉛筆,120
-消しゴム</code></pre></div>
-<p>Expected output</p>
-<div class="example-wrap"><pre class="language-output"><code>入力エラー　2件目は列数が不正です</code></pre></div>
-<p>Standard input</p>
-<div class="example-wrap"><pre class="language-input"><code>鉛筆,120
-値引き,-10</code></pre></div>
-<p>Expected output</p>
-<div class="example-wrap"><pre class="language-output"><code>合計 110</code></pre></div>
-<p>Standard input</p>
-<div class="example-wrap"><pre class="language-input"><code></code></pre></div>
-<p>Expected output</p>
-<div class="example-wrap"><pre class="language-output"><code>合計 0</code></pre></div></details>
-<p><a href="README.html">Contents</a> · <a href="16.html">Previous</a> · <a href="18.html">Next</a></p>
+<p>A slice borrows a contiguous region. The arguments to <code>slice</code> are the starting index and the element count.</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">let</span> a = [<span class="constant">10</span>, <span class="constant">20</span>, <span class="constant">30</span>, <span class="constant">40</span>]
+<span class="keyword">let</span> part = <span class="mark">&amp;</span>a.<span class="function">slice</span>(<span class="constant">1</span>, <span class="constant">2</span>)
+<span class="function">print</span>(part[<span class="constant">0</span>])
+<span class="function">print</span>(part[<span class="constant">1</span>])</code></pre></div><div class="example-wrap"><pre class="language-output"><code>20
+30</code></pre></div>
+<p><code>&amp;</code> creates a read-only view. Index zero in <code>part</code> refers to <code>a[1]</code>.</p>
+<hr />
+<p><a href="16.html">← Lists</a> <a href="README.html">Contents</a> <a href="18.html">Tuples →</a></p>
 
     
-</main></body>
+</main><script>
+const active = document.querySelector('nav [aria-current]');
+if (active) {
+    const menu = active.parentElement;
+    if (menu.scrollWidth > menu.clientWidth) {
+        menu.scrollLeft = active.offsetLeft - (menu.clientWidth - active.offsetWidth) / 2;
+    } else if (menu.scrollHeight > menu.clientHeight) {
+        menu.scrollTop = active.offsetTop - menu.clientHeight / 2;
+    }
+}
+</script></body>
 </html>

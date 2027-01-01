@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="generator" content="rustdoc">
-    <title>13　桁あふれを設計する</title>
+    <title>13　文字列と補間</title>
 
     
     
@@ -38,10 +38,27 @@ hr{border:0;border-top:1px solid #d7e1dd;margin-top:3em}
 @media(max-width:900px){nav{position:static;width:100%;white-space:nowrap;padding:8px}nav a{display:inline-block}nav a:first-child{margin:0;border:0}nav a:first-child img{display:inline-block;vertical-align:middle;width:99px;height:33px;margin:0 10px 0 0}main{margin:0;padding:14px 5vw 60px}pre{padding:14px}}
 @media print{nav{display:none}main{margin:0;padding:0}pre{white-space:pre-wrap;break-inside:avoid;print-color-adjust:exact}}
 *,*::before,*::after{font-variant-ligatures:none!important}
+
+/* Keep each example adjacent to its result so both fit on a laptop screen. */
+main{max-width:1320px;padding-top:26px}
+main h1{margin:0 0 .25em}
+main h1+p{margin:0 0 1.25em;font-size:.9em}
+main pre{margin:12px 0;padding:14px 20px;line-height:1.55}
+main pre code{padding:0}
+.language-output:before,.language-error:before{display:block;font:600 12px/1.2 system-ui,sans-serif;letter-spacing:.08em;margin-bottom:8px;user-select:none}
+.language-output:before{content:"Output";color:#176457}
+.language-error:before{content:"Diagnostic"}
+:lang(ja).language-output:before{content:"実行結果"}
+:lang(ja).language-error:before{content:"診断"}
+main hr{margin-top:1.75em}
+main hr+p{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;font-size:.93em}
+main hr+p a:last-child{background:#155b54;color:white;border-radius:6px;text-decoration:none;padding:6px 14px}
+main hr+p a:last-child:hover{background:#0b413e}
+@media(max-width:900px){main{padding-top:16px}main hr+p{font-size:.86em}main pre{padding:12px}}
 </style><link rel="icon" href="../favicon.png" type="image/png" sizes="64x64">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml" sizes="any">
 </head>
-<body><nav><a href="README.ja.html"><img src="../logo.png" alt="Bija" width="150" height="50">入門ガイド</a><a href="01.ja.html">01　Hello, World!</a><a href="02.ja.html">02　レシートに値を印字する</a><a href="03.ja.html">03　境界で送料を切り替える</a><a href="04.ja.html">04　何度でも繰り返す</a><a href="05.ja.html">05　制作①　送料込みの見積もり</a><a href="06.ja.html">06　日本語の「1文字」を測る</a><a href="07.ja.html">07　配列とリストで明細を持つ</a><a href="08.ja.html">08　キーで探し、集合で比べる</a><a href="09.ja.html">09　商品と操作をひとまとまりにする</a><a href="10.ja.html">10　読み取る、書き換える、引き取る</a><a href="11.ja.html">11　借りた値はいつまで使えるか</a><a href="12.ja.html">12　配送方法と失敗を型で表す</a><a aria-current="page" href="13.ja.html">13　桁あふれを設計する</a><a href="14.ja.html">14　型を変えて同じ処理を使う</a><a href="15.ja.html">15　二つのファイルに分ける</a><a href="16.ja.html">16　引数と標準入力で受け取る</a><a href="17.ja.html">17　制作②　CSVの売上集計ツール</a><a href="18.ja.html">18　関数から出るときの後始末</a><a href="19.ja.html">19　再帰で木をたどる</a><a href="20.ja.html">20　制作③　UARTに1文字送る</a><a href="21.ja.html">21　修了制作　日次売上レポート</a><a href="reference.ja.html">復習と索引</a></nav><main><a href="../index.html">← Bija ホーム</a><p><small>試作版の入門ガイドです。コードと実行結果はこのまま読めます。手元での実行や演習の採点には、<a href="https://github.com/unhurriedhelix129/bija">開発リポジトリ</a>が必要です。</small></p>
+<body><nav><a href="README.ja.html"><img src="../logo.png" alt="Bija" width="150" height="50">Bija ツアー</a><a href="01.ja.html">01　Hello, World!</a><a href="02.ja.html">02　変数と定数</a><a href="03.ja.html">03　型と型推論</a><a href="04.ja.html">04　算術演算</a><a href="05.ja.html">05　比較と論理演算</a><a href="06.ja.html">06　関数</a><a href="07.ja.html">07　名前付き引数と既定値</a><a href="08.ja.html">08　if</a><a href="09.ja.html">09　when</a><a href="10.ja.html">10　match</a><a href="11.ja.html">11　for と範囲</a><a href="12.ja.html">12　繰り返しの制御</a><a aria-current="page" href="13.ja.html">13　文字列と補間</a><a href="14.ja.html">14　文字列の長さ</a><a href="15.ja.html">15　配列</a><a href="16.ja.html">16　リスト</a><a href="17.ja.html">17　スライス</a><a href="18.ja.html">18　タプル</a><a href="19.ja.html">19　マップ</a><a href="20.ja.html">20　集合</a><a href="21.ja.html">21　構造体</a><a href="22.ja.html">22　メソッド</a><a href="23.ja.html">23　読み取りと変更</a><a href="24.ja.html">24　所有権の移動</a><a href="25.ja.html">25　借用の寿命</a><a href="26.ja.html">26　列挙型</a><a href="27.ja.html">27　Option</a><a href="28.ja.html">28　Result</a><a href="29.ja.html">29　try</a><a href="30.ja.html">30　defer</a><a href="31.ja.html">31　型エイリアス</a><a href="32.ja.html">32　ジェネリクスと型制約</a><a href="33.ja.html">33　パイプライン</a><a href="34.ja.html">34　型変換</a><a href="35.ja.html">35　モジュール</a><a href="36.ja.html">36　実行プロファイル</a><a href="reference.ja.html">早見表</a><a href="../index.html">← Bija</a></nav><main>
     <!--[if lte IE 8]>
     <div class="warning">
         This old browser is unsupported and will most likely display funky
@@ -50,62 +67,25 @@ hr{border:0;border-top:1px solid #d7e1dd;margin-top:3em}
     <![endif]-->
 
     
-    <h1 class="title">13　桁あふれを設計する</h1>
+    <h1 class="title">13　文字列と補間</h1>
     <p><a href="13.html">English</a> · <strong>日本語</strong></p>
-<p>← <a href="12.ja.html">12 配送方法と失敗を型で表す</a>　·　<a href="README.ja.html">目次</a>　·　<a href="14.ja.html">14 型を変えて同じ処理を使う</a> →</p>
-<p><strong>この章の目標</strong>　整数の幅を決め、停止・折り返し・飽和・失敗の通知を選ぶ。</p>
-<p>8ビットで255の次を数えます。時計なら一周、音量なら上限で止め、金額なら異常を伝えたいはずです。</p>
-<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">let</span> high <span class="type">Byte</span> = <span class="constant">255</span>
-<span class="function">print</span>(<span class="function">wrapping_add</span>(high, <span class="constant">1</span>))
-<span class="function">print</span>(<span class="function">saturating_add</span>(high, <span class="constant">1</span>))
-<span class="keyword">match</span> <span class="function">checked_add</span>(high, <span class="constant">1</span>):
-	<span class="constant">Some</span>(n):
-		<span class="function">print</span>(n)
-	<span class="constant">None</span>:
-		<span class="function">print</span>(<span class="string">"上限超過"</span>)
-.</code></pre></div>
-<p>実行結果</p>
-<div class="example-wrap"><pre class="language-output"><code>0
-255
-上限超過</code></pre></div>
-<p><code>I8/I16/I32/I64</code> は符号付き、<code>U8/U16/U32/U64</code> は符号なし。<code>Int</code> は <code>I64</code>、<code>UInt</code> は <code>U64</code>、<code>Byte</code> は <code>U8</code> の別名です。普通の加算はビルド設定によらず範囲超過で止まります。既知なら検査時、実行中に分かれば <code>R_OVERFLOW</code> です。</p>
-<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">let</span> value = <span class="constant">256</span> <span class="keyword">as</span> <span class="type">Byte</span>
-<span class="function">print</span>(value)</code></pre></div>
-<p>予想される診断</p>
-<div class="example-wrap"><pre class="language-error"><code>E_OVERFLOW</code></pre></div>
-<p><code>as</code> は値が収まるか検査します。広げるときも明示します。小数を使わず金額を扱うなら、円やセントなど単位を決めて整数にします。</p>
-<h2 id="2バイトから番号を復元する"><a class="doc-anchor" href="#2%E3%83%90%E3%82%A4%E3%83%88%E3%81%8B%E3%82%89%E7%95%AA%E5%8F%B7%E3%82%92%E5%BE%A9%E5%85%83%E3%81%99%E3%82%8B">§</a>2バイトから番号を復元する</h2><div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">pack</span>(high <span class="type">Byte</span>, low <span class="type">Byte</span>) <span class="type">U16</span>:
-	<span class="keyword">return</span> ((high <span class="keyword">as</span> <span class="type">U16</span>) &lt;&lt; <span class="constant">8</span>) | (low <span class="keyword">as</span> <span class="type">U16</span>)
-.
-<span class="keyword">fn</span> <span class="function">main</span>():
-	<span class="keyword">let</span> port = <span class="function">pack</span>(<span class="constant">1</span>, <span class="constant">187</span>)
-	<span class="function">print</span>(port)
-	<span class="function">print</span>(port &gt;&gt; <span class="constant">8</span>)
-	<span class="function">print</span>(port <span class="mark">&amp;</span> <span class="constant">255</span>)
-.</code></pre></div>
-<p>実行結果</p>
-<div class="example-wrap"><pre class="language-output"><code>443
-1
-187</code></pre></div>
-<p><code>1 × 256 + 187</code> が443です。8ビットのまま8桁シフトできないので、先に16ビットへ広げます。<code>|</code> でビットを合わせ、<code>&amp;</code> で特定のビットを残し、<code>^</code> で異なるビットを取得、<code>~</code> で反転します。シフト量は0以上、型のビット幅未満です。</p>
-<h2 id="腕試し"><a class="doc-anchor" href="#%E8%85%95%E8%A9%A6%E3%81%97">§</a>腕試し</h2>
-<p>商品の金額が <code>Int</code> の最大値のとき、さらに1を加えられなければ <code>加算不可</code> と表示してください。</p>
-<p>自分の解答を <code>answer.bija</code> に保存して確認します。</p>
-<div class="example-wrap"><pre class="language-sh"><code>cargo run --quiet --example tutorial -- 13 answer.bija</code></pre></div><details>
-<summary>ヒントと解答例を開く</summary>
-<p>計算した後に調べると、その前に停止します。<code>checked_add</code> に2値を渡します。</p>
-<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">let</span> amount <span class="type">Int</span> = <span class="constant">9223372036854775807</span>
-<span class="keyword">match</span> <span class="function">checked_add</span>(amount, <span class="constant">1</span>):
-	<span class="constant">Some</span>(total):
-		<span class="function">print</span>(total)
-	<span class="constant">None</span>:
-		<span class="function">print</span>(<span class="string">"加算不可"</span>)
-.</code></pre></div>
-<p>実行結果</p>
-<div class="example-wrap"><pre class="language-output"><code>加算不可</code></pre></div></details>
+<p>文字列の中で <code>${…}</code> を使うと、式の値をその位置に埋め込めます。</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">let</span> n = <span class="constant">4</span>
+<span class="function">print</span>(<span class="string">"</span><span class="mark">${n}</span><span class="string"> * 2 = </span><span class="mark">${n * 2}</span><span class="string">"</span>)</code></pre></div><div class="example-wrap"><pre class="language-output"><code>4 * 2 = 8</code></pre></div>
+<p>変数名だけでも波括弧が必要です。文字列をつなぐときも補間を使います。</p>
 <hr />
-<p>← <a href="12.ja.html">12 配送方法と失敗を型で表す</a>　·　<a href="README.ja.html">目次</a>　·　<a href="14.ja.html">14 型を変えて同じ処理を使う</a> →</p>
+<p><a href="12.ja.html">← 繰り返しの制御</a> <a href="README.ja.html">目次</a> <a href="14.ja.html">文字列の長さ →</a></p>
 
     
-</main></body>
+</main><script>
+const active = document.querySelector('nav [aria-current]');
+if (active) {
+    const menu = active.parentElement;
+    if (menu.scrollWidth > menu.clientWidth) {
+        menu.scrollLeft = active.offsetLeft - (menu.clientWidth - active.offsetWidth) / 2;
+    } else if (menu.scrollHeight > menu.clientHeight) {
+        menu.scrollTop = active.offsetTop - menu.clientHeight / 2;
+    }
+}
+</script></body>
 </html>

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="generator" content="rustdoc">
-    <title>20　制作③　UARTに1文字送る</title>
+    <title>20　集合</title>
 
     
     
@@ -38,10 +38,27 @@ hr{border:0;border-top:1px solid #d7e1dd;margin-top:3em}
 @media(max-width:900px){nav{position:static;width:100%;white-space:nowrap;padding:8px}nav a{display:inline-block}nav a:first-child{margin:0;border:0}nav a:first-child img{display:inline-block;vertical-align:middle;width:99px;height:33px;margin:0 10px 0 0}main{margin:0;padding:14px 5vw 60px}pre{padding:14px}}
 @media print{nav{display:none}main{margin:0;padding:0}pre{white-space:pre-wrap;break-inside:avoid;print-color-adjust:exact}}
 *,*::before,*::after{font-variant-ligatures:none!important}
+
+/* Keep each example adjacent to its result so both fit on a laptop screen. */
+main{max-width:1320px;padding-top:26px}
+main h1{margin:0 0 .25em}
+main h1+p{margin:0 0 1.25em;font-size:.9em}
+main pre{margin:12px 0;padding:14px 20px;line-height:1.55}
+main pre code{padding:0}
+.language-output:before,.language-error:before{display:block;font:600 12px/1.2 system-ui,sans-serif;letter-spacing:.08em;margin-bottom:8px;user-select:none}
+.language-output:before{content:"Output";color:#176457}
+.language-error:before{content:"Diagnostic"}
+:lang(ja).language-output:before{content:"実行結果"}
+:lang(ja).language-error:before{content:"診断"}
+main hr{margin-top:1.75em}
+main hr+p{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;font-size:.93em}
+main hr+p a:last-child{background:#155b54;color:white;border-radius:6px;text-decoration:none;padding:6px 14px}
+main hr+p a:last-child:hover{background:#0b413e}
+@media(max-width:900px){main{padding-top:16px}main hr+p{font-size:.86em}main pre{padding:12px}}
 </style><link rel="icon" href="../favicon.png" type="image/png" sizes="64x64">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml" sizes="any">
 </head>
-<body><nav><a href="README.ja.html"><img src="../logo.png" alt="Bija" width="150" height="50">入門ガイド</a><a href="01.ja.html">01　Hello, World!</a><a href="02.ja.html">02　レシートに値を印字する</a><a href="03.ja.html">03　境界で送料を切り替える</a><a href="04.ja.html">04　何度でも繰り返す</a><a href="05.ja.html">05　制作①　送料込みの見積もり</a><a href="06.ja.html">06　日本語の「1文字」を測る</a><a href="07.ja.html">07　配列とリストで明細を持つ</a><a href="08.ja.html">08　キーで探し、集合で比べる</a><a href="09.ja.html">09　商品と操作をひとまとまりにする</a><a href="10.ja.html">10　読み取る、書き換える、引き取る</a><a href="11.ja.html">11　借りた値はいつまで使えるか</a><a href="12.ja.html">12　配送方法と失敗を型で表す</a><a href="13.ja.html">13　桁あふれを設計する</a><a href="14.ja.html">14　型を変えて同じ処理を使う</a><a href="15.ja.html">15　二つのファイルに分ける</a><a href="16.ja.html">16　引数と標準入力で受け取る</a><a href="17.ja.html">17　制作②　CSVの売上集計ツール</a><a href="18.ja.html">18　関数から出るときの後始末</a><a href="19.ja.html">19　再帰で木をたどる</a><a aria-current="page" href="20.ja.html">20　制作③　UARTに1文字送る</a><a href="21.ja.html">21　修了制作　日次売上レポート</a><a href="reference.ja.html">復習と索引</a></nav><main><a href="../index.html">← Bija ホーム</a><p><small>試作版の入門ガイドです。コードと実行結果はこのまま読めます。手元での実行や演習の採点には、<a href="https://github.com/unhurriedhelix129/bija">開発リポジトリ</a>が必要です。</small></p>
+<body><nav><a href="README.ja.html"><img src="../logo.png" alt="Bija" width="150" height="50">Bija ツアー</a><a href="01.ja.html">01　Hello, World!</a><a href="02.ja.html">02　変数と定数</a><a href="03.ja.html">03　型と型推論</a><a href="04.ja.html">04　算術演算</a><a href="05.ja.html">05　比較と論理演算</a><a href="06.ja.html">06　関数</a><a href="07.ja.html">07　名前付き引数と既定値</a><a href="08.ja.html">08　if</a><a href="09.ja.html">09　when</a><a href="10.ja.html">10　match</a><a href="11.ja.html">11　for と範囲</a><a href="12.ja.html">12　繰り返しの制御</a><a href="13.ja.html">13　文字列と補間</a><a href="14.ja.html">14　文字列の長さ</a><a href="15.ja.html">15　配列</a><a href="16.ja.html">16　リスト</a><a href="17.ja.html">17　スライス</a><a href="18.ja.html">18　タプル</a><a href="19.ja.html">19　マップ</a><a aria-current="page" href="20.ja.html">20　集合</a><a href="21.ja.html">21　構造体</a><a href="22.ja.html">22　メソッド</a><a href="23.ja.html">23　読み取りと変更</a><a href="24.ja.html">24　所有権の移動</a><a href="25.ja.html">25　借用の寿命</a><a href="26.ja.html">26　列挙型</a><a href="27.ja.html">27　Option</a><a href="28.ja.html">28　Result</a><a href="29.ja.html">29　try</a><a href="30.ja.html">30　defer</a><a href="31.ja.html">31　型エイリアス</a><a href="32.ja.html">32　ジェネリクスと型制約</a><a href="33.ja.html">33　パイプライン</a><a href="34.ja.html">34　型変換</a><a href="35.ja.html">35　モジュール</a><a href="36.ja.html">36　実行プロファイル</a><a href="reference.ja.html">早見表</a><a href="../index.html">← Bija</a></nav><main>
     <!--[if lte IE 8]>
     <div class="warning">
         This old browser is unsupported and will most likely display funky
@@ -50,77 +67,28 @@ hr{border:0;border-top:1px solid #d7e1dd;margin-top:3em}
     <![endif]-->
 
     
-    <h1 class="title">20　制作③　UARTに1文字送る</h1>
+    <h1 class="title">20　集合</h1>
     <p><a href="20.html">English</a> · <strong>日本語</strong></p>
-<p>← <a href="19.ja.html">19 再帰で木をたどる</a>　·　<a href="README.ja.html">目次</a>　·　<a href="21.ja.html">21 修了制作　日次売上レポート</a> →</p>
-<p><strong>この章の目標</strong>　System の制約と危険操作の許可を理解し、仮想ボード用の出力を作る。</p>
-<p>第1章の <code>print</code> は出力先を処理系に任せました。最後は1文字を送るために装置の準備ができているか自分で調べます。まずホスト上の模擬装置で試します。</p>
-<h2 id="権限が足りない例"><a class="doc-anchor" href="#%E6%A8%A9%E9%99%90%E3%81%8C%E8%B6%B3%E3%82%8A%E3%81%AA%E3%81%84%E4%BE%8B">§</a>権限が足りない例</h2><div class="example-wrap"><pre class="language-bija"><code><span class="keyword">unsafe</span>(mmio, <span class="string">"送信状態を読む"</span>):
-	<span class="keyword">let</span> state = <span class="function">mmio_read_u32</span>(<span class="constant">150994968</span>)
-	<span class="function">print</span>(state)
-.</code></pre></div>
-<p>予想される診断</p>
-<div class="example-wrap"><pre class="language-error"><code>E_SYSTEM</code></pre></div>
-<p>既定の Application は危険操作を禁止しています。System を選んでも、操作の種類と理由をブロックに記す必要があります。System は標準入力や動的な <code>Box</code>、Map、Set なども使えません。</p>
-<h2 id="送信手順を追う"><a class="doc-anchor" href="#%E9%80%81%E4%BF%A1%E6%89%8B%E9%A0%86%E3%82%92%E8%BF%BD%E3%81%86">§</a>送信手順を追う</h2><div class="example-wrap"><pre class="language-bija"><code><span class="keyword">unsafe</span> <span class="keyword">fn</span> <span class="function">uart_send</span>(byte <span class="type">Byte</span>) <span class="type">Bool</span>:
-	<span class="keyword">unsafe</span>(mmio, <span class="string">"virt の UART の状態とデータに32ビット幅でアクセスする"</span>):
-		<span class="keyword">let</span> data <span class="type">U64</span> = <span class="constant">150994944</span>  <span class="comment">// 0x09000000</span>
-		<span class="keyword">let</span> flags <span class="type">U64</span> = <span class="constant">150994968</span> <span class="comment">// 0x09000018</span>
-		<span class="keyword">let</span> full <span class="type">U32</span> = <span class="constant">32</span>
-		<span class="keyword">for</span> attempt <span class="keyword">in</span> <span class="constant">1</span><span class="mark">..</span><span class="constant">100000</span>:
-			<span class="keyword">let</span> status = <span class="function">mmio_read_u32</span>(flags)
-			<span class="keyword">if</span> (status <span class="mark">&amp;</span> full) == <span class="constant">0</span>:
-				<span class="function">mmio_write_u32</span>(data, byte <span class="keyword">as</span> <span class="type">U32</span>)
-				<span class="keyword">return</span> <span class="constant">true</span>
-			.
-		.
-	.
-	<span class="keyword">return</span> <span class="constant">false</span>
-.
-
-<span class="keyword">fn</span> <span class="function">main</span>():
-	<span class="keyword">unsafe</span>(call, <span class="string">"virt UART is initialized and exclusively owned at boot"</span>):
-		<span class="keyword">let</span> sent = <span class="function">uart_send</span>(<span class="constant">65</span>)
-		<span class="function">print</span>(sent)
-	.
-.</code></pre></div>
-<p>実行結果</p>
-<div class="example-wrap"><pre class="language-output"><code>Atrue</code></pre></div>
-<ol>
-<li><code>main</code> が装置の初期化と独占を保証した上で <code>unsafe(call, …)</code> を使います。<code>unsafe fn</code> は呼び出し元に前提を課します。</li>
-<li>本体で <code>unsafe(mmio, …)</code> を別に開きます。状態レジスターのビット5が0なら送れます。<code>32</code> は <code>1 &lt;&lt; 5</code> です。</li>
-<li>65を32ビットに広げて書き込みます。下位8ビットの <code>A</code> に続いて <code>print(sent)</code> が <code>true</code> と改行を出します。送れなければ10万回で打ち切ります。</li>
-</ol>
-<p>許可は一番内側のブロックだけで有効です。所有権や借用の検査は続きます。VM は常に送信可能と答え、実メモリには触れません。指定外のアドレスや方向は <code>R_MMIO</code> です。</p>
-<h2 id="検査監査ビルド"><a class="doc-anchor" href="#%E6%A4%9C%E6%9F%BB%E7%9B%A3%E6%9F%BB%E3%83%93%E3%83%AB%E3%83%89">§</a>検査・監査・ビルド</h2><div class="example-wrap"><pre class="language-sh"><code>bija check --profile system examples/virt/uart.bija
-bija audit examples/virt/uart.bija
-bija run --profile system examples/virt/uart.bija
-bija build --target aarch64-virt examples/virt/uart.bija -o target/lesson-uart.bin</code></pre></div>
-<p>最後のビルドは任意です。必要なツールと仮想ボードでの起動手順はARM64ガイドで確認できます。<code>audit</code> は位置・関数・種類・理由を示します。書かれた理由が正しいかは人が判断します。生成したイメージはこの virt ボード専用です。</p>
-<h2 id="次に読むもの"><a class="doc-anchor" href="#%E6%AC%A1%E3%81%AB%E8%AA%AD%E3%82%80%E3%82%82%E3%81%AE">§</a>次に読むもの</h2>
-<p>セルフホストの章で、Bijaで書かれたコンパイラを再構築できます。対応する言語機能には差があるため、この教材の動作基準は引き続きRust製処理系です。</p>
-<h2 id="ホストとボードの違い"><a class="doc-anchor" href="#%E3%83%9B%E3%82%B9%E3%83%88%E3%81%A8%E3%83%9C%E3%83%BC%E3%83%89%E3%81%AE%E9%81%95%E3%81%84">§</a>ホストとボードの違い</h2>
-<p><code>--profile system</code> は機能を制限します。ホストのVMやホスト向け実行ファイルは内部でヒープを使います。<code>--target aarch64-virt</code> は出力先も変え、使用できる命令をさらに絞ります。固定容量の節プールの例はホストのSystemで実験するもので、現在のARM64出力では配列と列挙型が使えません。</p>
-<h2 id="腕試し"><a class="doc-anchor" href="#%E8%85%95%E8%A9%A6%E3%81%97">§</a>腕試し</h2>
-<p>模擬UARTの状態レジスターを一度だけ読み、送信可能なら <code>ready</code> と出します。System で実行してください。</p>
-<p>自分の解答を <code>answer.bija</code> に保存して確認します。</p>
-<div class="example-wrap"><pre class="language-sh"><code>cargo run --quiet --example tutorial -- 20 answer.bija</code></pre></div><details>
-<summary>ヒントと解答例を開く</summary>
-<p>状態を読むだけなので <code>call</code> は不要です。<code>mmio</code> を使う範囲を狭くします。</p>
-<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">main</span>():
-	<span class="keyword">let</span> flags <span class="type">U64</span> = <span class="constant">150994968</span>
-	<span class="keyword">unsafe</span>(mmio, <span class="string">"virt UART の状態だけを読み取る"</span>):
-		<span class="keyword">let</span> state = <span class="function">mmio_read_u32</span>(flags)
-		<span class="keyword">if</span> (state <span class="mark">&amp;</span> <span class="constant">32</span>) == <span class="constant">0</span>:
-			<span class="function">print</span>(<span class="string">"ready"</span>)
-		.
-	.
-.</code></pre></div>
-<p>実行結果</p>
-<div class="example-wrap"><pre class="language-output"><code>ready</code></pre></div></details>
+<p><code>Set{T}</code> は要素の重複を持たない集合です。<code>a.difference(b)</code> は <code>a</code> だけに含まれる要素を集めます。</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">let</span> a <span class="type">Set</span>{<span class="type">Int</span>} = [<span class="constant">1</span>, <span class="constant">2</span>, <span class="constant">3</span>]
+<span class="keyword">let</span> b <span class="type">Set</span>{<span class="type">Int</span>} = [<span class="constant">1</span>, <span class="constant">3</span>]
+<span class="keyword">for</span> n <span class="keyword">in</span> a.<span class="function">difference</span>(b):
+	<span class="function">print</span>(n)
+.</code></pre></div><div class="example-wrap"><pre class="language-output"><code>2</code></pre></div>
+<p><code>1</code> と <code>3</code> は両方に含まれるので、差集合には <code>2</code> だけが残ります。</p>
 <hr />
-<p>← <a href="19.ja.html">19 再帰で木をたどる</a>　·　<a href="README.ja.html">目次</a>　·　<a href="21.ja.html">21 修了制作　日次売上レポート</a> →</p>
+<p><a href="19.ja.html">← マップ</a> <a href="README.ja.html">目次</a> <a href="21.ja.html">構造体 →</a></p>
 
     
-</main></body>
+</main><script>
+const active = document.querySelector('nav [aria-current]');
+if (active) {
+    const menu = active.parentElement;
+    if (menu.scrollWidth > menu.clientWidth) {
+        menu.scrollLeft = active.offsetLeft - (menu.clientWidth - active.offsetWidth) / 2;
+    } else if (menu.scrollHeight > menu.clientHeight) {
+        menu.scrollTop = active.offsetTop - menu.clientHeight / 2;
+    }
+}
+</script></body>
 </html>
