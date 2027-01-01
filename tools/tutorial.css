@@ -9,7 +9,7 @@ nav a:hover{background:#dbe7e4}
 nav [aria-current]{color:white;background:#155b54}
 /* Reserve the fixed menu first. Center the reading column in the remaining space
    without increasing its padding when the viewport grows. */
-@media(min-width:901px){body{padding-left:294px}}
+@media(min-width:901px){body{--sidebar:294px;padding-left:var(--sidebar)}}
 main{max-width:928px;margin-inline:auto;padding:26px clamp(20px,5vw,56px) 96px;overflow-wrap:anywhere}
 h1,h2,h3{line-height:1.45;letter-spacing:.02em}
 h1{font-size:clamp(24px,3vw,34px)}
@@ -42,8 +42,32 @@ main pre code{padding:0}
 .language-error:before{content:"Diagnostic"}
 :lang(ja).language-output:before{content:"実行結果"}
 :lang(ja).language-error:before{content:"診断"}
-main hr{margin-top:1.75em}
-main hr+p{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;font-size:.93em}
-main hr+p a:last-child{background:#155b54;color:white;border-radius:6px;text-decoration:none;padding:6px 14px}
-main hr+p a:last-child:hover{background:#0b413e}
-@media(max-width:900px){main{padding-top:16px}main hr+p{font-size:.86em}main pre{padding:12px}}
+@media(max-width:900px){main{padding-top:16px}main pre{padding:12px}}
+
+/* Reserve the same three targets even when page one has no previous link. */
+@media screen{
+  html{scrollbar-gutter:stable;scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+  main hr{display:none}
+  main hr+p{
+    position:fixed;z-index:2;bottom:0;left:var(--sidebar,0px);right:0;margin:0;
+    padding:12px max(12px,calc((100% - var(--sidebar,0px) - 816px)/2)) calc(12px + env(safe-area-inset-bottom));
+    display:grid;grid-template-columns:minmax(0,1fr) clamp(76px,12vw,112px) minmax(0,1fr);
+    gap:8px;background:#fcfbf7;border-top:1px solid #d7e1dd;font-size:.93em
+  }
+  main hr+p a{
+    grid-row:1;width:100%;max-width:256px;min-width:0;padding:0 10px;
+    line-height:46px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    text-align:center;border-radius:7px;text-decoration:none;font-weight:600
+  }
+  main hr+p a:first-child:nth-last-child(3){grid-column:1;background:#e5f0ec}
+  main hr+p a:nth-last-child(2){grid-column:2}
+  main hr+p a:last-child{grid-column:3;justify-self:end;background:#155b54;color:white}
+  main hr+p a:hover{background:#d4e6df}
+  main hr+p a:last-child:hover{background:#0b413e}
+  main hr+p a:focus-visible{outline:3px solid #e86032;outline-offset:2px}
+}
+@media screen and (max-width:600px){
+  main hr+p{gap:4px;font-size:.85em}
+  main hr+p a{padding:0 4px}
+}
