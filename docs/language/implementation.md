@@ -2,7 +2,7 @@
 
 **English** · [日本語](最小処理系.md)
 
-The Rust implementation defines current behavior. See the [specification](../specification.md) for syntax and the [tutorial](../tutorial/README.md) for runnable programs.
+The Rust implementation defines current behavior. See the [specification](../specification.md) for syntax and the [tour](../tutorial/README.md) for runnable programs.
 
 ## Build and exercise the compiler
 

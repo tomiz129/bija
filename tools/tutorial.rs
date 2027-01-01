@@ -3,7 +3,7 @@ mod book;
 use bija::{Profile, Sources, compile_with_profile};
 use std::{env, ffi::OsString, fs, path::Path};
 
-const LESSONS: usize = 21;
+const LESSONS: usize = 36;
 
 type Outcome = Result<(), String>;
 
@@ -81,66 +81,55 @@ fn lesson(n: usize, answer: Option<&Path>) -> Result<usize, String> {
     let text = fs::read_to_string(&path)
         .map_err(|e| format!("{path} {e}"))?
         .replace("\r\n", "\n");
-    let (body, exercise) = text
-        .split_once("\n## Exercise\n")
-        .ok_or("腕試しがありません")?;
     let mut count = 0;
-    for (part, is_exercise) in [(body, false), (exercise, true)] {
-        let mut cases = 0;
-        if answer.is_some() && !is_exercise {
-            continue;
-        }
-        let mut source = None;
-        let mut input = None;
-        let mut pending = false;
-        let blocks = part.split("```").collect::<Vec<_>>();
-        if blocks.len() % 2 == 0 {
-            return Err(format!("{path} 閉じていないコード欄があります"));
-        }
-        for block in blocks.into_iter().skip(1).step_by(2) {
-            let (mode, code) = block.split_once('\n').ok_or("コードの開始行が不正です")?;
-            match mode {
-                "sh" | "csv" => (),
-                k if k.starts_with("bija-module ") => {
-                    same_file(k.trim_start_matches("bija-module "), code)?
-                }
-                _ if mode == "bija"
-                    || mode == "bija system"
-                    || mode.starts_with("bija file ")
-                    || mode.starts_with("bija args ") =>
-                {
-                    if is_exercise && source.is_some() {
-                        return Err(format!("{path} 解答例は1個にしてください"));
-                    }
-                    if pending {
-                        return Err(format!("{path} 期待結果がありません"));
-                    }
-                    source = Some((mode, code));
-                    pending = true;
-                }
-                "input" => {
-                    if input.replace(code).is_some() {
-                        return Err("入力が重複しています".into());
-                    }
-                    pending = true;
-                }
-                "output" | "error" => {
-                    let (config, src) = source.ok_or("対応するコードがありません")?;
-                    if !pending {
-                        return Err("結果が重複しています".into());
-                    }
-                    count += 1;
-                    cases += 1;
-                    check_example(config, src, input.take().unwrap_or(""), mode, code, answer)
-                        .map_err(|e| format!("{path} 例{count}\n{e}"))?;
-                    pending = false;
-                }
-                _ => return Err(format!("未対応のコード欄 {mode}")),
+    let part = text.as_str();
+    let mut source = None;
+    let mut input = None;
+    let mut pending = false;
+    let blocks = part.split("```").collect::<Vec<_>>();
+    if blocks.len() % 2 == 0 {
+        return Err(format!("{path} 閉じていないコード欄があります"));
+    }
+    for block in blocks.into_iter().skip(1).step_by(2) {
+        let (mode, code) = block.split_once('\n').ok_or("コードの開始行が不正です")?;
+        match mode {
+            "sh" | "csv" => (),
+            k if k.starts_with("bija-module ") => {
+                same_file(k.trim_start_matches("bija-module "), code)?
             }
+            _ if mode == "bija"
+                || mode == "bija system"
+                || mode.starts_with("bija file ")
+                || mode.starts_with("bija args ") =>
+            {
+                if pending {
+                    return Err(format!("{path} 期待結果がありません"));
+                }
+                source = Some((mode, code));
+                pending = true;
+            }
+            "input" => {
+                if input.replace(code).is_some() {
+                    return Err("入力が重複しています".into());
+                }
+                pending = true;
+            }
+            "output" | "error" => {
+                let (config, src) = source.ok_or("対応するコードがありません")?;
+                if !pending {
+                    return Err("結果が重複しています".into());
+                }
+                count += 1;
+
+                check_example(config, src, input.take().unwrap_or(""), mode, code, answer)
+                    .map_err(|e| format!("{path} 例{count}\n{e}"))?;
+                pending = false;
+            }
+            _ => return Err(format!("未対応のコード欄 {mode}")),
         }
-        if pending || cases == 0 {
-            return Err(format!("{path} コードと結果を確認してください"));
-        }
+    }
+    if pending || count == 0 {
+        return Err(format!("{path} コードと結果を確認してください"));
     }
     Ok(count)
 }
@@ -154,21 +143,16 @@ fn main() -> Outcome {
     let n = first
         .and_then(|a| a.to_str()?.parse::<usize>().ok())
         .filter(|n| (1..=LESSONS).contains(n))
-        .ok_or("cargo run --example tutorial -- 章番号 [自分の解答.bija]")?;
+        .ok_or("cargo run --example tutorial -- ページ番号 [比較するファイル.bija]")?;
     let answer = args.next();
     if args.next().is_some() {
-        return Err("解答は1ファイルを指定してください".into());
+        return Err("比較対象は1ファイルを指定してください".into());
     }
     let count = lesson(n, answer.as_deref().map(Path::new)).unwrap_or_else(|e| {
         eprintln!("{e}");
         std::process::exit(1);
     });
-    let what = if answer.is_some() {
-        "腕試し"
-    } else {
-        "掲載例と腕試し"
-    };
-    println!("第{n}章 {what} {count}件の結果が一致しました");
+    println!("ツアー {n:02} の実行結果が一致しました（{count}件）");
     Ok(())
 }
 
@@ -180,11 +164,11 @@ fn all_lessons() {
 }
 
 #[test]
-fn grade_the_submitted_file() {
+fn compare_a_local_file() {
     assert_eq!(
-        lesson(21, Some(Path::new("docs/tutorial/report.bija"))).unwrap(),
-        8
+        lesson(35, Some(Path::new("docs/tutorial/modules/main.bija"))).unwrap(),
+        1
     );
-    let mismatch = lesson(21, Some(Path::new("examples/hello.bija"))).unwrap_err();
+    let mismatch = lesson(35, Some(Path::new("examples/hello.bija"))).unwrap_err();
     assert!(mismatch.contains("実際の表示"), "{mismatch}");
 }

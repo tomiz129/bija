@@ -28,3 +28,20 @@ hr{border:0;border-top:1px solid #d7e1dd;margin-top:3em}
 @media(max-width:900px){nav{position:static;width:100%;white-space:nowrap;padding:8px}nav a{display:inline-block}nav a:first-child{margin:0;border:0}nav a:first-child img{display:inline-block;vertical-align:middle;width:99px;height:33px;margin:0 10px 0 0}main{margin:0;padding:14px 5vw 60px}pre{padding:14px}}
 @media print{nav{display:none}main{margin:0;padding:0}pre{white-space:pre-wrap;break-inside:avoid;print-color-adjust:exact}}
 *,*::before,*::after{font-variant-ligatures:none!important}
+
+/* Keep each example adjacent to its result so both fit on a laptop screen. */
+main{max-width:1320px;padding-top:26px}
+main h1{margin:0 0 .25em}
+main h1+p{margin:0 0 1.25em;font-size:.9em}
+main pre{margin:12px 0;padding:14px 20px;line-height:1.55}
+main pre code{padding:0}
+.language-output:before,.language-error:before{display:block;font:600 12px/1.2 system-ui,sans-serif;letter-spacing:.08em;margin-bottom:8px;user-select:none}
+.language-output:before{content:"Output";color:#176457}
+.language-error:before{content:"Diagnostic"}
+:lang(ja).language-output:before{content:"実行結果"}
+:lang(ja).language-error:before{content:"診断"}
+main hr{margin-top:1.75em}
+main hr+p{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;font-size:.93em}
+main hr+p a:last-child{background:#155b54;color:white;border-radius:6px;text-decoration:none;padding:6px 14px}
+main hr+p a:last-child:hover{background:#0b413e}
+@media(max-width:900px){main{padding-top:16px}main hr+p{font-size:.86em}main pre{padding:12px}}

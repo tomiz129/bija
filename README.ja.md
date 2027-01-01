@@ -8,7 +8,7 @@ Bija（ビージャ）は、**プログラミング言語そのものの UI/UX �
 
 「種」を意味する Bija には、小さなスクリプトをアプリケーションへ育てるという願いを込めています。現在は試作段階で、ホスト上のスクリプトや小さなアプリケーションを実行でき、一部の機能で ARM64 仮想ボードを起動できます。
 
-[全21章のチュートリアル](docs/tutorial/README.ja.md) ・ [言語仕様](docs/言語仕様.md) ・ [エディター設定](tools/vscode/README.ja.md)
+[Bija ツアー](docs/tutorial/README.ja.md) ・ [言語仕様](docs/言語仕様.md) ・ [エディター設定](tools/vscode/README.ja.md)
 
 ## 3つの設計思想
 
@@ -198,13 +198,13 @@ cargo test --release --locked --test examples_build -- --ignored --nocapture
 
 [Bijaで書いたコンパイラ](bootstrap/compiler.bija)は、Clang を使い、Rust がない環境でも `mkdir -p target` と `sh tools/selfhost.sh target/bija-native` で再構築できます。再構築後は `sh tools/selfhost.sh run examples/total.bija -- 1,2 3` で合計を計算できます。対応する文法はBijaの一部です。[再構築の手順と制限](docs/言語仕様.md#selfhost)を確認できます。
 
-`cargo run --quiet --example tutorial -- --html` で色付きのチュートリアルを生成できます。ブラウザーで `target/tutorial/01.html` を開いてください。[エディターで色分けと整形を使う](tools/vscode/README.ja.md)
+`cargo run --quiet --example tutorial -- --html` でシンタックスハイライト付きのツアーを生成できます。ブラウザーで `target/tutorial/01.ja.html` を開いてください。[エディターで色分けと整形を使う](tools/vscode/README.ja.md)
 
 ## 学習と資料
 
-**[Bijaを手で覚える ── 全21章のチュートリアル](docs/tutorial/README.ja.md)**
+**[Bija ツアー](docs/tutorial/README.ja.md)**
 
-[Hello, World!](docs/tutorial/01.ja.md) から始め、[CSVの売上集計](docs/tutorial/17.ja.md)や[仮想ボードへのシリアル出力](docs/tutorial/20.ja.md)を作ります。各章の演習には手元で解答を確認するコマンドがあります。[エラー別の索引](docs/tutorial/reference.ja.md)も使えます。
+[Hello, World!](docs/tutorial/01.ja.md) から始め、[スライス](docs/tutorial/17.ja.md)や[所有権の移動](docs/tutorial/24.ja.md)を短いコードで確認できます。[早見表](docs/tutorial/reference.ja.md)から記号別に探せます。
 
 **[Bija言語仕様 ── 例を動かしながら読む](docs/言語仕様.md)**
 

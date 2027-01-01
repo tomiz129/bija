@@ -47,13 +47,10 @@ fn examples(text: &str) -> Vec<&str> {
 }
 
 #[test]
-fn tutorial_editions_share_examples_and_exercises() {
-    for n in 1..=21 {
+fn tour_editions_share_examples_and_results() {
+    for n in 1..=36 {
         let en = fs::read_to_string(format!("docs/tutorial/{n:02}.md")).unwrap();
         let ja = fs::read_to_string(format!("docs/tutorial/{n:02}.ja.md")).unwrap();
-        let (lesson, exercise) = en.split_once("\n## Exercise\n").unwrap();
-        let (original, task) = ja.split_once("\n## 腕試し\n").unwrap();
-        assert_eq!(examples(lesson), examples(original), "lesson {n}");
-        assert_eq!(examples(exercise), examples(task), "exercise {n}");
+        assert_eq!(examples(&en), examples(&ja), "tour page {n}");
     }
 }

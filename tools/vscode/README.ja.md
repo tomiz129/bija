@@ -36,8 +36,8 @@ edit examples/hello.bija
 
 `:BijaFormat` は保存済みファイルの整形結果を編集画面に戻します。確認してから `:write` で保存します。`:BijaBorrows` で借用元を表示、`:BijaClear` で消去できます。
 
-## 端末とチュートリアル
+## 端末とツアー
 
 `cargo run --quiet -- repl` では対話端末だけで入力を色分けします。色を消したい場合は `NO_COLOR=1 cargo run --quiet -- repl` を使えます。ファイルの整形は `cargo run --quiet -- fmt examples/hello.bija` でプレビューできます。結果を入力と同じファイルにリダイレクトすると読み込み前に空になるので避けてください。
 
-[チュートリアル](../../docs/tutorial/README.ja.md)には、同じ色分け規則を使うオフラインHTML版があります。
+[ツアー](../../docs/tutorial/README.ja.md)には、同じ色分け規則を使うオフラインHTML版があります。

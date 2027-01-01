@@ -38,8 +38,8 @@ fn colour(html: &str) -> Result<String, String> {
 }
 
 pub fn build() -> super::Outcome {
-    build_edition("", "en", "Guide")?;
-    build_edition(".ja", "ja", "入門ガイド")
+    build_edition("", "en", "A Tour of Bija")?;
+    build_edition(".ja", "ja", "Bija ツアー")
 }
 
 fn build_edition(suffix: &str, lang: &str, label: &str) -> super::Outcome {
@@ -77,11 +77,7 @@ fn build_edition(suffix: &str, lang: &str, label: &str) -> super::Outcome {
         let mut html = fs::read_to_string(&file)
             .map_err(|e| e.to_string())?
             .replace("lang=\"en\"", &format!("lang=\"{lang}\""))
-            .replace("href=\"../", "href=\"../../docs/tutorial/../")
-            .replace(
-                "href=\"report.bija\"",
-                "href=\"../../docs/tutorial/report.bija\"",
-            );
+            .replace("href=\"../", "href=\"../../docs/tutorial/../");
         // The navigation already carries the logo on every HTML page.
         html = html.replace(
             r#"<img src="../brand/logo.png" alt="Bija" width="240">"#,
@@ -108,6 +104,21 @@ fn build_edition(suffix: &str, lang: &str, label: &str) -> super::Outcome {
             )
             .replace("<body class=\"rustdoc\">", &format!("<body>{menu}<main>"))
             .replace("</body>", "</main></body>");
+        // Long tours should open with the current topic visible in the menu.
+        html = html.replace(
+            "</body>",
+            r#"<script>
+const active = document.querySelector('nav [aria-current]');
+if (active) {
+    const menu = active.parentElement;
+    if (menu.scrollWidth > menu.clientWidth) {
+        menu.scrollLeft = active.offsetLeft - (menu.clientWidth - active.offsetWidth) / 2;
+    } else if (menu.scrollHeight > menu.clientHeight) {
+        menu.scrollTop = active.offsetTop - menu.clientHeight / 2;
+    }
+}
+</script></body>"#,
+        );
         fs::write(file, colour(&html)?).map_err(|e| e.to_string())?;
     }
     println!("target/tutorial/README{suffix}.html");

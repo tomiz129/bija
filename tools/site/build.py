@@ -40,36 +40,31 @@ def build(dest, intro):
     shutil.copyfile(HERE / "site.css", dest / "site.css")
     for asset in ("favicon.png", "favicon.svg"):
         shutil.copyfile(HERE / asset, dest / asset)
+    numbers = sorted(p.stem for p in (ROOT / "docs/tutorial").glob("[0-9][0-9].md"))
     home = (HERE / "index.html").read_text(encoding="utf-8")
     home = home.replace("<!--samples-->", "".join([
-        sample("01", "挨拶", ""), sample("02", "レシート", " checked"), sample("04", "繰り返し", "")]))
+        sample("01", "Hello", ""), sample("06", "関数", " checked"), sample("11", "for", "")]))
     if intro:
         home = home.replace("<!--start-->", '<a class="cta" href="#design">設計思想を読む ↓</a>')
     else:
-        home = home.replace("<!--nav-->", '<a href="tutorial/README.ja.html">入門ガイド</a>')
-        home = home.replace("<!--start-->", '<a class="cta" href="tutorial/01.ja.html">最初の1行を書く →</a>')
-        chapters = [("01", "Hello, World!"), ("05", "送料込みの見積もり"),
-                    ("10", "値の持ち主と借用"), ("17", "CSVの売上集計"), ("20", "仮想ボードに出力する")]
+        home = home.replace("<!--nav-->", '<a href="tutorial/README.ja.html">ツアー</a>')
+        home = home.replace("<!--start-->", '<a class="cta" href="tutorial/01.ja.html">ツアーを始める →</a>')
+        chapters = [("01", "Hello, World!"), ("06", "関数"), ("09", "when"),
+                    ("17", "スライス"), ("24", "所有権の移動"), ("32", "ジェネリクスと型制約")]
         links = "".join(f'<a class="line" href="tutorial/{n}.ja.html"><span>{n}　{title}</span>→</a>'
                         for n, title in chapters)
-        home = home.replace("<!--guide-->", '<section id="guide"><p class="eyebrow">LEARN　/　全21章</p>'
-                            '<h2>コードを読み、結果を確かめる。</h2>' + links +
-                            '<a class="line" href="tutorial/README.ja.html">すべての章を見る →</a></section>')
+        home = home.replace("<!--guide-->", f'<section id="guide"><p class="eyebrow">TOUR　/　全{len(numbers)}ページ</p>'
+                            '<h2>Bija の構文と動作</h2>' + links +
+                            '<a class="line" href="tutorial/README.ja.html">ツアーの目次を見る →</a></section>')
         guide = dest / "tutorial"
         guide.mkdir()
-        names = ["README", "reference", *(f"{i:02}" for i in range(1, 22))]
+        names = ["README", "reference", *numbers]
         for name in names + [n + ".ja" for n in names]:
             page = (BOOK / f"{name}.html").read_text(encoding="utf-8")
             # Private references remain readable text, never links to unavailable files.
             page = re.sub(r'<a href="\.\./[^"]+">(.*?)</a>', r'\1', page)
             page = page.replace('src="logo.png"', 'src="../logo.png"')
-            if not name.endswith(".ja"):
-                page = page.replace("<main>", '<main><a href="../index.html">← Bija</a>'
-                                    '<p>Running exercises requires the <a href="https://github.com/unhurriedhelix129/bija">development repository</a>.</p>')
-            else:
-                page = page.replace("<main>", '<main><a href="../index.html">← Bija ホーム</a>'
-                                '<p><small>試作版の入門ガイドです。コードと実行結果はこのまま読めます。'
-                                '手元での実行や演習の採点には、<a href="https://github.com/unhurriedhelix129/bija">開発リポジトリ</a>が必要です。</small></p>')
+            page = page.replace("</nav>", '<a href="../index.html">← Bija</a></nav>', 1)
             (guide / f"{name}.html").write_text(with_icon(page, "../"), encoding="utf-8")
     (dest / "index.html").write_text(with_icon(home), encoding="utf-8")
     for path in dest.rglob("*.html"):

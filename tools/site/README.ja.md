@@ -8,11 +8,13 @@
 python3 tools/site/build.py target/pages
 ```
 
-生成した `target/pages/index.html` を開くと、紹介ページ、全21章、目次、索引を読めます。紹介ページだけを作るには次のように実行します。
+生成した `target/pages/index.html` を開くと、紹介ページ、全36ページ、目次、索引を読めます。紹介ページだけを作るには次のように実行します。
 
 ```sh
 python3 tools/site/build.py --intro-only target/pages-intro
 ```
+
+ツアーは各ページで1つの言語機能を取り上げ、コードと実行結果を並べます。題材の予備知識がなくても関心のある構文から読めるようにするためです。
 
 ## 公開範囲
 

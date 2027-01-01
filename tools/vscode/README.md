@@ -29,4 +29,4 @@ Use `:BijaFormat` on a saved file and review the buffer before `:write`. Show in
 
 ## Terminal
 
-To suppress interactive highlighting use `NO_COLOR=1 cargo run --quiet -- repl`. Preview formatting with `cargo run --quiet -- fmt examples/hello.bija`. Redirecting output to the same file can truncate it before the formatter reads the source. The [tutorial](../../docs/tutorial/README.md) uses the same highlighting rules.
+To suppress interactive highlighting use `NO_COLOR=1 cargo run --quiet -- repl`. Preview formatting with `cargo run --quiet -- fmt examples/hello.bija`. Redirecting output to the same file can truncate it before the formatter reads the source. The [tour](../../docs/tutorial/README.md) uses the same highlighting rules.
