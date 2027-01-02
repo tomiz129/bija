@@ -134,3 +134,61 @@ fn main(limit Int = 12000):
         e.to_string()
     );
 }
+
+#[test]
+fn range_specialization_preserves_output_and_failure_sites() {
+    let source = r#"struct Point:
+	x Int
+.
+fn score(p Point, i Int) Int:
+	return p.x * i
+.
+fn main():
+	let p = Point(x = 3)
+	let labels List{String} = ["　東 ", " café "]
+	let data List{Int} = [3, 4]
+	var total = 0
+	for i in 0..100:
+		let item = data[i % 2]
+		let saved = total
+		total += score(p, item)
+		total += saved % 3
+		total += labels[i % 2].trim().char_count()
+		total += "x-${i}-${total}".byte_count()
+	.
+	print(total)
+	for i in 9223372036854775806..9223372036854775807:
+		total += i % 3
+	.
+	print(total)
+	for i in 0..100:
+		total += data[i]
+	.
+.
+"#;
+    let exe = std::env::temp_dir().join(format!(
+        "bija-range-{}{}",
+        std::process::id(),
+        std::env::consts::EXE_SUFFIX
+    ));
+    for (stmt, code) in [
+        ("data[i]", "R_INDEX"),
+        ("score(p, 9223372036854775807)", "R_OVERFLOW"),
+        ("score(p, 3 / i)", "R_ZERO"),
+    ] {
+        let src = source.replace("data[i]", stmt);
+        let p = bija::compile_source(&src).unwrap();
+        let mut expected = vec![];
+        let e = p.run("main", &[], &mut expected).unwrap_err();
+        assert_eq!(e.code, code);
+        p.build(&exe).unwrap();
+        let result = Command::new(&exe).output().unwrap();
+        fs::remove_file(&exe).unwrap();
+        assert_eq!(result.status.code(), Some(2));
+        assert_eq!(result.stdout, expected);
+        assert_eq!(
+            String::from_utf8_lossy(&result.stderr).trim_end(),
+            e.to_string()
+        );
+    }
+}

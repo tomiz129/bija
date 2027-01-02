@@ -356,13 +356,10 @@ pub(crate) fn commit_argument(
 }
 
 #[inline]
-#[allow(dead_code)] // Only referenced by generated host programs.
-pub(crate) fn int_at(items: &[Value], i:i64, at:Pos) -> Result<i64> {
-    match items.get(i as usize) {
-        Some(Value::Int(n)) => Ok(*n),
-        None => Err(at.error("R_INDEX",format!("長さ {} に対し添字 {i} は範囲外です",items.len()))),
-        _ => unreachable!("guarded integer sequence"),
-    }
+pub(crate) fn item_at<T>(items: &[T], i: i64, at: Pos) -> Result<&T> {
+    items.get(i as usize).ok_or_else(|| {
+        at.error("R_INDEX", format!("長さ {} に対し添字 {i} は範囲外です", items.len()))
+    })
 }
 
 pub(crate) fn update(mut dest: &mut Value, path: &[usize], value: Value) {
@@ -629,17 +626,7 @@ impl Program {
             unreachable!()
         };
         let a = stack.pop().unwrap();
-        stack.push(
-            a.elements()
-                .get(i as usize)
-                .ok_or_else(|| {
-                    at.error(
-                        "R_INDEX",
-                        format!("長さ {} に対し添字 {i} は範囲外です", a.elements().len()),
-                    )
-                })?
-                .clone(),
-        );
+        stack.push(item_at(a.elements(), i, at)?.clone());
         Ok(())
     }
     pub(crate) fn op_set_item(
@@ -833,6 +820,10 @@ impl Program {
         for part in stack.drain(stack.len() - count..) {
             match part {
                 Value::String(s) | Value::Literal(s) => data.push_str(s.as_str()),
+                Value::Int(n) => {
+                    use std::fmt::Write;
+                    write!(data, "{n}").unwrap();
+                }
                 _ => data.push_str(&part.render()),
             }
         }

@@ -51,6 +51,15 @@ fn main() {
                 total += format!("item-{i}").len() as i64;
             }
         }
+        Some("reuse") => {
+            use std::fmt::Write;
+            let mut buf = String::new();
+            for i in 0..1_000_000i64 {
+                buf.clear();
+                write!(buf, "item-{i}").unwrap();
+                total += buf.len() as i64;
+            }
+        }
         _ => panic!("unknown benchmark"),
     }
     println!("{total}");

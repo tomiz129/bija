@@ -34,4 +34,7 @@ with TemporaryDirectory() as temp:
                         "-o", binary], cwd=root, check=True)
         rust = measure([reference, case], expected)
         bija = measure([binary], expected)
+        if case == "format":
+            reuse = measure([reference, "reuse"], expected)
+            print(f"format (Rust buffer reuse): Rust {reuse:.5f}s, Bija {bija:.5f}s, Bija/Rust {bija/reuse:.2f}")
         print(f"{case}: Rust {rust:.5f}s, Bija {bija:.5f}s, Bija/Rust {bija/rust:.2f}")

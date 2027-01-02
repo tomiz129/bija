@@ -9,6 +9,34 @@ mod compiler {
 use compiler::{Case, WriteBack};
 use std::sync::Arc;
 
+// The same generated loop works with tagged values and compact i64 tables.
+// Bound speculative storage to 32 KiB and keep the original on reserve failure.
+fn pack_ints(items: &[Value], span: u64) -> Option<Vec<i64>> {
+    if items.len() > 4096 || span < items.len() as u64 * 4 {
+        return None;
+    }
+    let mut dense = Vec::new();
+    dense.try_reserve_exact(items.len()).ok()?;
+    for item in items {
+        let Value::Int(n) = item else { return None };
+        dense.push(*n);
+    }
+    Some(dense)
+}
+
+trait IntegerItem {
+    fn int(&self) -> i64;
+}
+impl IntegerItem for i64 {
+    fn int(&self) -> i64 { *self }
+}
+impl IntegerItem for Value {
+    fn int(&self) -> i64 {
+        let Value::Int(n) = self else { unreachable!("guarded integer sequence") };
+        *n
+    }
+}
+
 struct Program {
     identity: Arc<()>,
 }

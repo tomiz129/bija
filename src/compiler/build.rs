@@ -145,7 +145,7 @@ impl Program {
             ),
             RangeStart(slot, at, end) => {
                 let exit = go(*end);
-                let fast = super::integer_loop::lower(&code.ops, pc, *slot, *end, &exit)
+                let fast = super::integer_loop::lower(self, &code.ops, pc, *slot, *end, &exit)
                     .unwrap_or_default();
                 format!("if p.op_range_start(stack,base,{slot},{at:?})?{{{exit}}}{fast}")
             }
