@@ -63,6 +63,10 @@ let label = score >= 80 ? "pass" : "retry"
 print(label)
 ```
 
+```output
+pass
+```
+
 The ternary operator binds more loosely than `and`, `or` and pipelines. Write `(ready ? a : b) |> show` to pipe the selected value. The formatter puts spaces around `?` and the separating `:`. To keep each choice easy to scan, nesting in any operand is an error (`E_TERNARY`), even with parentheses. Use a separate `let` for an independent choice or `when` for several cases.
 
 Normal ownership rules apply. After `let chosen = ready ? a# : b#`, either owner may have moved, so neither can be read again on that path. A borrowed result must remain valid for either possible source.
