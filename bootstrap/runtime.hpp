@@ -301,6 +301,12 @@ inline Result<Option<Vec<String>>,String> f_read_csv_row() {
     if (state == Quoted) return Err{String("CSV の引用符が閉じていません")};
     return Ok{None};
 }
+inline bool bija_contains(const String &s, const String &needle) {
+    return s.find(needle) != String::npos;
+}
+template<class C, class T> requires requires(const C &c, const T &v) { c.contains(v); }
+bool bija_contains(const C &c, const T &v) { return c.contains(v); }
+
 inline Vec<String> bija_split(const String &s, const String &sep) {
     if (sep.empty()) trap("empty separator");
     Vec<String> result{};

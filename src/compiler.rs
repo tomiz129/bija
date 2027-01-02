@@ -631,7 +631,7 @@ impl<'a> Compiler<'a> {
                 }
                 if ty.text() {
                     use crate::vm::Measure;
-                    if name.text == "trim" || name.text == "split" {
+                    if matches!(name.text, "trim" | "split" | "contains") {
                         self.pass(base, marker, Pass::Read, ty, 0, &mut writes)?;
                         if name.text == "trim" {
                             if !args.is_empty() {
@@ -640,6 +640,18 @@ impl<'a> Compiler<'a> {
                             self.loans.truncate(start);
                             self.emit(Trim);
                             return Ok((Type::StaticString, None));
+                        }
+                        if name.text == "contains" {
+                            let needle = Parameter {
+                                pass: Pass::Read,
+                                name: "needle".into(),
+                                ty: Type::String,
+                                default: None,
+                            };
+                            self.arguments(&[needle], args, at, 0, &mut writes)?;
+                            self.loans.truncate(start);
+                            self.emit(Contains);
+                            return Ok((Type::Bool, None));
                         }
                         self.env.allocation(at)?;
                         let separator = Parameter {

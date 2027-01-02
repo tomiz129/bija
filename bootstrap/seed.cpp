@@ -158,8 +158,8 @@ v_i += Int{1};
 return std::move(own_name);
 }
 static auto named_invalid_condition(auto p) { static_assert(decltype(p)::template valid<"","t">()); return f_invalid_condition(p.template first<"t">()); } static auto f_invalid_condition(const Vec<String>& v_t) -> bool { CallDepth bija_depth;
-auto own_mutation = v_t.contains((String("!"))); auto& v_mutation = own_mutation;
-auto own_logical = (v_t.contains((String("and"))) || v_t.contains((String("or")))); auto& v_logical = own_logical;
+auto own_mutation = bija_contains(v_t, (String("!"))); auto& v_mutation = own_mutation;
+auto own_logical = (bija_contains(v_t, (String("and"))) || bija_contains(v_t, (String("or")))); auto& v_logical = own_logical;
 for (const auto v_word : snapshot(v_t)) {
 if ((f_ch(v_word,Int{0}) != (String("\"")))) {
 continue;
@@ -175,8 +175,8 @@ if (((v_c == (String("$"))) && (f_ch(v_word,v_i) == (String("{"))))) {
 v_i += Int{1};
 auto own_name = f_interpolation(v_word,change(v_i)); auto& v_name = read_binding(own_name);
 auto own_parts = f_lex(v_name,Int{0}); auto& v_parts = read_binding(own_parts);
-v_mutation = (v_mutation || v_parts.contains((String("!"))));
-v_logical = ((v_logical || v_parts.contains((String("and")))) || v_parts.contains((String("or"))));
+v_mutation = (v_mutation || bija_contains(v_parts, (String("!"))));
+v_logical = ((v_logical || bija_contains(v_parts, (String("and")))) || bija_contains(v_parts, (String("or"))));
 v_i += Int{1};
 }
 }
@@ -699,7 +699,7 @@ auto own_fields = f_named_fields(v_t,(v_open + Int{1}),(v_b - Int{1})); auto& v_
 return (String("") + text(v_recv) + String(".named_") + text(v_method) + String("(Pack{std::tuple{") + text(v_fields) + String("}})"));
 }
 if ((v_method == (String("contains")))) {
-return (String("") + text(v_recv) + String(".contains(") + text(v_args) + String(")"));
+return (String("bija_contains(") + text(v_recv) + String(", ") + text(v_args) + String(")"));
 }
 if ((v_method == (String("get")))) {
 return (String("") + text(v_recv) + String(".get(") + text(v_args) + String(")"));
@@ -1006,7 +1006,7 @@ return (String("{") + text(v_items) + String("}"));
 static auto named_statement(auto p) { static_assert(decltype(p)::template valid<"","t","n","line">()); return f_statement(p.template first<"t">(), p.template take<"n">(), p.template take<"line">()); } static auto f_statement(const Vec<String>& v_t, const Int& v_n, const Int& v_line) -> String { CallDepth bija_depth;
 String own_head = text(v_t.at(Int{0})); auto& v_head = read_binding(own_head);
 if ((v_head == (String("defer")))) {
-if ((((v_n < Int{4}) || v_t.contains((String("try")))) || (v_t.at((v_n - Int{1})) != (String(")"))))) {
+if ((((v_n < Int{4}) || bija_contains(v_t, (String("try")))) || (v_t.at((v_n - Int{1})) != (String(")"))))) {
 return (String("INVALID_DEFER"));
 }
 auto own_action = f_expr(v_t,Int{1},v_n); auto& v_action = read_binding(own_action);
@@ -1317,7 +1317,7 @@ String own_op = text(v_t.at(Int{1})); auto& v_op = read_binding(own_op);
 if (((((((v_op == (String("="))) || (v_op == (String("+=")))) || (v_op == (String("-=")))) || (v_op == (String("*=")))) || (v_op == (String("/=")))) || (v_op == (String("%="))))) {
 return true;
 }
-if ((((v_op == (String("."))) || (v_op == (String("[")))) && v_t.contains((String("="))))) {
+if ((((v_op == (String("."))) || (v_op == (String("[")))) && bija_contains(v_t, (String("="))))) {
 return true;
 }
 }
@@ -1416,14 +1416,14 @@ return v_bad;
 v_i += Int{1};
 }
 if ((((v_n > Int{7}) && (v_t.at(Int{0}) == (String("let")))) && (v_t.at(Int{2}) == (String("="))))) {
-if (((((v_t.at(Int{3}) == (String("!"))) || (v_t.at(Int{3}) == (String("&")))) && (v_t.at(Int{5}) == (String(".")))) && ((v_t.at(Int{6}) == (String("slice"))) || v_views.contains(v_t.at(Int{6}))))) {
+if (((((v_t.at(Int{3}) == (String("!"))) || (v_t.at(Int{3}) == (String("&")))) && (v_t.at(Int{5}) == (String(".")))) && ((v_t.at(Int{6}) == (String("slice"))) || bija_contains(v_views, v_t.at(Int{6}))))) {
 String own_field = (String("")); auto& v_field = own_field;
 if (((((v_t.at(Int{6}) != (String("slice"))) && (v_n == Int{9})) && (v_t.at(Int{7}) == (String("(")))) && (v_t.at(Int{8}) == (String(")"))))) {
 v_field = f_getter_field(v_lines,v_t.at(Int{6}));
 }
 return f_view_conflict(v_lines,v_line,v_indent,v_t.at(Int{4}),v_t.at(Int{1}),(v_t.at(Int{3}) == (String("!"))),v_field);
 }
-if (((v_views.contains(v_t.at(Int{3})) && (v_t.at(Int{4}) == (String("(")))) && (v_t.at(Int{5}) == (String("!"))))) {
+if (((bija_contains(v_views, v_t.at(Int{3})) && (v_t.at(Int{4}) == (String("(")))) && (v_t.at(Int{5}) == (String("!"))))) {
 return f_view_conflict(v_lines,v_line,v_indent,v_t.at(Int{6}),v_t.at(Int{1}),true,(String("")));
 }
 }
@@ -1482,7 +1482,7 @@ if (v_explicit) {
 auto own_j = (v_mark + Int{1}); auto& v_j = own_j;
 while ((v_j < (bija_length(v_t) - Int{1}))) {
 String own_key = text(v_t.at(v_j)); auto& v_key = read_binding(own_key);
-if ((bija_not(v_names.contains(v_key)) || v_declared.contains(v_key))) {
+if ((bija_not(bija_contains(v_names, v_key)) || bija_contains(v_declared, v_key))) {
 return Err{(String("E_FROM"))};
 }
 v_declared.push(std::move(own_key));
@@ -1540,13 +1540,13 @@ break;
 }
 v_j += Int{1};
 }
-if (bija_not(v_names.contains(v_source))) {
+if (bija_not(bija_contains(v_names, v_source))) {
 return Err{(String("E_LIFETIME"))};
 }
-if ((v_explicit && bija_not(v_declared.contains(v_source)))) {
+if ((v_explicit && bija_not(bija_contains(v_declared, v_source)))) {
 return Err{(String("E_FROM"))};
 }
-if (bija_not(v_found.contains(v_source))) {
+if (bija_not(bija_contains(v_found, v_source))) {
 v_found.push(text(v_source));
 }
 }
@@ -1555,7 +1555,7 @@ return Err{(String("E_FROM"))};
 }
 String own_label = (String("")); auto& v_label = own_label;
 for (const auto v_key : snapshot(v_names)) {
-if (((v_explicit && v_declared.contains(v_key)) || (bija_not(v_explicit) && v_found.contains(v_key)))) {
+if (((v_explicit && bija_contains(v_declared, v_key)) || (bija_not(v_explicit) && bija_contains(v_found, v_key)))) {
 if ((v_label != (String("")))) {
 v_label = (String("") + text(v_label) + String(", "));
 }
@@ -1583,7 +1583,7 @@ if ((((v_start + Int{2}) < v_end) && (v_t.at((v_start + Int{1})) == (String("=")
 v_key = text(v_t.at(v_start));
 v_start += Int{2};
 }
-if ((((v_end == (v_start + Int{1})) && v_roots.contains(v_key)) && f_identifier(v_t.at(v_start)))) {
+if ((((v_end == (v_start + Int{1})) && bija_contains(v_roots, v_key)) && f_identifier(v_t.at(v_start)))) {
 auto own_bad = f_view_conflict(v_lines,v_line,v_depth,v_t.at(v_start),v_t.at(Int{1}),false,(String(""))); auto& v_bad = read_binding(own_bad);
 if ((v_bad != Int{0})) {
 return v_bad;
@@ -1597,7 +1597,7 @@ return Int{0};
 }
 static auto f_translate() -> Result<Int, String> { CallDepth bija_depth;
 auto own_reserved = array_of((String("struct")),(String("interface")),(String("pub")),(String("import")),(String("from")),(String("Some")),(String("None")),(String("Ok")),(String("Err")),(String("Array")),(String("List")),(String("Box")),(String("AllocError")),(String("Option")),(String("Result")),(String("try")),(String("enum")),(String("unsafe")),(String("fn")),(String("defer")),(String("return")),(String("let")),(String("var")),(String("const")),(String("if")),(String("default")),(String("when")),(String("match")),(String("break")),(String("continue")),(String("for")),(String("in")),(String("alias")),(String("as")),(String("and")),(String("or")),(String("not")),(String("true")),(String("false")),(String("Int")),(String("UInt")),(String("I64")),(String("I8")),(String("I16")),(String("I32")),(String("U16")),(String("U32")),(String("U64")),(String("Bool")),(String("String")),(String("Char")),(String("Byte")),(String("U8")),(String("Unit"))); auto& v_reserved = read_binding(own_reserved);
-auto own_library = f_args().contains((String("--module"))); auto& v_library = read_binding(own_library);
+auto own_library = bija_contains(f_args(), (String("--module"))); auto& v_library = read_binding(own_library);
 if (bija_not(v_library)) {
 f_prelude();
 }
@@ -1628,7 +1628,7 @@ if (v_script) {
 f_print((String("}")));
 }
 if (bija_not(v_library)) {
-if (f_args().contains((String("--contracts")))) {
+if (bija_contains(f_args(), (String("--contracts")))) {
 f_print((String("};")));
 return Ok{Int{0}};
 }
@@ -1712,14 +1712,14 @@ v_active.pop();
 if ((((v_n >= Int{2}) && (((v_head == (String("let"))) || (v_head == (String("var")))) || (v_head == (String("fn"))))) && (v_t.at(Int{1}) != (String("("))))) {
 String own_name = text(v_t.at(Int{1})); auto& v_name = read_binding(own_name);
 if ((v_head != (String("fn")))) {
-if (v_active.contains(v_name)) {
+if (bija_contains(v_active, v_name)) {
 f_print((String("#error E_DUP ") + text(v_begin) + String(" ") + text(((v_offset + char_count(v_head)) + Int{2})) + String(" ") + text(v_name) + String(" は宣言済みです。別の名前を使ってください")));
 return Ok{Int{0}};
 }
 v_active.push(text(v_name));
 v_levels.push(v_indent);
 }
-if ((v_reserved.contains(v_name) || bija_not(f_identifier(v_name)))) {
+if ((bija_contains(v_reserved, v_name) || bija_not(f_identifier(v_name)))) {
 auto own_start = v_offset; auto& v_start = own_start;
 if (v_exported) {
 v_start += Int{3};
@@ -2476,7 +2476,7 @@ f_print(v_reason);
 } else { trap("incomplete match"); } }
 }
 static auto f_main() -> void { CallDepth bija_depth;
-if (f_args().contains((String("--fmt")))) {
+if (bija_contains(f_args(), (String("--fmt")))) {
 f_emit_format();
 return;
 }

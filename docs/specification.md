@@ -452,6 +452,8 @@ fn main():
 <a id="data"></a>
 ## 9. Strings and collections
 
+`text.contains(needle)` returns a Bool. It searches for an exact, case-sensitive substring without Unicode normalization. The empty string matches every string. Both inputs may be borrowed. The operation does not allocate a copy.
+
 An untyped nonempty sequence defaults to Array. Empty `[]` needs a context such as `let items List{Int} = []`. Without one, `E_INFER` lists the four collection families. A map uses `key = value` inside brackets.
 
 Strings use UTF-8. Interpolate with `${name}`, including simple names. Use double quotes for ordinary strings, backticks for raw strings and triple double quotes for multiline strings. The closing delimiter sets indentation. Char holds a Unicode scalar. `length()` counts graphemes, `char_count()` counts scalars and `byte_count()` counts bytes. Use dedicated accessors such as `at` rather than indexing text.

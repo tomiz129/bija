@@ -727,7 +727,7 @@ fn expr(t List{String}, a Int, b Int) String:
 			return "${recv}.named_${method}(Pack{std::tuple{${fields}}})"
 		.
 		if method == "contains":
-			return "${recv}.contains(${args})"
+			return "bija_contains(${recv}, ${args})"
 		.
 		if method == "get":
 			return "${recv}.get(${args})"

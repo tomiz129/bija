@@ -554,6 +554,12 @@ impl Program {
         let value = stack.pop().unwrap();
         let items = stack.pop().unwrap();
         let found = match &items {
+            Value::String(s) | Value::Literal(s) => {
+                let (Value::String(needle) | Value::Literal(needle)) = &value else {
+                    unreachable!()
+                };
+                s.as_str().contains(needle.as_str())
+            }
             Value::Items(a) => a.locate(&value).is_some(),
             _ => items.elements().iter().any(|v| v.equal(&value)),
         };
