@@ -22,7 +22,36 @@ fn main() {
                 total += data[(i % 8) as usize];
             }
         }
-        _ => panic!("expected fib, modulo or list"),
+        Some("text") => {
+            let labels = black_box(
+                vec!["  apple ", " 東京 ", " x", "blue "]
+                    .into_iter()
+                    .map(String::from)
+                    .collect::<Vec<_>>(),
+            );
+            for i in 0..1_000_000i64 {
+                total += labels[(i % 4) as usize].trim().len() as i64;
+            }
+        }
+        Some("point") => {
+            struct Point {
+                x: i64,
+                y: i64,
+            }
+            fn score(p: &Point, factor: i64) -> i64 {
+                p.x * factor + p.y
+            }
+            let p = black_box(Point { x: 3, y: 4 });
+            for i in 0..1_000_000i64 {
+                total += score(&p, i % 7);
+            }
+        }
+        Some("format") => {
+            for i in 0..1_000_000i64 {
+                total += format!("item-{i}").len() as i64;
+            }
+        }
+        _ => panic!("unknown benchmark"),
     }
     println!("{total}");
 }

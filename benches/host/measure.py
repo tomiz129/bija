@@ -27,7 +27,8 @@ with TemporaryDirectory() as temp:
     subprocess.run(["rustc", "-O", "-C", "overflow-checks=yes",
                     cases / "reference.rs", "-o", reference], check=True)
     for case, expected in [("fib", b"9227465\n"), ("modulo", b"299999995\n"),
-                           ("list", b"92500000\n")]:
+                           ("list", b"92500000\n"), ("text", b"4000000\n"),
+                           ("point", b"12999991\n"), ("format", b"10888890\n")]:
         binary = Path(temp) / case
         subprocess.run([root / "target/release/bija", "build", cases / f"{case}.bija",
                         "-o", binary], cwd=root, check=True)

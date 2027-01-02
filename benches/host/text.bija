@@ -1,0 +1,6 @@
+let labels List{String} = ["  apple ", " 東京 ", " x", "blue "]
+var total = 0
+for i in 0..999999:
+	total += labels[i % 4].trim().byte_count()
+.
+print(total)

@@ -1,0 +1,5 @@
+var total = 0
+for i in 0..999999:
+	total += "item-${i}".byte_count()
+.
+print(total)

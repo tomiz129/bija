@@ -1,0 +1,15 @@
+struct Point:
+	x Int
+	y Int
+.
+fn score(p Point, factor Int) Int:
+	return p.x * factor + p.y
+.
+fn main():
+	let p = Point(x = 3, y = 4)
+	var total = 0
+	for i in 0..999999:
+		total += score(p, i % 7)
+	.
+	print(total)
+.
