@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="generator" content="rustdoc">
-    <title>08　if</title>
+    <title>08　if and the ternary operator</title>
 
     
     
@@ -117,7 +117,7 @@ main pre code{padding:0}
 </style><link rel="icon" href="../favicon.png" type="image/png" sizes="64x64">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml" sizes="any">
 </head>
-<body><nav><a href="README.html"><img src="../logo.png" alt="Bija" width="150" height="50">A Tour of Bija</a><button type="button" hidden aria-expanded="false" aria-controls="chapters">Contents</button><div id="chapters"><a href="00.html">00　Bija at a glance</a><a href="01.html">01　Hello, World!</a><a href="02.html">02　Bindings</a><a href="03.html">03　Types and inference</a><a href="04.html">04　Arithmetic</a><a href="05.html">05　Comparisons and logic</a><a href="06.html">06　Functions</a><a href="07.html">07　Named arguments and defaults</a><a aria-current="page" href="08.html">08　if</a><a href="09.html">09　when</a><a href="10.html">10　match</a><a href="11.html">11　Ranges</a><a href="12.html">12　Loop control</a><a href="13.html">13　String interpolation</a><a href="14.html">14　String length</a><a href="15.html">15　Arrays</a><a href="16.html">16　Lists</a><a href="17.html">17　Slices</a><a href="18.html">18　Tuples</a><a href="19.html">19　Maps</a><a href="20.html">20　Sets</a><a href="21.html">21　Structs</a><a href="22.html">22　Methods</a><a href="23.html">23　Reading and mutation</a><a href="24.html">24　Ownership transfer</a><a href="25.html">25　Borrow lifetimes</a><a href="26.html">26　Enums</a><a href="27.html">27　Option</a><a href="28.html">28　Result</a><a href="29.html">29　try</a><a href="30.html">30　defer</a><a href="31.html">31　Type aliases</a><a href="32.html">32　Generics and constraints</a><a href="33.html">33　Pipelines</a><a href="34.html">34　Type conversions</a><a href="35.html">35　Modules</a><a href="36.html">36　Execution profiles</a><a href="reference.html">Quick reference</a><a href="../index.html">← Bija</a></div></nav><main>
+<body><nav><a href="README.html"><img src="../logo.png" alt="Bija" width="150" height="50">A Tour of Bija</a><button type="button" hidden aria-expanded="false" aria-controls="chapters">Contents</button><div id="chapters"><a href="00.html">00　Bija at a glance</a><a href="01.html">01　Hello, World!</a><a href="02.html">02　Bindings</a><a href="03.html">03　Types and inference</a><a href="04.html">04　Arithmetic</a><a href="05.html">05　Comparisons and logic</a><a href="06.html">06　Functions</a><a href="07.html">07　Named arguments and defaults</a><a aria-current="page" href="08.html">08　if and the ternary operator</a><a href="09.html">09　when</a><a href="10.html">10　match</a><a href="11.html">11　Ranges</a><a href="12.html">12　Loop control</a><a href="13.html">13　String interpolation</a><a href="14.html">14　String length</a><a href="15.html">15　Arrays</a><a href="16.html">16　Lists</a><a href="17.html">17　Slices</a><a href="18.html">18　Tuples</a><a href="19.html">19　Maps</a><a href="20.html">20　Sets</a><a href="21.html">21　Structs</a><a href="22.html">22　Methods</a><a href="23.html">23　Reading and mutation</a><a href="24.html">24　Ownership transfer</a><a href="25.html">25　Borrow lifetimes</a><a href="26.html">26　Enums</a><a href="27.html">27　Option</a><a href="28.html">28　Result</a><a href="29.html">29　try</a><a href="30.html">30　defer</a><a href="31.html">31　Type aliases</a><a href="32.html">32　Generics and constraints</a><a href="33.html">33　Pipelines</a><a href="34.html">34　Type conversions</a><a href="35.html">35　Modules</a><a href="36.html">36　Execution profiles</a><a href="reference.html">Quick reference</a><a href="../index.html">← Bija</a></div></nav><main>
     <!--[if lte IE 8]>
     <div class="warning">
         This old browser is unsupported and will most likely display funky
@@ -126,7 +126,7 @@ main pre code{padding:0}
     <![endif]-->
 
     
-    <h1 class="title">08　if</h1>
+    <h1 class="title">08　if and the ternary operator</h1>
     <p><strong>English</strong> · <a href="08.ja.html">日本語</a></p>
 <p><code>if</code> runs its body only when the condition is <code>true</code>. The condition must have type <code>Bool</code>.</p>
 <div class="example-wrap"><pre class="language-bija"><code><span class="keyword">let</span> n = <span class="constant">0</span>
@@ -138,6 +138,17 @@ end</code></pre></div>
 <p>The last <code>print</code> lies outside the block. With <code>n</code> set to <code>1</code>, only <code>end</code> appears.</p>
 <p><code>if</code> has no <code>else</code> clause. Use <a href="09.html">when</a> to run a different branch when the condition is false.</p>
 <p>A condition can also <a href="23.html">modify a value</a> if it contains neither <code>and</code> nor <code>or</code>.</p>
+<h2 id="choosing-a-value"><a class="doc-anchor" href="#choosing-a-value">§</a>Choosing a value</h2>
+<p>The ternary expression <code>condition ? value_if_true : value_if_false</code> selects one of two values. Suppose we want an average of <code>0</code> when the count is zero.</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">average</span>(total <span class="type">Int</span>, count <span class="type">Int</span>) <span class="type">Int</span>:
+	<span class="keyword">return</span> count == <span class="constant">0</span> <span class="mark">?</span> <span class="constant">0</span> : total / count
+.
+<span class="keyword">fn</span> <span class="function">main</span>():
+	<span class="function">print</span>(<span class="function">average</span>(<span class="constant">10</span>, <span class="constant">0</span>))
+	<span class="function">print</span>(<span class="function">average</span>(<span class="constant">10</span>, <span class="constant">2</span>))
+.</code></pre></div><div class="example-wrap"><pre class="language-output"><code>0
+5</code></pre></div>
+<p>The first call selects <code>0</code> and skips the division. The condition must be a <code>Bool</code> and both values must have the same type. Ternary expressions cannot be nested. For more cases, use <code>when</code> in the next chapter.</p>
 <hr />
 <p><a href="07.html">← Named arguments and defaults</a> <a href="README.html">Contents</a> <a href="09.html">when →</a></p>
 

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="generator" content="rustdoc">
-    <title>08　if</title>
+    <title>08　if と三項演算子</title>
 
     
     
@@ -117,7 +117,7 @@ main pre code{padding:0}
 </style><link rel="icon" href="../favicon.png" type="image/png" sizes="64x64">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml" sizes="any">
 </head>
-<body><nav><a href="README.ja.html"><img src="../logo.png" alt="Bija" width="150" height="50">Bija ツアー</a><button type="button" hidden aria-expanded="false" aria-controls="chapters">目次</button><div id="chapters"><a href="00.ja.html">00　Bija の特徴</a><a href="01.ja.html">01　Hello, World!</a><a href="02.ja.html">02　変数と定数</a><a href="03.ja.html">03　型と型推論</a><a href="04.ja.html">04　算術演算</a><a href="05.ja.html">05　比較と論理演算</a><a href="06.ja.html">06　関数</a><a href="07.ja.html">07　名前付き引数と既定値</a><a aria-current="page" href="08.ja.html">08　if</a><a href="09.ja.html">09　when</a><a href="10.ja.html">10　match</a><a href="11.ja.html">11　for と範囲</a><a href="12.ja.html">12　繰り返しの制御</a><a href="13.ja.html">13　文字列と補間</a><a href="14.ja.html">14　文字列の長さ</a><a href="15.ja.html">15　配列</a><a href="16.ja.html">16　リスト</a><a href="17.ja.html">17　スライス</a><a href="18.ja.html">18　タプル</a><a href="19.ja.html">19　マップ</a><a href="20.ja.html">20　集合</a><a href="21.ja.html">21　構造体</a><a href="22.ja.html">22　メソッド</a><a href="23.ja.html">23　読み取りと変更</a><a href="24.ja.html">24　所有権の移動</a><a href="25.ja.html">25　借用の寿命</a><a href="26.ja.html">26　列挙型</a><a href="27.ja.html">27　Option</a><a href="28.ja.html">28　Result</a><a href="29.ja.html">29　try</a><a href="30.ja.html">30　defer</a><a href="31.ja.html">31　型エイリアス</a><a href="32.ja.html">32　ジェネリクスと型制約</a><a href="33.ja.html">33　パイプライン</a><a href="34.ja.html">34　型変換</a><a href="35.ja.html">35　モジュール</a><a href="36.ja.html">36　実行プロファイル</a><a href="reference.ja.html">早見表</a><a href="../index.html">← Bija</a></div></nav><main>
+<body><nav><a href="README.ja.html"><img src="../logo.png" alt="Bija" width="150" height="50">Bija ツアー</a><button type="button" hidden aria-expanded="false" aria-controls="chapters">目次</button><div id="chapters"><a href="00.ja.html">00　Bija の特徴</a><a href="01.ja.html">01　Hello, World!</a><a href="02.ja.html">02　変数と定数</a><a href="03.ja.html">03　型と型推論</a><a href="04.ja.html">04　算術演算</a><a href="05.ja.html">05　比較と論理演算</a><a href="06.ja.html">06　関数</a><a href="07.ja.html">07　名前付き引数と既定値</a><a aria-current="page" href="08.ja.html">08　if と三項演算子</a><a href="09.ja.html">09　when</a><a href="10.ja.html">10　match</a><a href="11.ja.html">11　for と範囲</a><a href="12.ja.html">12　繰り返しの制御</a><a href="13.ja.html">13　文字列と補間</a><a href="14.ja.html">14　文字列の長さ</a><a href="15.ja.html">15　配列</a><a href="16.ja.html">16　リスト</a><a href="17.ja.html">17　スライス</a><a href="18.ja.html">18　タプル</a><a href="19.ja.html">19　マップ</a><a href="20.ja.html">20　集合</a><a href="21.ja.html">21　構造体</a><a href="22.ja.html">22　メソッド</a><a href="23.ja.html">23　読み取りと変更</a><a href="24.ja.html">24　所有権の移動</a><a href="25.ja.html">25　借用の寿命</a><a href="26.ja.html">26　列挙型</a><a href="27.ja.html">27　Option</a><a href="28.ja.html">28　Result</a><a href="29.ja.html">29　try</a><a href="30.ja.html">30　defer</a><a href="31.ja.html">31　型エイリアス</a><a href="32.ja.html">32　ジェネリクスと型制約</a><a href="33.ja.html">33　パイプライン</a><a href="34.ja.html">34　型変換</a><a href="35.ja.html">35　モジュール</a><a href="36.ja.html">36　実行プロファイル</a><a href="reference.ja.html">早見表</a><a href="../index.html">← Bija</a></div></nav><main>
     <!--[if lte IE 8]>
     <div class="warning">
         This old browser is unsupported and will most likely display funky
@@ -126,7 +126,7 @@ main pre code{padding:0}
     <![endif]-->
 
     
-    <h1 class="title">08　if</h1>
+    <h1 class="title">08　if と三項演算子</h1>
     <p><a href="08.html">English</a> · <strong>日本語</strong></p>
 <p><code>if</code> は条件が <code>true</code> のときだけ本体を実行します。条件は <code>Bool</code> に限ります。</p>
 <div class="example-wrap"><pre class="language-bija"><code><span class="keyword">let</span> n = <span class="constant">0</span>
@@ -138,6 +138,17 @@ end</code></pre></div>
 <p>最後の <code>print</code> はブロックの外です。<code>n</code> を <code>1</code> に変えると <code>end</code> だけが表示されます。</p>
 <p><code>if</code> に <code>else</code> は続けられません。条件が成り立たない場合にも別の処理をしたいときは、<a href="09.ja.html">when</a> を使います。</p>
 <p><code>and</code> も <code>or</code> も含まない条件式では、<a href="23.ja.html">値を変更する呼び出し</a>も使えます。</p>
+<h2 id="三項演算子で値を選ぶ"><a class="doc-anchor" href="#%E4%B8%89%E9%A0%85%E6%BC%94%E7%AE%97%E5%AD%90%E3%81%A7%E5%80%A4%E3%82%92%E9%81%B8%E3%81%B6">§</a>三項演算子で値を選ぶ</h2>
+<p><code>条件 ? 真のときの値 : 偽のときの値</code> は、二つの値から一つを選ぶ式です。例えば、件数がゼロなら平均の代わりに <code>0</code> を返すと決めてみましょう。</p>
+<div class="example-wrap"><pre class="language-bija"><code><span class="keyword">fn</span> <span class="function">average</span>(total <span class="type">Int</span>, count <span class="type">Int</span>) <span class="type">Int</span>:
+	<span class="keyword">return</span> count == <span class="constant">0</span> <span class="mark">?</span> <span class="constant">0</span> : total / count
+.
+<span class="keyword">fn</span> <span class="function">main</span>():
+	<span class="function">print</span>(<span class="function">average</span>(<span class="constant">10</span>, <span class="constant">0</span>))
+	<span class="function">print</span>(<span class="function">average</span>(<span class="constant">10</span>, <span class="constant">2</span>))
+.</code></pre></div><div class="example-wrap"><pre class="language-output"><code>0
+5</code></pre></div>
+<p>最初の呼び出しでは <code>0</code> が選ばれ、割り算は実行されません。条件は <code>Bool</code>、両側の値は同じ型にします。三項演算子は入れ子にできません。条件が増えたら次の章の <code>when</code> を使います。</p>
 <hr />
 <p><a href="07.ja.html">← 名前付き引数と既定値</a> <a href="README.ja.html">目次</a> <a href="09.ja.html">when →</a></p>
 
