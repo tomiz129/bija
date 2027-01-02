@@ -1,0 +1,15 @@
+// Integer identities. The remaining expression must run exactly once.
+// Each direction is explicit so non-commutative operations stay directional.
+x + 0 => x
+0 + x => x
+x - 0 => x
+x * 1 => x
+1 * x => x
+x / 1 => x
+x ** 1 => x
+x | 0 => x
+0 | x => x
+x ^ 0 => x
+0 ^ x => x
+x << 0 => x
+x >> 0 => x
