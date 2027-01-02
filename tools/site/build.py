@@ -64,7 +64,7 @@ def build(dest, intro):
             # Private references remain readable text, never links to unavailable files.
             page = re.sub(r'<a href="\.\./[^"]+">(.*?)</a>', r'\1', page)
             page = page.replace('src="logo.png"', 'src="../logo.png"')
-            page = page.replace("</nav>", '<a href="../index.html">← Bija</a></nav>', 1)
+            page = page.replace("<!--home-->", '<a href="../index.html">← Bija</a>', 1)
             (guide / f"{name}.html").write_text(with_icon(page, "../"), encoding="utf-8")
     (dest / "index.html").write_text(with_icon(home), encoding="utf-8")
     for path in dest.rglob("*.html"):

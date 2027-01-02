@@ -46,8 +46,11 @@ fn build_edition(suffix: &str, lang: &str, label: &str) -> super::Outcome {
     let dest = Path::new("target/tutorial");
     fs::create_dir_all(dest).map_err(|e| e.to_string())?;
     fs::copy("docs/brand/logo.png", dest.join("logo.png")).map_err(|e| e.to_string())?;
+    let contents = if lang == "ja" { "目次" } else { "Contents" };
     let mut nav = format!(
-        "<nav><a href=\"README{suffix}.html\"><img src=\"logo.png\" alt=\"Bija\" width=\"150\" height=\"50\">{label}</a>",
+        "<nav><a href=\"README{suffix}.html\"><img src=\"logo.png\" alt=\"Bija\" width=\"150\" height=\"50\">{label}</a>\
+         <button type=\"button\" hidden aria-expanded=\"false\" aria-controls=\"chapters\">{contents}</button>\
+         <div id=\"chapters\">",
     );
     let mut pages = vec!["README".to_owned()];
     for n in 0..=super::LESSONS {
@@ -71,7 +74,7 @@ fn build_edition(suffix: &str, lang: &str, label: &str) -> super::Outcome {
             write!(nav, "<a href=\"{name}{suffix}.html\">{title}</a>").unwrap();
         }
     }
-    nav.push_str("</nav>");
+    nav.push_str("<!--home--></div></nav>");
     for name in &pages {
         let file = dest.join(format!("{name}{suffix}.html"));
         let mut html = fs::read_to_string(&file)
@@ -108,14 +111,54 @@ fn build_edition(suffix: &str, lang: &str, label: &str) -> super::Outcome {
         html = html.replace(
             "</body>",
             r#"<script>
-const active = document.querySelector('nav [aria-current]');
-if (active) {
-    const menu = active.parentElement;
-    if (menu.scrollWidth > menu.clientWidth) {
-        menu.scrollLeft = active.offsetLeft - (menu.clientWidth - active.offsetWidth) / 2;
-    } else if (menu.scrollHeight > menu.clientHeight) {
-        menu.scrollTop = active.offsetTop - menu.clientHeight / 2;
+const menu = document.querySelector('nav');
+const button = menu.querySelector('button');
+const chapters = document.getElementById('chapters');
+const mobile = matchMedia('(max-width: 900px)');
+const active = chapters.querySelector('[aria-current]');
+
+function centerChapter(container) {
+    if (!active) {
+        container.scrollTop = 0;
+        return;
     }
+    const item = active.getBoundingClientRect();
+    container.scrollTop += item.top - container.getBoundingClientRect().top
+        - (container.clientHeight - item.height) / 2;
+}
+function setOpen(open) {
+    button.setAttribute('aria-expanded', String(open));
+    if (open) centerChapter(chapters);
+}
+function layout() {
+    setOpen(false);
+    if (!mobile.matches) centerChapter(menu);
+}
+button.hidden = false;
+button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+menu.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        button.focus();
+    }
+});
+mobile.addEventListener('change', layout);
+layout();
+
+// Keep chapter names available to assistive technology on small screens.
+const compact = matchMedia('(max-width: 600px)');
+const japanese = document.documentElement.lang === 'ja';
+for (const link of document.querySelectorAll('main hr + p a')) {
+    const title = link.textContent;
+    const previous = title.startsWith('←');
+    if (!previous && !title.endsWith('→')) continue;
+    const short = previous ? (japanese ? '← 前へ' : '← Prev') : (japanese ? '次へ →' : 'Next →');
+    function updateLink() {
+        link.textContent = compact.matches ? short : title;
+        link.setAttribute('aria-label', compact.matches ? short + ' ' + title : title);
+    }
+    compact.addEventListener('change', updateLink);
+    updateLink();
 }
 </script></body>"#,
         );
