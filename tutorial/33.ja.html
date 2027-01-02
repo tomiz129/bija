@@ -12,9 +12,9 @@
 body{margin:0;background:#fcfbf7;color:#1a3039;font:16px/1.95 system-ui,sans-serif}
 nav{position:fixed;inset:0 auto 0 0;overflow:auto;width:294px;padding:22px 15px;background:#edf2ef;border-right:1px solid #d7e1dd}
 nav a{display:block;border-radius:5px;padding:7px 10px;font-size:13px;line-height:1.65;text-decoration:none;color:#3f585c}
-nav a:first-child{font-weight:650;margin-bottom:12px;color:#155b54;border-bottom:1px solid #c9dcd5}
-nav a:first-child img{display:block;margin:0 0 6px -6px}
-nav a:first-child[aria-current]{background:#deebe5}
+nav > a:first-child{font-weight:650;margin-bottom:12px;color:#155b54;border-bottom:1px solid #c9dcd5}
+nav > a:first-child img{display:block;margin:0 0 6px -6px}
+nav > a:first-child[aria-current]{background:#deebe5}
 nav a:hover{background:#dbe7e4}
 nav [aria-current]{color:white;background:#155b54}
 /* Reserve the fixed menu first. Center the reading column in the remaining space
@@ -38,7 +38,39 @@ table{width:100%;border-collapse:collapse;font-size:.93em}td,th{padding:9px 12px
 details{border-left:3px solid #247a70;padding:8px 14px;margin:1em 0;min-width:0}
 summary{cursor:pointer;font-weight:600}
 hr{border:0;border-top:1px solid #d7e1dd;margin-top:3em}
-@media(max-width:900px){nav{position:static;width:100%;white-space:nowrap;padding:8px}nav a{display:inline-block}nav a:first-child{margin:0;border:0}nav a:first-child img{display:inline-block;vertical-align:middle;width:99px;height:33px;margin:0 10px 0 0}main{margin:0;padding:14px 5vw 60px}pre{padding:14px}}
+nav button{display:none}
+@media(max-width:900px){
+  /* Keep the brand and toggle in view while the chapter list scrolls. */
+  nav{
+    position:static;width:100%;display:grid;align-items:center;
+    grid-template-columns:minmax(0,1fr) auto;gap:0 8px;padding:8px 4vw;
+    border:0;border-bottom:1px solid #d7e1dd;overflow:visible
+  }
+  nav > a:first-child{
+    display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;
+    min-height:44px;padding:0;margin:0;border:0;overflow-wrap:anywhere
+  }
+  nav > a:first-child[aria-current]{background:none}
+  nav > a:first-child img{width:clamp(68px,23vw,99px);height:auto;margin:0}
+  nav button:not([hidden]){
+    display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;
+    font:600 14px/1.4 system-ui,sans-serif;color:white;background:#155b54;
+    border:0;border-radius:7px;cursor:pointer
+  }
+  nav button::after{
+    content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;
+    transform:translateY(-2px) rotate(45deg)
+  }
+  nav button[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+  /* With scripting disabled, leave every link reachable. */
+  nav button:not([hidden])[aria-expanded=false] + #chapters{display:none}
+  #chapters{
+    grid-column:1/-1;overflow-y:auto;max-height:55vh;max-height:55dvh;
+    margin-top:8px;border-top:1px solid #c9dcd5;overscroll-behavior:contain
+  }
+  #chapters a{font-size:15px;line-height:1.5;padding:11px 10px;overflow-wrap:anywhere}
+  main{margin:0;padding:16px 5vw 60px}
+}
 @media print{nav{display:none}body{padding:0}main{margin:0;padding:0}pre{white-space:pre-wrap;break-inside:avoid;print-color-adjust:exact}}
 *,*::before,*::after{font-variant-ligatures:none!important}
 
@@ -52,7 +84,7 @@ main pre code{padding:0}
 .language-error:before{content:"Diagnostic"}
 :lang(ja).language-output:before{content:"実行結果"}
 :lang(ja).language-error:before{content:"診断"}
-@media(max-width:900px){main{padding-top:16px}main pre{padding:12px}}
+@media(max-width:900px){main pre{padding:12px}}
 
 /* Reserve the same three targets even when page one has no previous link. */
 @media screen{
@@ -78,13 +110,14 @@ main pre code{padding:0}
   main hr+p a:focus-visible{outline:3px solid #e86032;outline-offset:2px}
 }
 @media screen and (max-width:600px){
+  main pre{white-space:pre-wrap;overflow-wrap:anywhere}
   main hr+p{gap:4px;font-size:.85em}
   main hr+p a{padding:0 4px}
 }
 </style><link rel="icon" href="../favicon.png" type="image/png" sizes="64x64">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml" sizes="any">
 </head>
-<body><nav><a href="README.ja.html"><img src="../logo.png" alt="Bija" width="150" height="50">Bija ツアー</a><a href="00.ja.html">00　Bija の特徴</a><a href="01.ja.html">01　Hello, World!</a><a href="02.ja.html">02　変数と定数</a><a href="03.ja.html">03　型と型推論</a><a href="04.ja.html">04　算術演算</a><a href="05.ja.html">05　比較と論理演算</a><a href="06.ja.html">06　関数</a><a href="07.ja.html">07　名前付き引数と既定値</a><a href="08.ja.html">08　if</a><a href="09.ja.html">09　when</a><a href="10.ja.html">10　match</a><a href="11.ja.html">11　for と範囲</a><a href="12.ja.html">12　繰り返しの制御</a><a href="13.ja.html">13　文字列と補間</a><a href="14.ja.html">14　文字列の長さ</a><a href="15.ja.html">15　配列</a><a href="16.ja.html">16　リスト</a><a href="17.ja.html">17　スライス</a><a href="18.ja.html">18　タプル</a><a href="19.ja.html">19　マップ</a><a href="20.ja.html">20　集合</a><a href="21.ja.html">21　構造体</a><a href="22.ja.html">22　メソッド</a><a href="23.ja.html">23　読み取りと変更</a><a href="24.ja.html">24　所有権の移動</a><a href="25.ja.html">25　借用の寿命</a><a href="26.ja.html">26　列挙型</a><a href="27.ja.html">27　Option</a><a href="28.ja.html">28　Result</a><a href="29.ja.html">29　try</a><a href="30.ja.html">30　defer</a><a href="31.ja.html">31　型エイリアス</a><a href="32.ja.html">32　ジェネリクスと型制約</a><a aria-current="page" href="33.ja.html">33　パイプライン</a><a href="34.ja.html">34　型変換</a><a href="35.ja.html">35　モジュール</a><a href="36.ja.html">36　実行プロファイル</a><a href="reference.ja.html">早見表</a><a href="../index.html">← Bija</a></nav><main>
+<body><nav><a href="README.ja.html"><img src="../logo.png" alt="Bija" width="150" height="50">Bija ツアー</a><button type="button" hidden aria-expanded="false" aria-controls="chapters">目次</button><div id="chapters"><a href="00.ja.html">00　Bija の特徴</a><a href="01.ja.html">01　Hello, World!</a><a href="02.ja.html">02　変数と定数</a><a href="03.ja.html">03　型と型推論</a><a href="04.ja.html">04　算術演算</a><a href="05.ja.html">05　比較と論理演算</a><a href="06.ja.html">06　関数</a><a href="07.ja.html">07　名前付き引数と既定値</a><a href="08.ja.html">08　if</a><a href="09.ja.html">09　when</a><a href="10.ja.html">10　match</a><a href="11.ja.html">11　for と範囲</a><a href="12.ja.html">12　繰り返しの制御</a><a href="13.ja.html">13　文字列と補間</a><a href="14.ja.html">14　文字列の長さ</a><a href="15.ja.html">15　配列</a><a href="16.ja.html">16　リスト</a><a href="17.ja.html">17　スライス</a><a href="18.ja.html">18　タプル</a><a href="19.ja.html">19　マップ</a><a href="20.ja.html">20　集合</a><a href="21.ja.html">21　構造体</a><a href="22.ja.html">22　メソッド</a><a href="23.ja.html">23　読み取りと変更</a><a href="24.ja.html">24　所有権の移動</a><a href="25.ja.html">25　借用の寿命</a><a href="26.ja.html">26　列挙型</a><a href="27.ja.html">27　Option</a><a href="28.ja.html">28　Result</a><a href="29.ja.html">29　try</a><a href="30.ja.html">30　defer</a><a href="31.ja.html">31　型エイリアス</a><a href="32.ja.html">32　ジェネリクスと型制約</a><a aria-current="page" href="33.ja.html">33　パイプライン</a><a href="34.ja.html">34　型変換</a><a href="35.ja.html">35　モジュール</a><a href="36.ja.html">36　実行プロファイル</a><a href="reference.ja.html">早見表</a><a href="../index.html">← Bija</a></div></nav><main>
     <!--[if lte IE 8]>
     <div class="warning">
         This old browser is unsupported and will most likely display funky
@@ -111,14 +144,54 @@ main pre code{padding:0}
 
     
 </main><script>
-const active = document.querySelector('nav [aria-current]');
-if (active) {
-    const menu = active.parentElement;
-    if (menu.scrollWidth > menu.clientWidth) {
-        menu.scrollLeft = active.offsetLeft - (menu.clientWidth - active.offsetWidth) / 2;
-    } else if (menu.scrollHeight > menu.clientHeight) {
-        menu.scrollTop = active.offsetTop - menu.clientHeight / 2;
+const menu = document.querySelector('nav');
+const button = menu.querySelector('button');
+const chapters = document.getElementById('chapters');
+const mobile = matchMedia('(max-width: 900px)');
+const active = chapters.querySelector('[aria-current]');
+
+function centerChapter(container) {
+    if (!active) {
+        container.scrollTop = 0;
+        return;
     }
+    const item = active.getBoundingClientRect();
+    container.scrollTop += item.top - container.getBoundingClientRect().top
+        - (container.clientHeight - item.height) / 2;
+}
+function setOpen(open) {
+    button.setAttribute('aria-expanded', String(open));
+    if (open) centerChapter(chapters);
+}
+function layout() {
+    setOpen(false);
+    if (!mobile.matches) centerChapter(menu);
+}
+button.hidden = false;
+button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+menu.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        button.focus();
+    }
+});
+mobile.addEventListener('change', layout);
+layout();
+
+// Keep chapter names available to assistive technology on small screens.
+const compact = matchMedia('(max-width: 600px)');
+const japanese = document.documentElement.lang === 'ja';
+for (const link of document.querySelectorAll('main hr + p a')) {
+    const title = link.textContent;
+    const previous = title.startsWith('←');
+    if (!previous && !title.endsWith('→')) continue;
+    const short = previous ? (japanese ? '← 前へ' : '← Prev') : (japanese ? '次へ →' : 'Next →');
+    function updateLink() {
+        link.textContent = compact.matches ? short : title;
+        link.setAttribute('aria-label', compact.matches ? short + ' ' + title : title);
+    }
+    compact.addEventListener('change', updateLink);
+    updateLink();
 }
 </script></body>
 </html>
