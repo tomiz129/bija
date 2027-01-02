@@ -678,6 +678,21 @@ return (String("") + text(v_function) + String("(v_") + text(v_name) + String(",
 if ((v_method == (String("drop")))) {
 return (String("INVALID_DROP"));
 }
+if ((((v_first == (String("!"))) && (v_open > (v_a + Int{4}))) && f_identifier(v_t.at((v_a + Int{1}))))) {
+auto own_part = (v_a + Int{2}); auto& v_part = own_part;
+while ((v_part < (v_open - Int{2}))) {
+if (((v_t.at(v_part) != (String("."))) || bija_not(f_identifier(v_t.at((v_part + Int{1})))))) {
+return (String("INVALID_MUTABLE_RECEIVER"));
+}
+v_part += Int{2};
+}
+auto own_projected = f_expr(v_t,(v_a + Int{1}),(v_open - Int{2})); auto& v_projected = read_binding(own_projected);
+if ((((v_open + Int{2}) < v_b) && (v_t.at((v_open + Int{2})) == (String("="))))) {
+auto own_fields = f_named_fields(v_t,(v_open + Int{1}),(v_b - Int{1})); auto& v_fields = read_binding(own_fields);
+return (String("") + text(v_projected) + String(".named_mut_") + text(v_method) + String("(Pack{std::tuple{") + text(v_fields) + String("}})"));
+}
+return (String("") + text(v_projected) + String(".mut_") + text(v_method) + String("(") + text(v_args) + String(")"));
+}
 if (((((v_first == (String("!"))) || (v_first == (String("#")))) && (v_open == (v_a + Int{4}))) && f_identifier(v_t.at((v_a + Int{1}))))) {
 String own_receiver = text(v_t.at((v_a + Int{1}))); auto& v_receiver = read_binding(own_receiver);
 if ((v_first == (String("#")))) {

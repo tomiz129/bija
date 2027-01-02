@@ -1,3 +1,4 @@
+mod package;
 mod repl;
 use bija::{Profile, Sources};
 use std::{env, io, path::Path, process::ExitCode};
@@ -12,7 +13,7 @@ fn main() -> ExitCode {
     }
     if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") {
         println!(
-            "Bija\n  bija [repl]\n  bija fmt [--check] <source|->\n  bija blocks -\n  bija hints <source>\n  bija audit <source>\n  bija borrows <source>\n  bija check [--profile application|system] <source>\n  bija run [--profile application|system] <source> [-- values...]\n  bija build [--profile application|system] <source> -o <output>\n  bija build --target aarch64-virt <source> -o <output>"
+            "Bija\n  bija [repl]\n  bija init [name] [--lib]\n  bija add PATH | remove NAME | tree | lock [--check]\n  bija check | run [-- values...] | build -o OUTPUT\n  bija fmt [--check] <source|->\n  bija blocks -\n  bija hints <source>\n  bija audit <source>\n  bija borrows <source>\n  bija check [--profile application|system] <source>\n  bija run [--profile application|system] <source> [-- values...]\n  bija build [--profile application|system] <source> -o <output>\n  bija build --target aarch64-virt <source> -o <output>"
         );
         return ExitCode::SUCCESS;
     }
@@ -71,6 +72,15 @@ fn main() -> ExitCode {
         }
         return ExitCode::SUCCESS;
     }
+    let mut sources = Sources::default();
+    match package::prepare(&mut args, &mut sources) {
+        Ok(true) => return ExitCode::SUCCESS,
+        Ok(false) => (),
+        Err(e) => {
+            eprintln!("bija [E_PACKAGE] {e}");
+            return ExitCode::FAILURE;
+        }
+    }
     let separator = if args.get(1).is_some_and(|a| a == "--profile") {
         4
     } else {
@@ -111,7 +121,7 @@ fn main() -> ExitCode {
         (Profile::Application, args)
     };
     if args.len() == 2 && args[0] == "hints" {
-        return match Sources::default().editor_hints(Path::new(&args[1]), profile) {
+        return match sources.editor_hints(Path::new(&args[1]), profile) {
             Ok(hints) => {
                 for (line, col, label) in hints {
                     println!("{line}\t{col}\t{label}");
@@ -138,7 +148,6 @@ fn main() -> ExitCode {
         return ExitCode::from(2);
     }
     let path = Path::new(&args[1]);
-    let mut sources = Sources::default();
     let checked = sources.compile(path, profile);
     if args[0] == "audit"
         && let Ok(program) = &checked

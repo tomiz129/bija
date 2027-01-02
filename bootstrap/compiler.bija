@@ -706,6 +706,23 @@ fn expr(t List{String}, a Int, b Int) String:
 		if method == "drop":
 			return "INVALID_DROP"
 		.
+		// A mutable method may target a projected field, e.g. graph.active!.add(id).
+		// Keep the projection on the lvalue before dispatching the method.
+		if first == "!" and open > a + 4 and identifier(t[a + 1]):
+			var part = a + 2
+			for part < open - 2:
+				if t[part] != "." or not identifier(t[part + 1]):
+					return "INVALID_MUTABLE_RECEIVER"
+				.
+				part += 2
+			.
+			let projected = expr(t, a + 1, open - 2)
+			if open + 2 < b and t[open + 2] == "=":
+				let fields = named_fields(t, open + 1, b - 1)
+				return "${projected}.named_mut_${method}(Pack{std::tuple{${fields}}})"
+			.
+			return "${projected}.mut_${method}(${args})"
+		.
 		if (first == "!" or first == "#") and open == a + 4 and identifier(t[a + 1]):
 			let receiver String = String(t[a + 1])
 			if first == "#":

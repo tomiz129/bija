@@ -135,6 +135,30 @@ fn repeated_self_compilation() {
             .output()
             .unwrap()
     };
+    // Exercise method calls on a mutable field, map/set operations, and
+    // substring matching in the actual package resolver built by Bija.
+    let built = build(std::path::Path::new("tools/package.bija"), "manager");
+    assert!(
+        built.status.success(),
+        "{}",
+        String::from_utf8_lossy(&built.stderr)
+    );
+    let input = b"0\n2\napp demo 0.1.0\ndep calc 1.0.0 ../calc\n1\n1\nlib calc 1.0.0\n";
+    let fixture = dir.join("manifests");
+    fs::write(&fixture, input).unwrap();
+    let native = Command::new(dir.join("manager"))
+        .arg("tree")
+        .stdin(fs::File::open(fixture).unwrap())
+        .output()
+        .unwrap();
+    assert!(native.status.success());
+    let mut expected = vec![];
+    compile_source(include_str!("../tools/package.bija"))
+        .unwrap()
+        .run_with_input(&["tree".into()], &input[..], &mut expected)
+        .unwrap();
+    assert!(expected.ends_with(b"lock\tlib calc 1.0.0\nok\n"));
+    assert_eq!(native.stdout, expected);
     let labeled = dir.join("named.bija");
     let source = r#"fn power named(base Int = 2, exponent Int = 2) Int:
 	return base ** exponent

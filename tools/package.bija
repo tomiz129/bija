@@ -1,0 +1,258 @@
+// The host gives each package directory a stable number for this run.
+// Requests and replies use the same line streams as an ordinary Bija tool.
+alias Checked{T} = Result{T, String}
+
+fn line() Checked{String}:
+	let next = try read_line()
+	match next#:
+		Some(text):
+			return Ok(text#)
+		None:
+			return Err("missing manifest response")
+	.
+.
+
+fn read_manifest(parent Int, path String, rows List{String}!) Checked{Int}:
+	if path == "" or path.trim() != path or path.contains("  ") or path.contains("\t") or path.contains("\n") or path.contains("\r"):
+		return Err("invalid dependency path")
+	.
+	print("read\t${parent}\t${path}")
+	let id = try parse_int(try line())
+	let count = try parse_int(try line())
+	var i = 0
+	for i < count:
+		rows!.append(try line())
+		i += 1
+	.
+	return Ok(id)
+.
+
+fn valid(text String, alphabet String) Bool:
+	if text == "" or text.char_count() > 64:
+		return false
+	.
+	var i = 0
+	for i < text.char_count():
+		match text.char_at(i):
+			Some(c):
+				if not alphabet.contains("${c}"):
+					return false
+				.
+			None:
+				return false
+		.
+		i += 1
+	.
+	return true
+.
+
+fn name_ok(name String) Bool:
+	let reserved = ["alias", "and", "as", "break", "const", "continue", "default", "defer", "enum", "false", "fn", "for", "from", "if", "import", "in", "interface", "let", "match", "not", "or", "pub", "return", "self", "struct", "true", "try", "unsafe", "var", "when"]
+	if reserved.contains(name):
+		return false
+	.
+	if not valid(name, "abcdefghijklmnopqrstuvwxyz_0123456789"):
+		return false
+	.
+	match name.char_at(0):
+		Some(c):
+			return "abcdefghijklmnopqrstuvwxyz".contains("${c}")
+		None:
+			return false
+	.
+.
+
+fn version_ok(version String) Bool:
+	let parts = version.split(".")
+	if parts.length() != 3:
+		return false
+	.
+	for part in parts:
+		if not valid(part, "0123456789"):
+			return false
+		.
+		if part.char_count() > 1:
+			match part.char_at(0):
+				Some(c):
+					if "${c}" == "0":
+						return false
+					.
+				None:
+					return false
+			.
+		.
+	.
+	return true
+.
+
+// The last field is a relative path and may contain single spaces.
+fn fields(row String) List{String}:
+	var parts List{String} = []
+	for word in row.trim().split(" "):
+		if word != "":
+			parts!.append(String(word))
+		.
+	.
+	return parts#
+.
+
+fn header(rows List{String}) Checked{List{String}}:
+	if rows.length() == 0:
+		return Err("empty bija.pkg")
+	.
+	let parts = fields(rows[0])
+	if parts.length() != 3 or (parts[0] != "app" and parts[0] != "lib"):
+		return Err("expected app NAME VERSION or lib NAME VERSION in bija.pkg")
+	.
+	if not name_ok(parts[1]) or not version_ok(parts[2]):
+		return Err("invalid package name or version in ${rows[0]}")
+	.
+	return Ok(parts#)
+.
+
+fn edit(rows List{String}!, args_in List{String}) Checked{Int}:
+	let action String = String(args_in[0])
+	let target String = String(args_in[1])
+	var found = false
+	var kept List{String} = []
+	var index = 0
+	for row in rows:
+		let parts = fields(row)
+		if action == "remove" and index > 0 and parts.length() >= 2 and parts[0] == "dep" and parts[1] == target:
+			found = true
+			continue
+		.
+		kept!.append(String(row))
+		index += 1
+	.
+	if action == "remove" and not found:
+		return Err("no direct dependency named ${target}")
+	.
+	if action == "add":
+		var other List{String} = []
+		let id = try read_manifest(0, target, other!)
+		let meta = try header(other)
+		kept!.append("dep ${meta[1]} ${meta[2]} ${target}")
+	.
+	rows = kept#
+	return Ok(0)
+.
+
+struct Graph:
+	names Map{String, Int}
+	active Set{Int}
+	done Set{Int}
+.
+
+fn visit(id Int, rows List{String}, graph Graph!, expected String, version String, prefix String) Checked{Int}:
+	let meta = try header(rows)
+	let name String = String(meta[1])
+	if graph.active.contains(id):
+		return Err("dependency cycle at ${name}")
+	.
+	if expected != "" and meta[0] != "lib":
+		return Err("${name} is an app, expected a library")
+	.
+	if expected != "" and (name != expected or meta[2] != version):
+		return Err("expected ${expected} ${version}, found ${name} ${meta[2]}")
+	.
+	if graph.names.contains(name) and graph.names[name] != id:
+		return Err("different directories supply ${name}")
+	.
+	print("tree\t${prefix}${name} ${meta[2]}")
+	if graph.done.contains(id):
+		return Ok(0)
+	.
+	graph.names!.add(String(name), id)
+	graph.active!.add(id)
+	print("lock\t${meta[0]} ${name} ${meta[2]}")
+	if id == 0:
+		print("entry\t${meta[0]}")
+	.
+	var direct Set{String} = []
+	var i = 1
+	for i < rows.length():
+		let parts = fields(rows[i])
+		i += 1
+		if parts.length() == 0 or parts[0] == "//":
+			continue
+		.
+		if parts.length() < 4 or parts[0] != "dep" or not name_ok(parts[1]) or not version_ok(parts[2]):
+			return Err("${name}/bija.pkg line ${i}: expected dep NAME VERSION PATH")
+		.
+		if rows[i - 1].trim().contains("  "):
+			return Err("use single spaces between dependency fields")
+		.
+		let dep String = String(parts[1])
+		if direct.contains(dep):
+			return Err("duplicate dependency ${dep} in ${name}")
+		.
+		direct!.add(String(dep))
+		var path String = String(parts[3])
+		var j = 4
+		for j < parts.length():
+			path = "${path} ${parts[j]}"
+			j += 1
+		.
+		var child List{String} = []
+		let child_id = try read_manifest(id, path, child!)
+		print("lock\tdep ${name} ${dep} ${parts[2]} ${path}")
+		print("edge\t${id}\t${child_id}\t${dep}\t${path}")
+		let checked = try visit(child_id, child, graph!, dep, parts[2], "${prefix}  ")
+	.
+	graph.active!.remove(id)
+	graph.done!.add(id)
+	return Ok(0)
+.
+
+fn manage(options List{String}) Checked{Int}:
+	if options.length() == 0:
+		return Err("expected a package command")
+	.
+	let action String = String(options[0])
+	if action == "init":
+		if options.length() != 3 or not name_ok(options[1]):
+			return Err("expected a lower_case package name")
+		.
+		print("lock\tbija-lock 1")
+		print("lock\t${options[2]} ${options[1]} 0.1.0")
+		if options[2] == "lib":
+			print("manifest\tlib ${options[1]} 0.1.0")
+			print("source\tpub fn answer() Int:")
+			print("source\t\treturn 42")
+			print("source\t.")
+			return Ok(0)
+		.
+		print("manifest\tapp ${options[1]} 0.1.0")
+		print("source\tfn main():")
+		print("source\t\tprint(\"Hello, World!\")")
+		print("source\t.")
+		return Ok(0)
+	.
+	var rows List{String} = []
+	let root = try read_manifest(0, ".", rows!)
+	if action == "add" or action == "remove":
+		if options.length() != 2:
+			return Err("expected a path for add or a name for remove")
+		.
+		let changed = try edit(rows!, options)
+		for row in rows:
+			print("manifest\t${row}")
+		.
+	.
+	print("lock\tbija-lock 1")
+	let names Map{String, Int} = []
+	let active Set{Int} = []
+	let done Set{Int} = []
+	var graph = Graph(names = names#, active = active#, done = done#)
+	return visit(root, rows, graph!, "", "", "")
+.
+
+fn main():
+	match manage(args()):
+		Ok(status):
+			print("ok")
+		Err(reason):
+			print("error\t${reason}")
+	.
+.

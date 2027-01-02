@@ -18,6 +18,8 @@ use std::{
 
 #[derive(Default)]
 pub struct Sources {
+    // A package sees only its direct dependencies. No global search path.
+    packages: HashMap<PathBuf, HashMap<String, PathBuf>>,
     hints: Vec<BorrowHint>,
     files: Vec<(usize, PathBuf, Arc<str>)>,
     lines: usize,
@@ -57,6 +59,10 @@ struct Linker {
     records: HashMap<PathBuf, HashMap<String, usize>>,
 }
 impl Sources {
+    /// Register a manifest edge between canonical source directories.
+    pub fn dependency(&mut self, dir: PathBuf, name: String, target: PathBuf) {
+        self.packages.entry(dir).or_default().insert(name, target);
+    }
     pub fn borrow_hints(&self) -> &[BorrowHint] {
         &self.hints
     }
@@ -104,7 +110,9 @@ impl Sources {
         profile: Profile,
         collect_hints: bool,
     ) -> Result<Program> {
-        *self = Self::default();
+        self.files.clear();
+        self.lines = 0;
+        self.hints.clear();
         let mut linker = Linker::default();
         linker.program.env.profile = profile;
         let at = Pos { line: 1, column: 1 };
@@ -234,12 +242,27 @@ impl Linker {
                     .error("E_DUP", "同じモジュールの取り込みが重複しています"));
             }
             let dir = key.parent().unwrap();
-            let file = dir.join(format!("{}.bija", name.text));
+            let local = dir.join(format!("{}.bija", name.text));
+            let (base, file) = if let Some(target) = sources
+                .packages
+                .get(dir)
+                .and_then(|deps| deps.get(name.text))
+            {
+                if local.try_exists().unwrap_or(true) {
+                    return Err(name.pos.error(
+                        "E_IMPORT",
+                        format!("{} が同名の依存パッケージと重複しています", local.display()),
+                    ));
+                }
+                (target.as_path(), target.join("lib.bija"))
+            } else {
+                (dir, local)
+            };
             let dep = file.canonicalize().map_err(|_| {
                 name.pos
                     .error("E_IMPORT", format!("{}.bija が見つかりません", name.text))
             })?;
-            if dep.parent() != Some(dir) || !dep.is_file() {
+            if dep.parent() != Some(base) || !dep.is_file() {
                 return Err(name.pos.error(
                     "E_IMPORT",
                     "同じディレクトリの通常ファイルを指定してください",
