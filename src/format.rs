@@ -56,10 +56,17 @@ pub fn format_source(input: &str) -> Result<String> {
         let mut prev = "";
         let mut prefix = false;
         let mut prev_suffix = false;
+        let mut choice = false;
         for (index, token) in line.tokens.iter().enumerate() {
             let text = token.text;
             if matches!(text, "" | "\n") {
                 continue;
+            }
+            let separator = choice && text == ":";
+            if text == "?" {
+                choice = true;
+            } else if separator {
+                choice = false;
             }
             let next = line.tokens.get(index + 1).map_or("", |t| t.text);
             let suffix = matches!(text, "!" | "#")
@@ -102,7 +109,8 @@ pub fn format_source(input: &str) -> Result<String> {
                 };
                 out.extend(std::iter::repeat_n('\n', count));
                 out.push_str(&"\t".repeat(depth));
-            } else if (signature && prev == ")" && text == "(")
+            } else if separator
+                || (signature && prev == ")" && text == "(")
                 || (!suffix && space(prev, text, prefix))
             {
                 out.push(' ');
@@ -121,7 +129,17 @@ pub fn format_source(input: &str) -> Result<String> {
                     && (prev.is_empty()
                         || matches!(
                             prev,
-                            "(" | "[" | "{" | "," | "=" | "return" | "if" | "in" | "not" | "try"
+                            "?" | ":"
+                                | "("
+                                | "["
+                                | "{"
+                                | ","
+                                | "="
+                                | "return"
+                                | "if"
+                                | "in"
+                                | "not"
+                                | "try"
                         )
                         || Op::parse(prev).is_some());
             prev_suffix = suffix;
@@ -169,7 +187,9 @@ fn space(prev: &str, text: &str, prefix: bool) -> bool {
         return Op::parse(prev).is_some()
             || matches!(
                 prev,
-                "=" | ","
+                "?" | ":"
+                    | "="
+                    | ","
                     | "return"
                     | "if"
                     | "for"

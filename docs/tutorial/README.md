@@ -18,7 +18,7 @@ Bija is a statically typed language designed to make two things easy to see as y
 
 ## Control flow
 
-- 08　[if](08.md)
+- 08　[if and the ternary operator](08.md)
 - 09　[when](09.md)
 - 10　[match](10.md)
 - 11　[Ranges](11.md)

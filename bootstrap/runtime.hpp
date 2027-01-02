@@ -110,6 +110,7 @@ template<class T> void f_print(const T &x) {
     std::cout << text(x) << '\n';
     if (!std::cout) trap("stdout write failed");
 }
+template<std::same_as<bool> T> bool bija_condition(T x) { return x; }
 inline bool bija_not(bool x) { return !x; }
 
 template<class T> struct Some { T value; };

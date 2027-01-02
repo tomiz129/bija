@@ -509,7 +509,11 @@ impl<'a> Compiler<'a> {
                             }
                             self.borrows.returned.push(b.slot);
                         } else if self.result.borrowed() {
-                            let ty = self.expr(e)?.0;
+                            let ty = if matches!(e.kind, Kind::Conditional(..)) {
+                                self.contextual(e, Some(self.result))?.0
+                            } else {
+                                self.expr(e)?.0
+                            };
                             self.env.require(self.result.target(), ty.target(), e.at)?;
                             let roots = if matches!(ty, Type::Slice(..))
                                 && let Kind::Name(name) = e.kind

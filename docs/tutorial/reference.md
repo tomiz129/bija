@@ -9,6 +9,7 @@ Find the operation you need and follow the link to its example.
 - `==  and  or  not`　[Comparisons and logic](05.md)
 - `fn  return  :  .`　[Functions](06.md)
 - `name = value`　[Named arguments and defaults](07.md)
+- `if  ? :`　[if and the ternary operator](08.md)
 - `when  default`　[when](09.md)
 - `match`　[match](10.md)
 - `for  in  ..`　[Ranges](11.md)

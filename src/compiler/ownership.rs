@@ -50,11 +50,14 @@ impl Compiler<'_> {
     }
 
     pub(super) fn condition_type(&mut self, e: &Expr<'_>) -> Result<Type> {
+        Ok(self.condition(e)?.0)
+    }
+    pub(super) fn condition(&mut self, e: &Expr<'_>) -> Result<(Type, Option<Value>)> {
         // Inspect the whole condition before folding constants. A nested call
         // argument is part of this expression, but its function body is not.
         let mut mutable = None;
         let mut logical = false;
-        visit_condition(e, &mut |node| match node.kind {
+        crate::parser::visit_expr(e, &mut |node| match node.kind {
             Kind::Mark(Pass::Mut, _) => {
                 mutable.get_or_insert(node.at);
             }
@@ -64,7 +67,7 @@ impl Compiler<'_> {
         if logical && let Some(at) = mutable {
             return Err(at.error("E_CONDITION", "同じ条件式で可変借用と and・or は併用できません。毎回変更するなら先に let で結果を受け、条件付きなら if の中で変更してください"));
         }
-        self.expr(e).map(|(ty, _)| ty)
+        self.expr(e)
     }
     pub(super) fn unmark<'a, 's>(e: &'a Expr<'s>) -> (Pass, &'a Expr<'s>) {
         if let Kind::Mark(pass, base) = &e.kind {
@@ -260,37 +263,5 @@ impl Compiler<'_> {
             }
         }
         Ok(())
-    }
-}
-
-fn visit_condition(e: &Expr<'_>, visit: &mut impl FnMut(&Expr<'_>)) {
-    use Kind::*;
-    visit(e);
-    match &e.kind {
-        Unit | Text(_) | Char(_) | Number(_) | Bool(_) | Name(_) => {}
-        Cast(x, _) | Try(x) | Field(x, _) | Mark(_, x) | Not(x) | Invert(x) | Neg(x) => {
-            visit_condition(x, visit)
-        }
-        Binary(_, x, y) | Index(x, y) | Entry(x, y) => {
-            visit_condition(x, visit);
-            visit_condition(y, visit);
-        }
-        Sequence(xs) | Tuple(xs) | Interpolate(xs) => {
-            for x in xs {
-                visit_condition(x, visit);
-            }
-        }
-        Method(_, _, args)
-        | Imported(_, _, _, args)
-        | New(_, args)
-        | Generic(_, _, args)
-        | Call(_, args) => {
-            if let Method(receiver, ..) = &e.kind {
-                visit_condition(receiver, visit);
-            }
-            for arg in args {
-                visit_condition(&arg.expr, visit);
-            }
-        }
     }
 }

@@ -192,6 +192,13 @@ impl Compiler<'_> {
                 self.roots(base)
             }
 
+            Kind::Conditional(_, yes, no) => {
+                let mut roots = self.roots(yes)?;
+                roots.extend(self.roots(no)?);
+                roots.sort_unstable();
+                roots.dedup();
+                Ok(roots)
+            }
             Kind::Try(inner) => self.roots(inner),
             _ => Err(e.at.error(
                 "E_LIFETIME",

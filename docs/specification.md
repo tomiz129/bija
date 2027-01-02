@@ -53,6 +53,22 @@ print(total)
 
 Use `if` for one guard. It has no else arm. Use `when` for ordered conditions and `match` to classify a value evaluated once. Both are statements. One period closes the entire construct. The optional fallback is spelled `default:` and must be last. Match must cover all possibilities. Overlapping alternatives are rejected.
 
+### Choosing a value
+
+`condition ? a : b` evaluates the `Bool` condition once, then evaluates only `a` if true or only `b` if false. Both arms must have the same type. Both are checked even for a constant condition, including errors such as division by a constant zero.
+
+```bija
+let score = 85
+let label = score >= 80 ? "pass" : "retry"
+print(label)
+```
+
+The ternary operator binds more loosely than `and`, `or` and pipelines. Write `(ready ? a : b) |> show` to pipe the selected value. The formatter puts spaces around `?` and the separating `:`. To keep each choice easy to scan, nesting in any operand is an error (`E_TERNARY`), even with parentheses. Use a separate `let` for an independent choice or `when` for several cases.
+
+Normal ownership rules apply. After `let chosen = ready ? a# : b#`, either owner may have moved, so neither can be read again on that path. A borrowed result must remain valid for either possible source.
+
+### Loops
+
 Use `for` for collection traversal, counting, conditional loops and indefinite loops. `break` leaves the innermost loop. `continue` skips its remaining body. Literal ranges such as `3..1` include both endpoints and infer direction. For computed bounds, `range(start, end, step)` defaults to a positive step. Supply a negative step for descending iteration. Zero is invalid. See [range tests](../tests/ranges.rs).
 
 ```bija
@@ -181,7 +197,7 @@ fn main():
 
 ### Mutable borrows in conditions
 
-A condition in `if`, a `when` arm or a conditional `for` may use a mutable borrow. Combining it with `and` or `or` anywhere in the same condition is a compile-time error (`E_CONDITION`). Each `when` arm is checked separately. The rule covers both operands, parentheses, call arguments and pipelines, even if a constant would skip the call. `not` is allowed.
+A condition in `if`, a `when` arm, a conditional `for` or a ternary expression may use a mutable borrow. Combining it with `and` or `or` anywhere in the same condition is a compile-time error (`E_CONDITION`). Each `when` arm is checked separately. The rule covers both operands, parentheses, call arguments and pipelines, even if a constant would skip the call. `not` is allowed.
 
 Short-circuit evaluation can skip a change. To always attempt the insertion, bind its result before testing other conditions. To insert only when `enabled` is true, put the call inside `if enabled:`.
 

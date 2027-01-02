@@ -162,6 +162,11 @@ fn native_cli_parity() {
     );
 
     for (src, args, expected) in [
+        (
+            "var n = 0\nprint(n == 0 ? 42 : 10 / n)\nprint(false ? 5 : 3 + 4)",
+            &[][..],
+            "42\n7\n",
+        ),
         (FREE_LAYOUT[0], &[][..], "1\n"),
         (FREE_LAYOUT[1], &[], "1\n"),
         (

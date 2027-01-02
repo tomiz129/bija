@@ -98,6 +98,17 @@ fn expr(e: &Expr, names: &Scope, types: &Types) -> Result<Option<Type>> {
                 child(x)?;
             }
         }
+        Conditional(test, yes, no) => {
+            if let Some(ty) = child(test)? {
+                Type::Bool.require(ty, test.at)?;
+            }
+            let a = child(yes)?;
+            let b = child(no)?;
+            if let (Some(x), Some(y)) = (a, b) {
+                x.require(y, no.at)?;
+            }
+            return Ok(a.or(b));
+        }
         Binary(_, a, b) | Index(a, b) | Entry(a, b) => {
             child(a)?;
             child(b)?;

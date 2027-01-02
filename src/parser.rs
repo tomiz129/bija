@@ -88,6 +88,7 @@ pub(crate) enum Kind<'s> {
     Not(Box<Expr<'s>>),
     Invert(Box<Expr<'s>>),
     Neg(Box<Expr<'s>>),
+    Conditional(Box<Expr<'s>>, Box<Expr<'s>>, Box<Expr<'s>>),
     Binary(Op, Box<Expr<'s>>, Box<Expr<'s>>),
 }
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -679,7 +680,69 @@ impl<'a, 's> Cursor<'a, 's> {
                 },
             };
         }
+        // A choice binds after the full pipeline, including Boolean operators.
+        if min == 1 && self.peek().text == "?" {
+            let at = self.take()?.pos;
+            let yes = self.expr(1, depth + 1)?;
+            self.expect(":")?;
+            let no = self.expr(1, depth + 1)?;
+            for part in [&left, &yes, &no] {
+                let mut nested = None;
+                visit_expr(part, &mut |node| {
+                    if matches!(node.kind, Kind::Conditional(..)) {
+                        nested = Some(node.at);
+                    }
+                });
+                if let Some(pos) = nested {
+                    return Err(pos.error(
+                        "E_TERNARY",
+                        "三項演算子は入れ子にできません。先に let で値を受けてください",
+                    ));
+                }
+            }
+            left = Expr {
+                at,
+                kind: Kind::Conditional(Box::new(left), Box::new(yes), Box::new(no)),
+            };
+        }
         Ok(left)
+    }
+}
+
+pub(crate) fn visit_expr(e: &Expr<'_>, visit: &mut impl FnMut(&Expr<'_>)) {
+    use Kind::*;
+    visit(e);
+    match &e.kind {
+        Unit | Text(_) | Char(_) | Number(_) | Bool(_) | Name(_) => {}
+        Cast(x, _) | Try(x) | Field(x, _) | Mark(_, x) | Not(x) | Invert(x) | Neg(x) => {
+            visit_expr(x, visit)
+        }
+        Conditional(test, yes, no) => {
+            visit_expr(test, visit);
+            visit_expr(yes, visit);
+            visit_expr(no, visit);
+        }
+        Binary(_, x, y) | Index(x, y) | Entry(x, y) => {
+            visit_expr(x, visit);
+            visit_expr(y, visit);
+        }
+        Sequence(xs) | Tuple(xs) | Interpolate(xs) => {
+            for x in xs {
+                visit_expr(x, visit);
+            }
+        }
+        Method(_, _, args)
+        | Imported(_, _, _, args)
+        | New(_, args)
+        | Generic(_, _, args)
+        | Call(_, args) => {
+            if let Method(receiver, ..) = &e.kind {
+                visit_expr(receiver, visit);
+            }
+            for arg in args {
+                visit_expr(&arg.expr, visit);
+            }
+        }
     }
 }
 

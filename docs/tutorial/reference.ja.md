@@ -9,6 +9,7 @@
 - `==  and  or  not`　[比較と論理演算](05.ja.md)
 - `fn  return  :  .`　[関数](06.ja.md)
 - `name = value`　[名前付き引数と既定値](07.ja.md)
+- `if  ? :`　[if と三項演算子](08.ja.md)
 - `when  default`　[when](09.ja.md)
 - `match`　[match](10.ja.md)
 - `for  in  ..`　[for と範囲](11.ja.md)

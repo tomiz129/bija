@@ -72,7 +72,7 @@ pub fn highlight(mut s: &str, mut emit: impl FnMut(&'static str, &str)) {
                 | "struct" | "enum" | "interface" | "alias" | "from" | "unsafe" | "as" | "and"
                 | "not" | "or" => "keyword",
                 "true" | "false" | "Some" | "None" | "Ok" | "Err" => "constant",
-                "!" | "#" | "&" | "|>" | ".." | "**" => "mark",
+                "?" | "!" | "#" | "&" | "|>" | ".." | "**" => "mark",
                 _ if word.as_bytes()[0].is_ascii_digit() => "constant",
                 _ if word.as_bytes()[0].is_ascii_uppercase() => "type",
                 _ if (word.as_bytes()[0].is_ascii_alphabetic() || word.starts_with('_'))

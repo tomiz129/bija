@@ -491,6 +491,54 @@ fn atom(word String) String:
 	return "Int{${decimal}}"
 .
 
+// Split the choice before comparing operator precedence within each part.
+// A second question mark inside the same choice is illegal at any depth.
+fn choice_expr(t List{String}, a Int, b Int) String:
+	var level = 0
+	var question = a
+	var colon = a
+	var count = 0
+	var i = a
+	for i < b:
+		let token = String(t[i])
+		if token == "(" or token == "[":
+			level += 1
+		.
+		if token == ")" or token == "]":
+			level -= 1
+		.
+		if token == "?":
+			count += 1
+			if level == 0:
+				question = i
+			.
+		.
+		if level == 0 and token == ":":
+			colon = i
+		.
+		i += 1
+	.
+	if question == a:
+		return ""
+	.
+	if count != 1 or colon <= question + 1 or colon + 1 >= b:
+		return "E_TERNARY"
+	.
+	var test List{String} = []
+	var j = a
+	for j < question:
+		test!.append(String(t[j]))
+		j += 1
+	.
+	if invalid_condition(test):
+		return "E_CONDITION"
+	.
+	let check = expr(t, a, question)
+	let yes = expr(t, question + 1, colon)
+	let no = expr(t, colon + 1, b)
+	return "(bija_condition(${check}) ? (${yes}) : (${no}))"
+.
+
 // Parse a half-open interval of tokens. The rightmost weakest operator
 // splits a left-associative expression into its two operands.
 fn expr(t List{String}, a Int, b Int) String:
@@ -500,6 +548,12 @@ fn expr(t List{String}, a Int, b Int) String:
 	let first String = String(t[a])
 	if b == a + 1:
 		return atom(first)
+	.
+	if t.contains("?"):
+		let choice = choice_expr(t, a, b)
+		if choice != "":
+			return choice#
+		.
 	.
 	var depth = 0
 	var bar = a
@@ -2222,7 +2276,7 @@ fn fmt_space(prev String, word String, prefix Bool, signature Bool) Bool:
 		return false
 	.
 	if has("([{", word):
-		if precedence(prev) > 0 or prev == "=" or prev == "," or prev == "|>":
+		if prev == "?" or prev == ":" or precedence(prev) > 0 or prev == "=" or prev == "," or prev == "|>":
 			return true
 		.
 		return prev == "return" or prev == "if" or prev == "for" or prev == "in" or prev == "not" or prev == "let" or prev == "var" or prev == "const" or prev == "match" or prev == "try"
@@ -2237,7 +2291,7 @@ fn fmt_prefix(prev String, word String) Bool:
 	if word != "-":
 		return false
 	.
-	return prev == "" or has("([{,=", prev) or prev == "return" or prev == "if" or prev == "in" or prev == "not" or prev == "try" or precedence(prev) > 0
+	return prev == "" or has("([{,=?:", prev) or prev == "return" or prev == "if" or prev == "in" or prev == "not" or prev == "try" or precedence(prev) > 0
 .
 
 fn fmt_token(s String, pos Int) String:
@@ -2308,6 +2362,7 @@ fn fmt_pass(lines List{String}, trace Bool, prepare Bool) Result{List{String}, S
 		var gap String = ""
 		var prev String = ""
 		var prefix = false
+		var choice = false
 		var comment_gap = comments > 0
 		var started = quote != "" or comment_gap
 		var depth = next_depth
@@ -2455,8 +2510,11 @@ fn fmt_pass(lines List{String}, trace Bool, prepare Bool) Result{List{String}, S
 				line = "${line}${gap}"
 			.
 			let suffix = word == "!" or word == "#" or (word == "&" and read_suffix(s, i, signature))
-			if not comment_gap and not continuing and not suffix and fmt_space(prev, word, prefix, signature):
+			if not comment_gap and not continuing and not suffix and ((choice and word == ":") or fmt_space(prev, word, prefix, signature)):
 				line = "${line} "
+			.
+			if word == "?" or word == ":":
+				choice = word == "?"
 			.
 			prefix = fmt_prefix(prev, word)
 			line = "${line}${word}"

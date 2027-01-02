@@ -466,6 +466,51 @@ v_start += Int{1};
 }
 return (String("Int{") + text(v_decimal) + String("}"));
 }
+static auto named_choice_expr(auto p) { static_assert(decltype(p)::template valid<"","t","a","b">()); return f_choice_expr(p.template first<"t">(), p.template take<"a">(), p.template take<"b">()); } static auto f_choice_expr(const Vec<String>& v_t, const Int& v_a, const Int& v_b) -> String { CallDepth bija_depth;
+auto own_level = Int{0}; auto& v_level = own_level;
+auto own_question = v_a; auto& v_question = own_question;
+auto own_colon = v_a; auto& v_colon = own_colon;
+auto own_count = Int{0}; auto& v_count = own_count;
+auto own_i = v_a; auto& v_i = own_i;
+while ((v_i < v_b)) {
+auto own_token = text(v_t.at(v_i)); auto& v_token = read_binding(own_token);
+if (((v_token == (String("("))) || (v_token == (String("["))))) {
+v_level += Int{1};
+}
+if (((v_token == (String(")"))) || (v_token == (String("]"))))) {
+v_level -= Int{1};
+}
+if ((v_token == (String("?")))) {
+v_count += Int{1};
+if ((v_level == Int{0})) {
+v_question = v_i;
+}
+}
+if (((v_level == Int{0}) && (v_token == (String(":"))))) {
+v_colon = v_i;
+}
+v_i += Int{1};
+}
+if ((v_question == v_a)) {
+return (String(""));
+}
+if ((((v_count != Int{1}) || (v_colon <= (v_question + Int{1}))) || ((v_colon + Int{1}) >= v_b))) {
+return (String("E_TERNARY"));
+}
+Vec<String> own_test = {}; auto& v_test = own_test;
+auto own_j = v_a; auto& v_j = own_j;
+while ((v_j < v_question)) {
+v_test.push(text(v_t.at(v_j)));
+v_j += Int{1};
+}
+if (f_invalid_condition(v_test)) {
+return (String("E_CONDITION"));
+}
+auto own_check = f_expr(v_t,v_a,v_question); auto& v_check = read_binding(own_check);
+auto own_yes = f_expr(v_t,(v_question + Int{1}),v_colon); auto& v_yes = read_binding(own_yes);
+auto own_no = f_expr(v_t,(v_colon + Int{1}),v_b); auto& v_no = read_binding(own_no);
+return (String("(bija_condition(") + text(v_check) + String(") ? (") + text(v_yes) + String(") : (") + text(v_no) + String("))"));
+}
 static auto named_expr(auto p) { static_assert(decltype(p)::template valid<"","t","a","b">()); return f_expr(p.template first<"t">(), p.template take<"a">(), p.template take<"b">()); } static auto f_expr(const Vec<String>& v_t, const Int& v_a, const Int& v_b) -> String { CallDepth bija_depth;
 if ((v_a >= v_b)) {
 return (String("MISSING_EXPRESSION"));
@@ -473,6 +518,12 @@ return (String("MISSING_EXPRESSION"));
 String own_first = text(v_t.at(v_a)); auto& v_first = read_binding(own_first);
 if ((v_b == (v_a + Int{1}))) {
 return f_atom(v_first);
+}
+if (bija_contains(v_t, (String("?")))) {
+auto own_choice = f_choice_expr(v_t,v_a,v_b); auto& v_choice = read_binding(own_choice);
+if ((v_choice != (String("")))) {
+return std::move(own_choice);
+}
 }
 auto own_depth = Int{0}; auto& v_depth = own_depth;
 auto own_bar = v_a; auto& v_bar = own_bar;
@@ -2153,7 +2204,7 @@ if ((((f_has((String(",:)]}.")),v_word) || (v_word == (String("..")))) || f_has(
 return false;
 }
 if (f_has((String("([{")),v_word)) {
-if (((((f_precedence(v_prev) > Int{0}) || (v_prev == (String("=")))) || (v_prev == (String(",")))) || (v_prev == (String("|>"))))) {
+if (((((((v_prev == (String("?"))) || (v_prev == (String(":")))) || (f_precedence(v_prev) > Int{0})) || (v_prev == (String("=")))) || (v_prev == (String(",")))) || (v_prev == (String("|>"))))) {
 return true;
 }
 return ((((((((((v_prev == (String("return"))) || (v_prev == (String("if")))) || (v_prev == (String("for")))) || (v_prev == (String("in")))) || (v_prev == (String("not")))) || (v_prev == (String("let")))) || (v_prev == (String("var")))) || (v_prev == (String("const")))) || (v_prev == (String("match")))) || (v_prev == (String("try"))));
@@ -2167,7 +2218,7 @@ return true;
 if ((v_word != (String("-")))) {
 return false;
 }
-return ((((((((v_prev == (String(""))) || f_has((String("([{,=")),v_prev)) || (v_prev == (String("return")))) || (v_prev == (String("if")))) || (v_prev == (String("in")))) || (v_prev == (String("not")))) || (v_prev == (String("try")))) || (f_precedence(v_prev) > Int{0}));
+return ((((((((v_prev == (String(""))) || f_has((String("([{,=?:")),v_prev)) || (v_prev == (String("return")))) || (v_prev == (String("if")))) || (v_prev == (String("in")))) || (v_prev == (String("not")))) || (v_prev == (String("try")))) || (f_precedence(v_prev) > Int{0}));
 }
 static auto named_fmt_token(auto p) { static_assert(decltype(p)::template valid<"","s","pos">()); return f_fmt_token(p.template first<"s">(), p.template take<"pos">()); } static auto f_fmt_token(const String& v_s, const Int& v_pos) -> String { CallDepth bija_depth;
 auto own_first = f_ch(v_s,v_pos); auto& v_first = read_binding(own_first);
@@ -2229,6 +2280,7 @@ String own_line = (String("")); auto& v_line = own_line;
 String own_gap = (String("")); auto& v_gap = own_gap;
 String own_prev = (String("")); auto& v_prev = own_prev;
 auto own_prefix = false; auto& v_prefix = own_prefix;
+auto own_choice = false; auto& v_choice = own_choice;
 auto own_comment_gap = (v_comments > Int{0}); auto& v_comment_gap = own_comment_gap;
 auto own_started = ((v_quote != (String(""))) || v_comment_gap); auto& v_started = own_started;
 auto own_depth = v_next_depth; auto& v_depth = own_depth;
@@ -2376,8 +2428,11 @@ if (v_comment_gap) {
 v_line = (String("") + text(v_line) + String("") + text(v_gap) + String(""));
 }
 auto own_suffix = (((v_word == (String("!"))) || (v_word == (String("#")))) || ((v_word == (String("&"))) && f_read_suffix(v_s,v_i,v_signature))); auto& v_suffix = read_binding(own_suffix);
-if ((((bija_not(v_comment_gap) && bija_not(v_continuing)) && bija_not(v_suffix)) && f_fmt_space(v_prev,v_word,v_prefix,v_signature))) {
+if ((((bija_not(v_comment_gap) && bija_not(v_continuing)) && bija_not(v_suffix)) && ((v_choice && (v_word == (String(":")))) || f_fmt_space(v_prev,v_word,v_prefix,v_signature)))) {
 v_line = (String("") + text(v_line) + String(" "));
+}
+if (((v_word == (String("?"))) || (v_word == (String(":"))))) {
+v_choice = (v_word == (String("?")));
 }
 v_prefix = f_fmt_prefix(v_prev,v_word);
 v_line = (String("") + text(v_line) + String("") + text(v_word) + String(""));

@@ -29,6 +29,9 @@ impl<'a> Compiler<'a> {
         e: &Expr<'_>,
         expected: Option<Type>,
     ) -> Result<(Type, Option<Value>)> {
+        if let Kind::Conditional(test, yes, no) = &e.kind {
+            return self.choice(e.at, test, yes, no, expected);
+        }
         if let Kind::Call(name, args) = &e.kind
             && !self.locals.contains_key(*name)
             && self
@@ -634,6 +637,7 @@ impl<'a> Compiler<'a> {
                 self.emit(Swap(1, 2));
                 self.apply_binary(at, Op::Sub, (ty, Some(zero)), (ty, value))
             }
+            Kind::Conditional(test, yes, no) => self.choice(at, test, yes, no, None),
             Kind::Binary(op, lhs, rhs) => {
                 if matches!(lhs.kind, Kind::Number(_))
                     || matches!(&lhs.kind,Kind::Neg(x) if matches!(x.kind,Kind::Number(_)))
@@ -670,6 +674,48 @@ impl<'a> Compiler<'a> {
                 }
             }
         }
+    }
+    fn choice(
+        &mut self,
+        at: Pos,
+        test: &Expr<'_>,
+        yes: &Expr<'_>,
+        no: &Expr<'_>,
+        expected: Option<Type>,
+    ) -> Result<(Type, Option<Value>)> {
+        use Instruction::{Jump, Unless};
+        let (ty, condition) = self.condition(test)?;
+        Type::Bool.require(ty, test.at)?;
+        // Both paths leave exactly one value on the stack. Use ordinary edges
+        // so move checking and last-use analysis see both possible successors.
+        let branch = self.code.ops.len();
+        self.emit(Unless(0));
+        let target = self.resource_target;
+        let arm = |this: &mut Self, value: &Expr<'_>| {
+            if target.is_some_and(|p| (p.line, p.column) == (at.line, at.column)) {
+                this.resource_target = Some(Self::unmark(value).1.at);
+            }
+            // A borrowed result selects a source, without moving its owner.
+            let result = if expected.is_some_and(|ty| ty.borrowed()) {
+                this.contextual(value, expected)
+            } else {
+                this.owned(value, expected)
+            };
+            this.resource_target = target;
+            result
+        };
+        let (a, x) = arm(self, yes)?;
+        let end = self.code.ops.len();
+        self.emit(Jump(0));
+        self.code.ops[branch] = Unless(self.code.ops.len());
+        let (b, y) = arm(self, no)?;
+        self.env.require(a, b, no.at)?;
+        self.code.ops[end] = Jump(self.code.ops.len());
+        let constant = match (condition, x, y) {
+            (Some(Value::Bool(c)), Some(x), Some(y)) => Some(if c { x } else { y }),
+            _ => None,
+        };
+        Ok((a, constant))
     }
     pub(super) fn binary(
         &mut self,
