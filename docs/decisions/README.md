@@ -11,6 +11,7 @@ These summaries preserve earlier trade-offs. Revision numbers refer to the origi
 - [Review of design priorities](design-review.md)
 - [Profiling fib(32)](fib32.md)
 - [Host performance](host-performance.md)
+- [Generated integer rewrites](integer-rules.md)
 - [Unsafe boundaries](unsafe-boundary.md)
 - [Field borrowing](field-borrows.md)
 - [Rebinding and recursion](rebinding.md)
