@@ -17,6 +17,7 @@ mod modules;
 mod ownership;
 mod passes;
 mod patterns;
+mod rewrite;
 mod sequences;
 mod session;
 mod statements;

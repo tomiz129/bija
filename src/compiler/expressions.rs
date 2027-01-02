@@ -1,4 +1,5 @@
 //! Propagate expected types while lowering expressions and folding constants.
+use super::rewrite::{Side, neutral};
 use super::{Compiler, Expr, Instruction, Kind, Op, Parameter, Pass, Pos, Result, Type, Value};
 
 impl<'a> Compiler<'a> {
@@ -46,6 +47,11 @@ impl<'a> Compiler<'a> {
                     Op::Eq | Op::Ne | Op::Le | Op::Ge | Op::Lt | Op::Gt | Op::And | Op::Or
                 )
             {
+                if neutral(*op, Side::Left, l, t) {
+                    let right = self.contextual(r, Some(t))?;
+                    t.require(right.0, e.at)?;
+                    return Ok(right);
+                }
                 let lhs = self.contextual(l, Some(t))?;
                 return self.binary(e.at, *op, lhs, r);
             }
@@ -594,6 +600,9 @@ impl<'a> Compiler<'a> {
                     if right.0.bits().is_none() {
                         return Err(at.error("E_TYPE", "数値と比較・演算できるのは数値だけです"));
                     }
+                    if neutral(*op, Side::Left, lhs, right.0) {
+                        return Ok(right);
+                    }
                     let left = self.contextual(lhs, Some(right.0))?;
                     self.emit(Swap(1, 2));
                     return self.apply_binary(at, *op, left, right);
@@ -627,6 +636,9 @@ impl<'a> Compiler<'a> {
         (ty, a): (Type, Option<Value>),
         rhs: &Expr<'_>,
     ) -> Result<(Type, Option<Value>)> {
+        if neutral(op, Side::Right, rhs, ty) {
+            return Ok((ty, a));
+        }
         let right = self.contextual(rhs, Some(ty).filter(|t| t.bits().is_some()))?;
         self.apply_binary(at, op, (ty, a), right)
     }
