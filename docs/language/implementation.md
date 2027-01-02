@@ -4,6 +4,8 @@
 
 The Rust implementation defines current behavior. See the [specification](../specification.md) for syntax and the [tour](../tutorial/README.md) for runnable programs.
 
+The [package resolver](../../tools/package.bija) uses `args()`, `print` and `read_line()`. The [host adapter](../../src/package.rs) answers manifest requests, applies validated edits and supplies direct import edges. Package access gives no file permissions to user code. The [integration tests](../../tests/packages.rs) cover the CLI and compiled applications. Self-host tests compare the resolver’s output against the VM.
+
 ## Build and exercise the compiler
 
 Use stable Rust with the minimum version in [Cargo.toml](../../Cargo.toml). The REPL uses rustyline for editing and history. Run commands from the repository root.

@@ -67,7 +67,7 @@ bija run examples/hello.bija
 
 The [hello script](examples/hello.bija) prints `こんにちは、Bija！`. Repeat the export in a new terminal or call `./target/release/bija` directly. Use the `.bija` extension for the entry file and imported modules. For example, `import math` looks for a sibling file named `math.bija`.
 
-Bija is also the name planned for the package manager. External package installation and dependency resolution are still pending.
+The [package manager](docs/packages.md) is built into `bija`. In an empty directory, run `bija init demo` and then `bija run`. Add a local library with `bija add ../math` and inspect dependencies with `bija tree`. Resolution is written in [Bija](tools/package.bija) and works offline.
 
 ### Try a script or an interactive session
 

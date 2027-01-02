@@ -392,6 +392,14 @@ fn main():
 <a id="modules"></a>
 ## 8. Modules
 
+### Local packages
+
+A package declares an application (`src/main.bija`) or a library (`src/lib.bija`) in `bija.pkg`. In package mode, `import math` may name a direct dependency. It exposes the public API of that library’s entry module. A sibling `math.bija` conflicts with a dependency of the same name. Dependencies of dependencies stay private. The selected compilation profile applies to the entire program.
+
+The [package guide](packages.md) defines the manifest format, exact version checks and lock behavior. A package error (`E_PACKAGE`) stops the command before program execution. Standalone source files still work without a manifest.
+
+### Sibling files
+
 Save the provider as [geometry.bija](../examples/modules/geometry.bija) beside [main.bija](../examples/modules/main.bija). Import by stem. Qualify public names with the module name. Names inside a function resolve where it was defined. Public signatures cannot expose private types.
 
 Cross-module generic inference currently uses direct parameters such as `a T`. Provide type arguments that occur only inside a container or in the result. Cross-module specialization accepts primitive types and supported arrays, lists, maps and sets of primitives. The program-wide limit is 128 new combinations.
