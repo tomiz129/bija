@@ -182,6 +182,14 @@ impl Types {
                     self.boxed(at, Type::Struct(i))?;
                 }
             }
+        } else if name == "tcp_exchange" {
+            self.application(
+                at,
+                Type::Sequence(crate::Element::Byte, None),
+                Some(Type::String),
+            )?;
+        } else if name == "decode_utf8" {
+            self.application(at, Type::String, Some(Type::String))?;
         } else if name == "parse_int" {
             self.application(at, Type::Int, Some(Type::String))?;
         } else if name == "checked_add" {

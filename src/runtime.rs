@@ -12,6 +12,8 @@ pub(crate) fn check_call_depth(callers: usize, at: Pos) -> Result<()> {
 }
 #[path = "input.rs"]
 mod input;
+#[path = "tcp.rs"]
+mod tcp;
 
 use std::sync::{Arc, OnceLock};
 use unicode_segmentation::UnicodeSegmentation;
@@ -924,6 +926,67 @@ impl Program {
             tag: Some(tag),
             fields: vec![value],
         })));
+    }
+    fn io_result(&self, id: usize, result: std::result::Result<Value, String>) -> Value {
+        let (tag, value) = match result {
+            Ok(value) => (0, value),
+            Err(reason) => (1, Value::String(Text::new(reason))),
+        };
+        Value::Struct(Arc::new(Record {
+            owner: self.identity().clone(),
+            id,
+            tag: Some(tag),
+            fields: vec![value],
+        }))
+    }
+    pub(crate) fn op_tcp_exchange(&self, stack: &mut Vec<Value>, id: usize) {
+        let (Value::String(request) | Value::Literal(request)) = stack.pop().unwrap() else {
+            unreachable!()
+        };
+        let Value::Int(port) = stack.pop().unwrap() else {
+            unreachable!()
+        };
+        let (Value::String(host) | Value::Literal(host)) = stack.pop().unwrap() else {
+            unreachable!()
+        };
+        let result = tcp::exchange(host.as_str(), port, request.as_str()).map(|data| {
+            Value::Items(Arc::new(Items {
+                owner: self.identity().clone(),
+                ty: Type::Sequence(crate::Element::Byte, None),
+                items: data.into_iter().map(Value::Byte).collect(),
+            }))
+        });
+        stack.push(self.io_result(id, result));
+    }
+    pub(crate) fn op_decode_utf8(&self, stack: &mut Vec<Value>, id: usize) {
+        let Value::Int(count) = stack.pop().unwrap() else {
+            unreachable!()
+        };
+        let Value::Int(start) = stack.pop().unwrap() else {
+            unreachable!()
+        };
+        let input = stack.pop().unwrap();
+        let slice = start.checked_add(count).and_then(|end| {
+            input
+                .elements()
+                .get(usize::try_from(start).ok()?..usize::try_from(end).ok()?)
+        });
+        let result = match slice {
+            Some(values) => {
+                let bytes = values
+                    .iter()
+                    .map(|v| {
+                        let Value::Byte(n) = v else { unreachable!() };
+                        *n
+                    })
+                    .collect();
+                String::from_utf8(bytes)
+                    .map(|s| Value::String(Text::new(s)))
+                    .map_err(|_| "Invalid UTF-8".to_owned())
+            }
+            None => Err("Invalid byte range".to_owned()),
+        };
+        stack.push(self.io_result(id, result));
     }
     pub(crate) fn op_parse_int(&self, stack: &mut Vec<Value>, id: usize) {
         let (Value::String(s) | Value::Literal(s)) = stack.pop().unwrap() else {

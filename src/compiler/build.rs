@@ -214,6 +214,8 @@ impl Program {
                 option,
             } => format!("p.op_read_input(stack,{csv},{result},{option},s.input);"),
             BoxValue(id, err, result) => format!("p.op_box(stack,{id},{err},{result});"),
+            TcpExchange(id) => format!("p.op_tcp_exchange(stack,{id});"),
+            DecodeUtf8(id) => format!("p.op_decode_utf8(stack,{id});"),
             ParseInt(id) => format!("p.op_parse_int(stack,{id});"),
             ReadText => "p.op_read_text(stack);".into(),
             Mmio(write, at) => format!("p.op_mmio(stack,{write},{at:?},s.output)?;"),
@@ -487,6 +489,7 @@ strip = true
         )?;
         fs::write(src.join("main.rs"), self.image(entry))?;
         fs::write(src.join("types.rs"), include_str!("../types.rs"))?;
+        fs::write(src.join("tcp.rs"), include_str!("../tcp.rs"))?;
         fs::write(src.join("input.rs"), include_str!("../input.rs"))?;
         fs::write(src.join("runtime.rs"), include_str!("../runtime.rs"))?;
         fs::write(src.join("operations.rs"), include_str!("../operations.rs"))?;

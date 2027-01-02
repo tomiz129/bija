@@ -1,0 +1,4 @@
+bija-lock 1
+app demo 0.1.0
+dep demo http 0.1.0 ..
+lib http 0.1.0

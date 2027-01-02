@@ -96,6 +96,8 @@ fn builtin(name: &str) -> bool {
             | "unbox"
             | "mmio_read_u32"
             | "mmio_write_u32"
+            | "tcp_exchange"
+            | "decode_utf8"
             | "parse_int"
             | "args"
             | "read_line"

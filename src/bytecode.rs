@@ -18,6 +18,8 @@ pub(crate) enum Instruction {
     Cast(Type, Pos),
     Arguments(Pos),
     ParseInt(usize),
+    TcpExchange(usize),
+    DecodeUtf8(usize),
     BoxValue(usize, usize, usize),
     ReadInput {
         csv: bool,

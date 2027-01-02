@@ -195,6 +195,8 @@ impl Program {
                     option,
                 } => self.op_read_input(stack, csv, result, option, input),
                 BoxValue(id, err, result) => self.op_box(stack, id, err, result),
+                TcpExchange(id) => self.op_tcp_exchange(stack, id),
+                DecodeUtf8(id) => self.op_decode_utf8(stack, id),
                 ParseInt(id) => self.op_parse_int(stack, id),
                 ReadText => self.op_read_text(stack),
                 Mmio(write, at) => self.op_mmio(stack, write, at, &mut output)?,

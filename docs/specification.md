@@ -398,6 +398,13 @@ A package declares an application (`src/main.bija`) or a library (`src/lib.bija`
 
 The [package guide](packages.md) defines the manifest format, exact version checks and lock behavior. A package error (`E_PACKAGE`) stops the command before program execution. Standalone source files still work without a manifest.
 
+### Experimental host I/O
+
+The Rust VM and host build provide two Application functions for the [HTTP package](../packages/http/README.md). System rejects them with `E_SYSTEM`. They are unavailable in the independent bootstrap compiler.
+
+- `tcp_exchange(host String, port Int, request String) Result{List{U8}, String}` opens one TCP connection, writes UTF-8 and reads bytes until the peer closes the stream. Set `BIJA_TCP=host:port` at execution time to grant one exact destination to the whole process. Without a match the call returns `Err` before DNS. The host is an ASCII DNS name or IPv4 address. Each direction is limited to 1 MiB. A ten-second socket budget starts after DNS resolution. There is no TLS.
+- `decode_utf8(bytes List{U8}, start Int, count Int) Result{String, String}` decodes a zero-based byte range. A bad range or invalid UTF-8 returns `Err`. Keeping bytes intact until decoding allows the library to join chunks that split a Unicode character.
+
 ### Sibling files
 
 Save the provider as [geometry.bija](../examples/modules/geometry.bija) beside [main.bija](../examples/modules/main.bija). Import by stem. Qualify public names with the module name. Names inside a function resolve where it was defined. Public signatures cannot expose private types.

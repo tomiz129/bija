@@ -69,6 +69,8 @@ bija run examples/hello.bija
 
 [パッケージ管理](docs/packages.ja.md)も `bija` で行います。空のディレクトリで `bija init demo`、`bija run` の順に実行できます。ローカルのライブラリを `bija add ../math` で追加し、`bija tree` で依存関係を確認します。依存解決は [Bija](tools/package.bija) で書かれており、オフラインで動作します。
 
+Bija でライブラリを作ってアプリから呼び出す例として、[試作版の HTTP クライアント](packages/http/README.ja.md)を用意しています。
+
 以前のプロジェクトを移行するときは、入口と読み込むモジュールの両方を `.bija` に揃えてください。`import math` は同じディレクトリの `math.bija` を探します。実行スクリプトやエディターの設定も `bija` に切り替えます。
 
 ### 最初のプログラム

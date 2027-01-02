@@ -1,0 +1,23 @@
+import http
+
+fn main():
+	let values = args()
+	if values.length() < 1 or values.length() > 2:
+		print("Usage: bija run -- URL [JSON]")
+		return
+	.
+	let result Result{http.Response, String}
+	when:
+		values.length() == 1:
+			result = http.get(values[0])
+		default:
+			result = http.post_json(values[0], values[1])
+	.
+	match result#:
+		Ok(reply):
+			print(reply.status)
+			print(reply.body)
+		Err(reason):
+			print(reason)
+	.
+.

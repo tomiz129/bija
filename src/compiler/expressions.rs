@@ -476,6 +476,48 @@ impl<'a> Compiler<'a> {
                     self.emit(Mmio(write, at));
                     return Ok((if write { Type::Unit } else { Type::U32 }, None));
                 }
+                if matches!(*name, "tcp_exchange" | "decode_utf8") {
+                    self.env.allocation(at)?;
+                    let bytes = Type::Sequence(crate::Element::Byte, None);
+                    let text = Type::String;
+                    let network = *name == "tcp_exchange";
+                    let (fields, success) = if network {
+                        (
+                            [("host", text), ("port", Type::Int), ("request", text)],
+                            bytes,
+                        )
+                    } else {
+                        (
+                            [("bytes", bytes), ("start", Type::Int), ("count", Type::Int)],
+                            text,
+                        )
+                    };
+                    let params = fields.map(|(name, ty)| Parameter {
+                        pass: Pass::Read,
+                        name: name.into(),
+                        ty,
+                        default: None,
+                    });
+                    let start = self.loans.len();
+                    self.arguments(&params, args, at, 0, &mut vec![])?;
+                    self.loans.truncate(start);
+                    let id = self
+                        .env
+                        .layouts
+                        .iter()
+                        .position(|l| {
+                            l.name.starts_with("Result{")
+                                && l.variants[0].1[0].ty == success
+                                && l.variants[1].1[0].ty == text
+                        })
+                        .ok_or_else(|| at.error("E_TYPE", "結果型が見つかりません"))?;
+                    self.emit(if network {
+                        TcpExchange(id)
+                    } else {
+                        DecodeUtf8(id)
+                    });
+                    return Ok((Type::Struct(id), None));
+                }
                 if *name == "parse_int" {
                     self.env.allocation(at)?;
                     let param = Parameter {

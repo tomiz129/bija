@@ -1,0 +1,291 @@
+// HTTP framing, status handling and URL parsing live here, not in the transport.
+alias Checked{T} = Result{T, String}
+alias Bytes = List{U8}
+
+pub struct Response:
+	pub status Int
+	pub body String
+
+	pub fn is_success(self) Bool:
+		return self.status >= 200 and self.status < 300
+	.
+.
+
+struct Target:
+	host String
+	port Int
+	authority String
+	path String
+.
+
+fn decimal(text String) Checked{Int}:
+	if text == "" or text.byte_count() > 10:
+		return Err("Expected decimal digits")
+	.
+	var i = 0
+	for i < text.byte_count():
+		match text.char_at(i):
+			Some(c):
+				if not "0123456789".contains("${c}"):
+					return Err("Expected decimal digits")
+				.
+			None:
+				return Err("Expected decimal digits")
+		.
+		i += 1
+	.
+	return parse_int(text)
+.
+
+fn target(url String) Checked{Target}:
+	if url.byte_count() > 8192:
+		return Err("URL too long")
+	.
+	var authority String = ""
+	var path String = ""
+	var scheme String = ""
+	var i = 0
+	for i < url.byte_count():
+		match url.byte_at(i):
+			Some(b):
+				if b < 33 or b > 126:
+					return Err("Use a percent-encoded ASCII URL")
+				.
+			None:
+				return Err("Invalid URL")
+		.
+		match url.char_at(i):
+			Some(c):
+				let part = "${c}"
+				when:
+					i < 7:
+						scheme = "${scheme}${part}"
+					part == "#":
+						break
+					path == "" and part == "?":
+						path = "/?"
+					path != "" or part == "/":
+						path = "${path}${part}"
+					default:
+						authority = "${authority}${part}"
+				.
+			None:
+				return Err("Invalid URL")
+		.
+		i += 1
+	.
+	if scheme != "http://":
+		return Err("Only http:// is supported")
+	.
+	if path == "":
+		path = "/"
+	.
+	let parts = authority.split(":")
+	if parts.length() > 2 or parts[0] == "" or authority.contains("@"):
+		return Err("Invalid HTTP authority")
+	.
+	var port = 80
+	if parts.length() == 2:
+		port = try decimal(parts[1])
+	.
+	return Ok(Target(host = String(parts[0]), port = port, authority = authority#, path = path#))
+.
+
+fn line_end(data Bytes, start Int) Checked{Int}:
+	var i = start
+	for i + 1 < data.length():
+		if data[i] == 13 and data[i + 1] == 10:
+			return Ok(i)
+		.
+		if i - start >= 8192 or data[i] == 10 or data[i] == 13:
+			return Err("Invalid HTTP line")
+		.
+		i += 1
+	.
+	return Err("Incomplete HTTP line")
+.
+
+// Only field names and transfer codings need ASCII case folding.
+fn lower_ascii(text String) Checked{String}:
+	if text.byte_count() > 128:
+		return Err("HTTP token too long")
+	.
+	var result String = ""
+	var i = 0
+	for i < text.byte_count():
+		match text.byte_at(i):
+			Some(b):
+				let n = b as Int
+				if n < 33 or n > 126:
+					return Err("Invalid HTTP token")
+				.
+				let alphabet = "abcdefghijklmnopqrstuvwxyz"
+				when:
+					n >= 65 and n <= 90:
+						match alphabet.char_at(n - 65):
+							Some(c):
+								result = "${result}${c}"
+							None:
+								return Err("Invalid HTTP token")
+						.
+					default:
+						match text.char_at(i):
+							Some(c):
+								result = "${result}${c}"
+							None:
+								return Err("Invalid HTTP token")
+						.
+				.
+			None:
+				return Err("Invalid HTTP token")
+		.
+		i += 1
+	.
+	return Ok(result#)
+.
+
+fn chunk_size(line String) Checked{Int}:
+	let size = line.split(";")[0]
+	if size == "" or size.byte_count() > 8:
+		return Err("Invalid chunk size")
+	.
+	var n = 0
+	var i = 0
+	for i < size.byte_count():
+		match size.byte_at(i):
+			Some(b):
+				let digit = b as Int
+				n *= 16
+				when:
+					digit >= 48 and digit <= 57:
+						n += digit - 48
+					digit >= 65 and digit <= 70:
+						n += digit - 55
+					digit >= 97 and digit <= 102:
+						n += digit - 87
+					default:
+						return Err("Invalid chunk size")
+				.
+			None:
+				return Err("Invalid chunk size")
+		.
+		i += 1
+	.
+	return Ok(n)
+.
+
+// Reassemble bytes first. One UTF-8 character may span multiple chunks.
+fn chunks(data Bytes, start Int) Checked{String}:
+	var pos = start
+	var body List{U8} = []
+	for:
+		let end = try line_end(data, pos)
+		let count = try chunk_size(try decode_utf8(data, pos, end - pos))
+		pos = end + 2
+		if count == 0:
+			for:
+				let next = try line_end(data, pos)
+				if next == pos:
+					if next + 2 != data.length():
+						return Err("Unexpected data after chunks")
+					.
+					return decode_utf8(body, 0, body.length())
+				.
+				pos = next + 2
+			.
+		.
+		let stop = pos + count
+		if stop + 2 > data.length() or data[stop] != 13 or data[stop + 1] != 10:
+			return Err("Incomplete HTTP chunk")
+		.
+		for pos < stop:
+			body!.append(data[pos])
+			pos += 1
+		.
+		pos += 2
+	.
+.
+
+fn response(data Bytes) Checked{Response}:
+	let first = try line_end(data, 0)
+	let words = (try decode_utf8(data, 0, first)).split(" ")
+	if words.length() < 2 or (words[0] != "HTTP/1.1" and words[0] != "HTTP/1.0") or words[1].byte_count() != 3:
+		return Err("Invalid HTTP status line")
+	.
+	let status = try decimal(words[1])
+	if status < 200 or status > 599:
+		return Err("Unsupported HTTP status")
+	.
+	var pos = first + 2
+	var length = -1
+	var chunked = false
+	for:
+		let end = try line_end(data, pos)
+		if end > 65536:
+			return Err("HTTP headers too large")
+		.
+		if end == pos:
+			pos += 2
+			break
+		.
+		var colon = pos
+		for colon < end and data[colon] != 58:
+			colon += 1
+		.
+		if colon == pos or colon == end:
+			return Err("Invalid HTTP header")
+		.
+		let key = try lower_ascii(try decode_utf8(data, pos, colon - pos))
+		let value = try decode_utf8(data, colon + 1, end - colon - 1)
+		when:
+			key == "content-length":
+				if length >= 0 or chunked:
+					return Err("Ambiguous HTTP framing")
+				.
+				length = try decimal(value.trim())
+			key == "transfer-encoding":
+				if chunked or length >= 0:
+					return Err("Ambiguous HTTP framing")
+				.
+				let coding = try lower_ascii(value.trim())
+				if coding != "chunked":
+					return Err("Unsupported transfer encoding")
+				.
+				chunked = true
+		.
+		pos = end + 2
+	.
+	let count = data.length() - pos
+	if status == 204 or status == 304:
+		if count != 0:
+			return Err("Unexpected HTTP body")
+		.
+		return Ok(Response(status = status, body = ""))
+	.
+	if chunked:
+		return Ok(Response(status = status, body = try chunks(data, pos)))
+	.
+	if length >= 0 and count != length:
+		return Err("Content-Length mismatch")
+	.
+	return Ok(Response(status = status, body = try decode_utf8(data, pos, count)))
+.
+
+fn request(method String, url String, data String) Checked{Response}:
+	let dest = try target(url)
+	let head = "${method} ${dest.path} HTTP/1.1\r\nHost: ${dest.authority}\r\nConnection: close\r\n"
+	var message = "${head}\r\n"
+	if method == "POST":
+		message = "${head}Content-Type: application/json\r\nContent-Length: ${data.byte_count()}\r\n\r\n${data}"
+	.
+	let raw = try tcp_exchange(dest.host, dest.port, message)
+	return response(raw)
+.
+
+pub fn get(url String) Result{Response, String}:
+	return request("GET", url, "")
+.
+
+pub fn post_json(url String, body String) Result{Response, String}:
+	return request("POST", url, body)
+.

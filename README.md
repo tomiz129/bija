@@ -69,6 +69,8 @@ The [hello script](examples/hello.bija) prints `こんにちは、Bija！`. Repe
 
 The [package manager](docs/packages.md) is built into `bija`. In an empty directory, run `bija init demo` and then `bija run`. Add a local library with `bija add ../math` and inspect dependencies with `bija tree`. Resolution is written in [Bija](tools/package.bija) and works offline.
 
+Try the [experimental HTTP client](packages/http/README.md) for an example of a Bija library and a local app using it.
+
 ### Try a script or an interactive session
 
 ```text
